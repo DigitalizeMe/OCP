@@ -4,7 +4,7 @@
 @prefix ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-<http://www.semanticweb.org/DigitalizeMe/ontologies/2022/9/cMod_V0.1> rdf:type owl:Ontology ;
+<http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#> rdf:type owl:Ontology ;
                                                                         owl:imports <http://www.w3.org/2006/time#> ;
                                                                         rdfs:comment "Ontology for Chronological Processes (OCP) is an extension of the OWL-Time ontology, designed to better describe unfinished, iterative, and ongoing processes."@en .
 
@@ -46,36 +46,71 @@
 
     ###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#belongsToCycle
     ocp:belongsToCycle rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
 		rdfs:domain <http://www.w3.org/2006/time#Instant> ;
 		rdfs:range ocp:Cycle ;
-		rdfs:comment "This property represents the connection between a time:Instant and a cycle."@en ;
+		rdfs:comment "This property represents the connection between a time:Instant and a ocp:Cycle."@en ;
 		rdfs:label "belongs to cycle"@en .				
 
 
-    ###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#belongsToInstant
-    ocp:belongsToInstant rdf:type owl:ObjectProperty ;
-		rdfs:domain ocp:Phase ;
-		rdfs:range <http://www.w3.org/2006/time#Instant> ;
-		owl:inverseOf ocp:belongsToPhase ;
-		rdfs:comment "This property represents the link of a ocp:Phase to a time:Instant."@en ;
-		rdfs:label "belongs to instant"@en .
-
-
     ###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#belongsToProcess
-    ocp:belongsToProcess a rdf:Property ;
+    ocp:belongsToProcess a rdf:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
         rdfs:domain <http://www.w3.org/2006/time#TemporalEntity> ;
 		rdfs:range ocp:Process ;
-		rdfs:comment "This property represents the embedding of a time:Entity within a ocp:Process."@en ;
+		owl:inverseOf ocp:containsTemporalEntity ;
+		rdfs:comment "This property represents the embedding of a time:TemporalEntity within a ocp:Process."@en ;
         rdfs:label "belongs to Process" .
 
 
     ###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#belongsToPhase
     ocp:belongsToPhase rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
 		rdfs:domain <http://www.w3.org/2006/time#Instant> ;
 		rdfs:range ocp:Phase ;
-		owl:inverseOf ocp:belongsToInstant ;
+		owl:inverseOf ocp:containsInstant ;
 		rdfs:comment "This property represents the connection between a time:Instant and a ocp:Phase."@en ;
 		rdfs:label "belongs to phase"@en .
+
+
+    ###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#containsInstant
+    ocp:containsInstant rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
+		rdfs:domain ocp:Phase ;
+		rdfs:range <http://www.w3.org/2006/time#Instant> ;
+		owl:inverseOf ocp:belongsToPhase ;
+		rdfs:comment "This property represents the link of a ocp:Phase to a time:Instant."@en ;
+		rdfs:label "contains instant"@en .
+
+
+	###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#containsPhase
+    ocp:containsPhase rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
+		rdfs:domain ocp:Process ;
+		rdfs:range ocp:Phase ;
+		owl:inverseOf ocp:isInProcess ;
+		rdfs:comment "This property represents the link of a ocp:Process to the ocp:Phase it is a part of."@en ;
+        rdfs:label "contains phase"@en .
+
+
+	###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#containsProcess
+    ocp:containsProcess rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
+		rdfs:domain ocp:Phase ;
+		rdfs:range ocp:Process ;
+		owl:inverseOf ocp:isInPhase ;
+		rdfs:comment "This property represents the link of a ocp:Phase to the ocp:Process it is a part of."@en ;
+        rdfs:label "contains process"@en .
+
+
+	###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#containsTemporalEntity
+    ocp:containsTemporalEntity a rdf:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
+        rdfs:domain ocp:Process ;
+		rdfs:range <http://www.w3.org/2006/time#TemporalEntity> ;
+		owl:inverseOf ocp:belongsToProcess ;
+		rdfs:comment "This property represents the link of a ocp:Process to a time:TemporalEntity."@en ;
+        rdfs:label "contains Temporal Entity"@en .
 
 
 	###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#endsAfter
@@ -165,10 +200,20 @@
 
 	###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#isInPhase
     ocp:isInPhase rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
 		rdfs:domain ocp:Process ;
 		rdfs:range ocp:Phase ;
 		rdfs:comment "This property represents the embedding of a process within a phase, used to link a process to the overarching phase it belongs to."@en ;
 		rdfs:label "is in phase"@en .
+
+
+	###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#isInProcess 
+    ocp:isInProcess rdf:type owl:ObjectProperty ;
+		rdfs:subPropertyOf ocp:belongsToProcess ;
+		rdfs:domain ocp:Phase ;
+		rdfs:range ocp:Process ;
+		rdfs:comment "This property represents the embedding of a phase within a process, used to link a phase to the overarching process it belongs to."@en ;
+		rdfs:label "is in process"@en .
 
 
     ###  http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#startsCycle
@@ -198,7 +243,7 @@
     ocp:hasActualTime rdf:type owl:DatatypeProperty ;
 		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
 		rdfs:domain <http://www.w3.org/2006/time#Instant> ;
-		rdfs:range  xsd:date ;
+		rdfs:range  xsd:dateTime ;
 		rdfs:comment "This property represents the connection between an instant and a date, used to mark the actual point in time of an instant."@en ;
 		rdfs:label "has actual time"@en .
 
@@ -215,7 +260,7 @@
     ocp:hasEstimatedTime rdf:type owl:DatatypeProperty ;
 		rdfs:subPropertyOf <http://www.w3.org/2006/time#hasTime> ;
 		rdfs:domain <http://www.w3.org/2006/time#Instant> ;
-		rdfs:range  xsd:date ;
+		rdfs:range  xsd:dateTime ;
 		rdfs:comment "This property represents the connection between an instant and a date, used to mark the estimated point in time of an instant."@en ;
 		rdfs:label "has estimated time"@en .
 

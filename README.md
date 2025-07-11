@@ -34,4 +34,4 @@ New datatype properties:
   - ocp:hasCycleNumber
   - ocp:hasProcessID
 
-For more information about the OCP, see the documentation.
+

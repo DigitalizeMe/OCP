@@ -12,8 +12,8 @@
 
     osh:GeneralDatePropertyShape a sh:PropertyShape ;
         sh:path ( ocp:hasActualTime ocp:hasEstimatedTime ) ;
-        sh:datatype xsd:date ;
-        sh:message "Dates must be in YYYY-MM-DD format."@en ;
+        sh:datatype xsd:dateTime ;
+        sh:message "Dates must be in YYYY-MM-DDThh:mm:ss format."@en ;
         sh:severity sh:Violation .
 
     osh:GeneralTimeShape a sh:NodeShape ;
@@ -35,68 +35,168 @@
 
     osh:PhaseTimeExistenceShape a sh:NodeShape ;
         sh:targetClass ocp:Phase ;
-        sh:or (
-            # Case 1: Actual Beginning with Estimated or Actual End
-            [ sh:and (
-                [ sh:property [
-                    sh:path ocp:hasActualBeginning ;
-                    sh:minCount 1 ;
-                    sh:maxCount 1 ;
-                ] ]
-                [ sh:or (
-                    [ sh:property [
-                            sh:path ocp:hasActualEnd ;
-                            sh:minCount 1 ;
-                            sh:maxCount 1 ;
-                        ] ]
-                    [ sh:property [
-                            sh:path ocp:hasEstimatedEnd ;
-                            sh:minCount 1 ;
-                        ] ]
-                ) ]
-            ) ]
-            # Case 2: Estimated Beginning with Estimated End
-            [ sh:and (
-                [ sh:property [
-                        sh:path ocp:hasEstimatedBeginning ;
-                        sh:minCount 1 ;
-                    ] ]
-                [ sh:property [
-                        sh:path ocp:hasEstimatedEnd ;
-                        sh:minCount 1 ;
-                        sh:message "A phase with an estimated beginning must have an estimated end."@en ;
-                    ] ]
-            ) ]
-        ) ;
-        sh:message "A phase, if it has an actual beginning, must have an actual or estimated end. If it has an estimated beginning, it must have an estimated end."@en ;
-        sh:severity sh:Violation .
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this
+                WHERE {
+                    {
+                        SELECT $this (COUNT(DISTINCT ?start) AS ?count)
+                        WHERE {
+                            { $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?startTime . }
+                            UNION
+                            { $this ocp:beginsWith ?entity . ?entity (ocp:beginsWith)* ?start .
+                            ?start a time:Instant ; ocp:hasActualTime ?startTime . }
+                        }
+                        GROUP BY $this
+                        HAVING (?count > 1)
+                    }
+                }
+            """ ;
+            sh:message "Each phase must have at most one actual beginning (via ocp:hasActualBeginning or ocp:beginsWith leading to an instant with ocp:hasActualTime)."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?start
+                WHERE {
+                    {
+                        $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?startTime .
+                    } UNION
+                    {
+                        $this ocp:beginsWith ?entity . ?entity (ocp:beginsWith)* ?start .
+                        ?start a time:Instant ; ocp:hasActualTime ?startTime .
+                    }
+                    FILTER NOT EXISTS {
+                        { $this ocp:hasActualEnd ?end . ?end ocp:hasActualTime ?endTime . }
+                        UNION
+                        { $this ocp:hasEstimatedEnd ?end . ?end ocp:hasEstimatedTime ?endTime . }
+                        UNION
+                        { $this ocp:endsWith ?endEntity . ?endEntity (ocp:endsWith)* ?end .
+                        ?end a time:Instant ; ocp:hasActualTime ?endTime . }
+                        UNION
+                        { $this ocp:endsWith ?endEntity . ?endEntity (ocp:endsWith)* ?end .
+                        ?end a time:Instant ; ocp:hasEstimatedTime ?endTime . }
+                    }
+                }
+            """ ;
+            sh:message "Phase {$this} with actual beginning (via ocp:hasActualBeginning or ocp:beginsWith to instant {$start} with ocp:hasActualTime) lacks an end (via ocp:hasActualEnd, ocp:hasEstimatedEnd, or ocp:endsWith)."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:property [
+            sh:path ocp:hasActualBeginning ;
+            sh:maxCount 1 ;
+            sh:class time:Instant ;
+            sh:message "Each phase must have at most one ocp:hasActualBeginning referencing a time:Instant."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:property [
+            sh:path ocp:hasActualEnd ;
+            sh:maxCount 1 ;
+            sh:class time:Instant ;
+            sh:message "Each phase must have at most one ocp:hasActualEnd referencing a time:Instant."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:PhaseProcessAffiliationWarningShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                SELECT $this
+                WHERE {
+                    # Ensure at least one process exists
+                    ?process a ocp:Process .
+                    # Phase has neither ocp:belongsToProcess nor ocp:containsPhase
+                    FILTER NOT EXISTS { $this ocp:belongsToProcess ?p . ?p a ocp:Process . }
+                    FILTER NOT EXISTS { ?p ocp:containsPhase $this . ?p a ocp:Process . }
+                }
+            """ ;
+            sh:message "WARNING: Phase {$this} is not affiliated with any process via ocp:belongsToProcess or ocp:containsPhase, despite the existence of at least one process."@en ;
+            sh:severity sh:Warning
+        ] .
 
     osh:PhaseTimeOrderShape a sh:NodeShape ;
         sh:targetClass ocp:Phase ;
-        # Ensure each phase belongs to a process
-        sh:property [
-            sh:path ocp:belongsToProcess ;
-            sh:class ocp:Process ;
-            sh:minCount 1 ;
-            sh:maxCount 1 ;
-            sh:message "Each 'ocp:Phase' must belong to exactly one 'ocp:Process' via 'ocp:belongsToProcess'."@en ;
-            sh:severity sh:Violation
-        ] ;
-        # Ensure beginning is before end (if both exist)
         sh:sparql [
             sh:select """
                 PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
                 PREFIX time: <http://www.w3.org/2006/time#>
                 SELECT $this ?timeStart ?timeEnd
                 WHERE {
-                    $this ocp:hasActualBeginning ?start .
-                    $this ocp:hasActualEnd ?end .
-                    { ?start ocp:hasActualTime ?timeStart . }
-                    { ?end ocp:hasActualTime ?timeEnd . }
+                    $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?timeStart .
+                    $this ocp:hasActualEnd ?end . ?end ocp:hasActualTime ?timeEnd .
                     FILTER (?timeStart >= ?timeEnd)
                 }
             """ ;
-            sh:message "Phases in general: Beginning time (ocp:hasActualBeginning) must be before end time (ocp:hasActualEnd)."@en ;
+            sh:message "For phase {$this}: Actual beginning time ({?timeStart} via ocp:hasActualBeginning) must be before actual end time ({?timeEnd} via ocp:hasActualEnd)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:PhaseBeginningCardinalityShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this
+                WHERE {
+                    {
+                        SELECT $this (COUNT(DISTINCT ?start) AS ?count)
+                        WHERE {
+                            { $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?startTime . }
+                            UNION
+                            { $this ocp:beginsWith ?entity . ?entity (ocp:beginsWith)* ?start .
+                            ?start a time:Instant ; ocp:hasActualTime ?startTime . }
+                        }
+                        GROUP BY $this
+                        HAVING (?count > 1)
+                    }
+                }
+            """ ;
+            sh:message "Phase {$this} must have at most one actual beginning (via ocp:hasActualBeginning or ocp:beginsWith leading to an instant with ocp:hasActualTime)."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:property [
+            sh:path ocp:hasActualBeginning ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each phase must have at most one ocp:hasActualBeginning referencing a time:Instant."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:PhaseEndCardinalityShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this
+                WHERE {
+                    {
+                        SELECT $this (COUNT(DISTINCT ?end) AS ?count)
+                        WHERE {
+                            { $this ocp:hasActualEnd ?end . ?end ocp:hasActualTime ?endTime . }
+                            UNION
+                            { $this ocp:endsWith ?entity . ?entity (ocp:endsWith)* ?end .
+                            ?end a time:Instant ; ocp:hasActualTime ?endTime . }
+                        }
+                        GROUP BY $this
+                        HAVING (?count > 1)
+                    }
+                }
+            """ ;
+            sh:message "Phase {$this} must have at most one actual end (via ocp:hasActualEnd or ocp:endsWith leading to an instant with ocp:hasActualTime)."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:property [
+            sh:path ocp:hasActualEnd ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each phase must have at most one ocp:hasActualEnd referencing a time:Instant."@en ;
             sh:severity sh:Violation
         ] .
 
@@ -105,17 +205,17 @@
         sh:property [
             sh:path [ sh:alternativePath ( ocp:hasActualTime ocp:hasEstimatedTime ) ] ;
             sh:qualifiedValueShape [
-                sh:datatype xsd:date ;
+                sh:datatype xsd:dateTime ;
             ] ;
             sh:qualifiedMinCount 1 ;
-            sh:message "Each instant must have at least one timestamp (either 'ocp:hasActualTime' or 'ocp:hasEstimatedTime') of type xsd:date."@en ;
+            sh:message "Each instant must have at least one timestamp (either 'ocp:hasActualTime' or 'ocp:hasEstimatedTime') of type xsd:dateTime."@en ;
             sh:severity sh:Violation ;
         ] ;
         sh:property [
             sh:path ocp:hasActualTime ;
-            sh:datatype xsd:date ;
+            sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
-            sh:message "Each instant must have at most one actual timestamp via ocp:hasActualTime of type xsd:date."@en ;
+            sh:message "Each instant must have at most one actual timestamp via ocp:hasActualTime of type xsd:dateTime."@en ;
             sh:severity sh:Violation ;
         ] .
 
@@ -174,11 +274,11 @@
             sh:message "Each 'ocp:Process' must have exactly one 'ocp:hasProcessID' of type xsd:string to provide a unique identifier."@en ;
             sh:severity sh:Violation
         ] ;
-        # Constraint for hasPhase (process contains phases)
+        # Constraint for containsPhase (process contains phases)
         sh:property [
-            sh:path ocp:hasPhase ;
+            sh:path ocp:containsPhase ;
             sh:minCount 1 ;
-            sh:message "Each 'ocp:Process' must consist of at least two instances of 'ocp:Phase' connected via 'ocp:hasPhase'."@en ;
+            sh:message "Each 'ocp:Process' must consist of at least one instance of 'ocp:Phase' connected via 'ocp:containsPhase'."@en ;
             sh:severity sh:Violation
         ] ;
         # Constraint for isInPhase (process is contained in exactly one phase, if present)
@@ -189,7 +289,20 @@
             sh:message "Each 'ocp:Process' must be embedded in at most one 'ocp:Phase' via 'ocp:isInPhase'."@en ;
             sh:severity sh:Violation
         ] ;
-        # Removed shapes for beginning and end, because processes contain phases, which have beginnings and ends (should suffice)
+        # Constraint to ensure phases belong to a process
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                SELECT $this ?phase
+                WHERE {
+                    $this ocp:containsPhase ?phase .
+                    ?phase ocp:belongsToProcess ?otherProcess .
+                    FILTER (?otherProcess != $this)
+                }
+            """ ;
+            sh:message "For 'ocp:Process': Each phase contained via 'ocp:containsPhase' must belong to the same process via 'ocp:belongsToProcess'."@en ;
+            sh:severity sh:Violation
+        ] ;
         # Prevent inception (process cannot be in a phase it contains)
         sh:sparql [
             sh:select """
@@ -203,6 +316,120 @@
             sh:message "For 'ocp:Process': A process cannot be embedded in a phase (ocp:isInPhase) that it also contains (ocp:hasPhase)."@en ;
             sh:severity sh:Violation
         ] .
+    
+    osh:ContainsTemporalEntityShape a sh:NodeShape ;
+        sh:targetClass ocp:Process ;
+        # Constraint for containsTemporalEntity
+        sh:property [
+            sh:path ocp:containsTemporalEntity ;
+            sh:class time:TemporalEntity ;
+            sh:message "Each 'ocp:containsTemporalEntity' must reference an instance of 'time:TemporalEntity' (e.g., time:Instant or time:Interval) that is contained in a 'ocp:Process'."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:ContainsProcessShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        # Constraint for containsProcess
+        sh:property [
+            sh:path ocp:containsProcess ;
+            sh:class ocp:Process ;
+            sh:message "Each 'ocp:containsProcess' must reference an instance of 'ocp:Process' that is contained in a 'ocp:Phase'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Prevent cycles involving containsProcess (a phase cannot indirectly contain a process that contains it)
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                SELECT $this
+                WHERE {
+                    $this ocp:containsProcess ?process .
+                    ?process ocp:containsPhase+ ?cycle .
+                    FILTER (?cycle = $this)
+                }
+            """ ;
+            sh:message "For 'ocp:Phase': A phase cannot contain a process via 'ocp:containsProcess' that indirectly contains the same phase via 'ocp:containsPhase' (no cycles allowed)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:IsInProcessShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        # Constraint for isInProcess
+        sh:property [
+            sh:path ocp:isInProcess ;
+            sh:class ocp:Process ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Phase' can be embedded in at most one 'ocp:Process' via 'ocp:isInProcess'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Ensure consistency with containsProcess or containsPhase
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                SELECT $this ?parent
+                WHERE {
+                    $this ocp:isInProcess ?parent .
+                    FILTER NOT EXISTS { ?parent ocp:containsPhase $this }
+                    FILTER NOT EXISTS { ?parent ocp:containsProcess $this }
+                }
+            """ ;
+            sh:message "For 'ocp:Phase': If embedded in a process via 'ocp:isInProcess', the parent process must contain it via 'ocp:containsPhase' or 'ocp:containsProcess'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Prevent cycles involving isInProcess
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                SELECT $this
+                WHERE {
+                    $this ocp:isInProcess ?process .
+                    ?process ocp:containsPhase+ ?cycle .
+                    FILTER (?cycle = $this)
+                }
+            """ ;
+            sh:message "For 'ocp:Phase': A phase cannot be embedded in a process via 'ocp:isInProcess' that indirectly contains the same phase via 'ocp:containsPhase' (no cycles allowed)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+    ocp:NoTransitionDomainMisuseShape
+        a sh:NodeShape ;
+        sh:targetClass ocp:Transition ;
+        sh:property [
+            sh:path ocp:belongsToPhase ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:belongsToPhase."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:belongsToCycle ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:belongsToCycle."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:endsPhase ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:endsPhase."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:endsCycle ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:endsCycle."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:startsPhase ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:startsPhase."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:startsCycle ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:startsCycle."@en ;
+            sh:severity sh:Violation ;
+        ] .
 
 
 #################################################################
@@ -211,41 +438,6 @@
 
 ### GENERIC TIME QUERIES
 
-    # Shape for time:before constraints
-    osh:BeforeTimeShape a sh:NodeShape ;
-        sh:targetClass time:TemporalEntity ;
-        sh:sparql [
-            sh:select """
-                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
-                PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
-                WHERE {
-                    $this time:before ?other .
-                    {
-                        SELECT $this (MAX(?endTime) AS ?latestEndTime)
-                        WHERE {
-                            $this time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?latestEndTime))
-                    }
-                    {
-                        SELECT ?other (MIN(?startTime) AS ?earliestStartTime)
-                        WHERE {
-                            ?other time:hasBeginning ?startInstant .
-                            ?startInstant ocp:hasActualTime ?startTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?earliestStartTime))
-                    }
-                    FILTER (?latestEndTime >= ?earliestStartTime)
-                }
-            """ ;
-            sh:message "For 'time:TemporalEntity': Latest end time (time:hasEnd) must be before earliest start time (time:hasBeginning) of the entity it precedes via 'time:before'."@en ;
-            sh:severity sh:Violation
-        ] .
-
     # Shape for time:after constraints
     osh:AfterTimeShape a sh:NodeShape ;
         sh:targetClass time:TemporalEntity ;
@@ -253,31 +445,59 @@
             sh:select """
                 PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
                 PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
+                SELECT $this ?other ?startTime ?endTime
                 WHERE {
                     $this time:after ?other .
-                    {
-                        SELECT $this (MIN(?startTime) AS ?earliestStartTime)
-                        WHERE {
-                            $this time:hasBeginning ?startInstant .
-                            ?startInstant ocp:hasActualTime ?startTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?earliestStartTime))
-                    }
-                    {
-                        SELECT ?other (MAX(?endTime) AS ?latestEndTime)
-                        WHERE {
-                            ?other time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?latestEndTime))
-                    }
-                    FILTER (?earliestStartTime <= ?latestEndTime)
+                    $this ocp:hasActualBeginning ?startInstant .
+                    ?startInstant ocp:hasActualTime ?startTime .
+                    ?other ocp:hasActualEnd ?endInstant .
+                    ?endInstant ocp:hasActualTime ?endTime .
+                    FILTER (?startTime <= ?endTime)
                 }
             """ ;
-            sh:message "For 'time:TemporalEntity': Earliest start time (time:hasBeginning) must be after latest end time (time:hasEnd) of the entity it follows via 'time:after'."@en ;
+            sh:message "For temporal entity {$this}: Actual start time ({?startTime}) is not after actual end time ({?endTime}) of entity {?other} as required by time:after."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    # Shape for time:before constraints
+    osh:BeforeTimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?other ?endTime ?startTime
+                WHERE {
+                    $this time:before ?other .
+                    $this ocp:hasActualEnd ?endInstant .
+                    ?endInstant ocp:hasActualTime ?endTime .
+                    ?other ocp:hasActualBeginning ?startInstant .
+                    ?startInstant ocp:hasActualTime ?startTime .
+                    FILTER (?endTime >= ?startTime)
+                }
+            """ ;
+            sh:message "For temporal entity {$this}: Actual end time ({?endTime}) is not before actual start time ({?startTime}) of entity {?other} as required by time:before."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    # Shape for ocp:beginsAfter constraints
+    osh:BeginsAfterTimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?other ?startTime ?otherEndTime
+                WHERE {
+                    $this ocp:beginsAfter ?other .
+                    $this ocp:hasActualBeginning ?startInstant .
+                    ?startInstant ocp:hasActualTime ?startTime .
+                    ?other ocp:hasActualEnd ?otherEndInstant .
+                    ?otherEndInstant ocp:hasActualTime ?otherEndTime .
+                    FILTER (?startTime <= ?otherEndTime)
+                }
+            """ ;
+            sh:message "For temporal entity {$this}: Actual start time ({?startTime}) is not after actual end time ({?otherEndTime}) of entity {?other} as required by ocp:beginsAfter."@en ;
             sh:severity sh:Violation
         ] .
 
@@ -288,66 +508,16 @@
             sh:select """
                 PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
                 PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
+                SELECT $this ?other ?startTime ?otherTime
                 WHERE {
                     $this ocp:beginsBefore ?other .
-                    {
-                        SELECT $this (MAX(?startTime) AS ?latestStartTime)
-                        WHERE {
-                            $this time:hasBeginning ?startInstant .
-                            ?startInstant ocp:hasActualTime ?startTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?latestStartTime))
-                    }
-                    {
-                        SELECT ?other (MIN(?startTime) AS ?earliestStartTime)
-                        WHERE {
-                            ?other time:hasBeginning ?startInstant .
-                            ?startInstant ocp:hasActualTime ?startTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?earliestStartTime))
-                    }
-                    FILTER (?latestStartTime >= ?earliestStartTime)
+                    $this ocp:hasActualBeginning ?startInstant .
+                    ?startInstant ocp:hasActualTime ?startTime .
+                    ?other ocp:hasActualTime ?otherTime .
+                    FILTER (?startTime >= ?otherTime)
                 }
             """ ;
-            sh:message "For 'time:TemporalEntity': Latest start time (time:hasBeginning) must be before earliest start time of the entity it precedes via 'ocp:beginsBefore'."@en ;
-            sh:severity sh:Violation
-        ] .
-
-    # Shape for ocp:endsBefore constraints
-    osh:EndsBeforeTimeShape a sh:NodeShape ;
-        sh:targetClass time:TemporalEntity ;
-        sh:sparql [
-            sh:select """
-                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
-                PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
-                WHERE {
-                    $this ocp:endsBefore ?other .
-                    {
-                        SELECT $this (MAX(?endTime) AS ?latestEndTime)
-                        WHERE {
-                            $this time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?latestEndTime))
-                    }
-                    {
-                        SELECT ?other (MIN(?endTime) AS ?earliestEndTime)
-                        WHERE {
-                            ?other time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?earliestEndTime))
-                    }
-                    FILTER (?latestEndTime >= ?earliestEndTime)
-                }
-            """ ;
-            sh:message "For 'time:TemporalEntity': Latest end time (time:hasEnd) must be before earliest end time of the entity it precedes via 'ocp:endsBefore'."@en ;
+            sh:message "For temporal entity {$this}: Actual start time ({?startTime}) is not before actual time ({?otherTime}) of instant {?other} as required by ocp:beginsBefore."@en ;
             sh:severity sh:Violation
         ] .
 
@@ -358,100 +528,96 @@
             sh:select """
                 PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
                 PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
+                SELECT $this ?other ?endTime ?otherEndTime
                 WHERE {
                     $this ocp:endsAfter ?other .
-                    {
-                        SELECT $this (MIN(?endTime) AS ?earliestEndTime)
-                        WHERE {
-                            $this time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?earliestEndTime))
-                    }
-                    {
-                        SELECT ?other (MAX(?endTime) AS ?latestEndTime)
-                        WHERE {
-                            ?other time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?latestEndTime))
-                    }
-                    FILTER (?earliestEndTime <= ?latestEndTime)
+                    $this ocp:hasActualEnd ?endInstant .
+                    ?endInstant ocp:hasActualTime ?endTime .
+                    ?other ocp:hasActualEnd ?otherEndInstant .
+                    ?otherEndInstant ocp:hasActualTime ?otherEndTime .
+                    FILTER (?endTime <= ?otherEndTime)
                 }
             """ ;
-            sh:message "For 'time:TemporalEntity': Earliest end time (time:hasEnd) must be after latest end time of the entity it follows via 'ocp:endsAfter'."@en ;
+            sh:message "For temporal entity {$this}: Actual end time ({?endTime}) must be after actual end time ({?otherEndTime}) of entity {?other} via ocp:endsAfter."@en ;
             sh:severity sh:Violation
         ] .
 
-    # Shape for ocp:beginsWith constraints
-    osh:BeginsWithTimeShape a sh:NodeShape ;
+    # Shape for ocp:endsBefore constraints
+    osh:EndsBeforeTimeShape a sh:NodeShape ;
         sh:targetClass time:TemporalEntity ;
         sh:sparql [
             sh:select """
                 PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
                 PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
+                SELECT $this ?other ?endTime ?otherTime
                 WHERE {
-                    $this ocp:beginsWith ?other .
-                    {
-                        SELECT $this (MIN(?startTime) AS ?startTimeThis)
-                        WHERE {
-                            $this time:hasBeginning ?startInstant .
-                            ?startInstant ocp:hasActualTime ?startTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?startTimeThis))
-                    }
-                    {
-                        SELECT ?other (MIN(?startTime) AS ?startTimeOther)
-                        WHERE {
-                            ?other time:hasBeginning ?startInstant .
-                            ?startInstant ocp:hasActualTime ?startTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?startTimeOther))
-                    }
-                    FILTER (?startTimeThis != ?startTimeOther)
+                    $this ocp:endsBefore ?other .
+                    $this ocp:hasActualEnd ?endInstant .
+                    ?endInstant ocp:hasActualTime ?endTime .
+                    ?other ocp:hasActualTime ?otherTime .
+                    FILTER (?endTime >= ?otherTime)
                 }
             """ ;
-            sh:message "For 'time:TemporalEntity': Earliest start time (time:hasBeginning) must equal the earliest start time of the entity it begins with via 'ocp:beginsWith'."@en ;
+            sh:message "For temporal entity {$this}: Actual end time ({?endTime}) is not before actual time ({?otherTime}) of instant {?other} as required by ocp:endsBefore."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+
+    # Shape for ocp:beginsWith constraints
+    osh:BeginsWithTimeShape a sh:NodeShape ;
+        sh:targetClass time:Interval ;
+        sh:property [
+            sh:path ocp:beginsWith ;
+            sh:class time:TemporalEntity ;
+            sh:minCount 0 ;
+            sh:maxCount 1 ;
+            sh:message "The object of 'ocp:beginsWith' must be a 'time:TemporalEntity'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?value ?startTime ?valueStartTime
+                WHERE {
+                    $this ocp:beginsWith ?value .
+                    $this ocp:hasActualBeginning ?thisInstant .
+                    ?thisInstant ocp:hasActualTime ?startTime .
+                    ?value ocp:hasActualBeginning ?valueInstant .
+                    ?valueInstant ocp:hasActualTime ?valueStartTime .
+                    FILTER (?startTime != ?valueStartTime)
+                }
+            """ ;
+            sh:message "For 'time:Interval' {$this}: Actual start time ({?startTime}) does not match actual start time ({?valueStartTime}) of entity {$value} referenced by 'ocp:beginsWith'."@en ;
             sh:severity sh:Violation
         ] .
 
     # Shape for ocp:endsWith constraints
     osh:EndsWithTimeShape a sh:NodeShape ;
-        sh:targetClass time:TemporalEntity ;
+        sh:targetClass time:Interval ;
+        sh:property [
+            sh:path ocp:endsWith ;
+            sh:class time:TemporalEntity ;
+            sh:minCount 0 ;
+            sh:maxCount 1 ;
+            sh:message "The object of 'ocp:endsWith' must be a 'time:TemporalEntity'."@en ;
+            sh:severity sh:Violation
+        ] ;
         sh:sparql [
             sh:select """
                 PREFIX ocp: <http://www.semanticweb.org/DigitalizeMe/ontologies/2025/3/OCP#>
                 PREFIX time: <http://www.w3.org/2006/time#>
-                SELECT $this ?other
+                SELECT $this ?value ?endTime ?valueEndTime
                 WHERE {
-                    $this ocp:endsWith ?other .
-                    {
-                        SELECT $this (MAX(?endTime) AS ?endTimeThis)
-                        WHERE {
-                            $this time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY $this
-                        HAVING (BOUND(?endTimeThis))
-                    }
-                    {
-                        SELECT ?other (MAX(?endTime) AS ?endTimeOther)
-                        WHERE {
-                            ?other time:hasEnd ?endInstant .
-                            ?endInstant ocp:hasActualTime ?endTime .
-                        }
-                        GROUP BY ?other
-                        HAVING (BOUND(?endTimeOther))
-                    }
-                    FILTER (?endTimeThis != ?endTimeOther)
+                    $this ocp:endsWith ?value .
+                    $this ocp:hasActualEnd ?thisInstant .
+                    ?thisInstant ocp:hasActualTime ?endTime .
+                    ?value ocp:hasActualEnd ?valueInstant .
+                    ?valueInstant ocp:hasActualTime ?valueEndTime .
+                    FILTER (?endTime != ?valueEndTime)
                 }
             """ ;
-            sh:message "For 'time:TemporalEntity': Latest end time (time:hasEnd) must equal the latest end time of the entity it ends with via 'ocp:endsWith'."@en ;
+            sh:message "For 'time:Interval' {$this}: Actual end time ({?endTime}) does not match actual end time ({?valueEndTime}) of entity {$value} referenced by 'ocp:endsWith'."@en ;
             sh:severity sh:Violation
         ] .
