@@ -1,0 +1,25 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ocp:beginsBefore. Both estimated is a Violation of the existing shape IRI.
+# Mixed kinds are a Warning. ex:OkLate begins before nothing reversed.
+
+ex:LateE a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime ;
+    ocp:beginsBefore ex:EarlyE .
+ex:EarlyE a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:LateM a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime ;
+    ocp:beginsBefore ex:EarlyM .
+ex:EarlyM a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:OkEarly a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    ocp:beginsBefore ex:OkLate .
+ex:OkLate a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .

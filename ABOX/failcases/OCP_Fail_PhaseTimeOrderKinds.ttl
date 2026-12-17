@@ -1,0 +1,32 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# G-03 phase order. Same kind is a Violation, mixed kinds are a Warning.
+# ex:PhOk is ordered and must stay silent.
+# ex:PhFall has an actual beginning instant with no time. The estimated beginning
+# would be after the end, but that estimated bound must not be used.
+
+ex:P a ocp:Process ;
+    ocp:hasProcessID "phase-order" ;
+    ocp:containsPhase ex:PhAct, ex:PhEst, ex:PhMix, ex:PhOk, ex:PhFall .
+
+ex:Early a time:Instant ; ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:Late a time:Instant ; ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:EarlyE a time:Instant ; ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:LateE a time:Instant ; ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:Empty a time:Instant .
+
+ex:PhAct a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:Late ; ocp:hasActualEnd ex:Early .
+ex:PhEst a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasEstimatedBeginning ex:LateE ; ocp:hasEstimatedEnd ex:EarlyE .
+ex:PhMix a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:Late ; ocp:hasEstimatedEnd ex:EarlyE .
+ex:PhOk a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:Early ; ocp:hasActualEnd ex:Late .
+ex:PhFall a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:Empty ;
+    ocp:hasEstimatedBeginning ex:LateE ;
+    ocp:hasActualEnd ex:Early .

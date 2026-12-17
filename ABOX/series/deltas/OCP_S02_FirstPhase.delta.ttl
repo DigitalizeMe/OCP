@@ -1,0 +1,43 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S02_FirstPhase
+# Goal:
+#   - Introduce the first ocp:Phase as a time interval.
+#   - Reuse estimated instants from S01 and add the actual kick-off and planning approval.
+#   - Go-Live stays estimated only. Its actual instant follows in S03.
+#   - Demonstrates:
+#       * ocp:Phase
+#       * ocp:hasEstimatedBeginning / ocp:hasActualBeginning
+#       * ocp:hasEstimatedEnd       / ocp:hasActualEnd
+#   - ex:ProductDevelopmentProcess is product development from kick-off to market introduction.
+#   - It is not a selling process.
+#   - The process has an estimated beginning, an actual beginning and an estimated end.
+#   - It has no actual end in this step.
+# ====================================================================================
+
+ex:MarketIntroductionEnd a time:Instant ;
+    ocp:hasEstimatedTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PlanningApproval_Act a time:Instant ;
+    ocp:hasActualTime "2025-02-03T15:00:00Z"^^xsd:dateTime .
+
+ex:PlanningPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    ocp:hasActualBeginning ex:ProjectKickoff_Act ;
+    ocp:hasActualEnd ex:PlanningApproval_Act ;
+    ocp:hasEstimatedBeginning ex:ProjectKickoff ;
+    ocp:hasEstimatedEnd ex:PlanningApproval .
+
+ex:ProductDevelopmentProcess a ocp:Process ;
+    ocp:containsPhase ex:PlanningPhase ;
+    ocp:hasActualBeginning ex:ProjectKickoff_Act ;
+    ocp:hasEstimatedBeginning ex:ProjectKickoff ;
+    ocp:hasEstimatedEnd ex:MarketIntroductionEnd ;
+    ocp:hasProcessID "PDP-001" .
+
+ex:ProjectKickoff_Act a time:Instant ;
+    ocp:hasActualTime "2025-01-12T09:30:00Z"^^xsd:dateTime .

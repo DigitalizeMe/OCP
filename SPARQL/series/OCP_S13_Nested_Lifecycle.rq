@@ -1,0 +1,21 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+
+# CQ: In which phase of a parent lifecycle does a child lifecycle lie, and which phases does the child lifecycle have, with their times?
+# Edges used: ocp:isInPhase (child lifecycle to the enclosing phase), ocp:containsPhase (lifecycle to its phases)
+SELECT ?parentLifecycle ?parentPhase ?parentPhaseStart ?parentPhaseEnd
+       ?childLifecycle ?childPhase ?childPhaseStart ?childPhaseEnd WHERE {
+  ?childLifecycle a ocp:Lifecycle ;
+                  ocp:isInPhase ?parentPhase ;
+                  ocp:containsPhase ?childPhase .
+  ?parentLifecycle a ocp:Lifecycle ;
+                   ocp:containsPhase ?parentPhase .
+  ?parentPhase ocp:hasActualBeginning ?pps ;
+               ocp:hasActualEnd ?ppe .
+  ?pps ocp:hasActualTime ?parentPhaseStart .
+  ?ppe ocp:hasActualTime ?parentPhaseEnd .
+  ?childPhase ocp:hasActualBeginning ?cps ;
+              ocp:hasActualEnd ?cpe .
+  ?cps ocp:hasActualTime ?childPhaseStart .
+  ?cpe ocp:hasActualTime ?childPhaseEnd .
+}
+ORDER BY ?parentLifecycle ?parentPhase ?childLifecycle ?childPhase

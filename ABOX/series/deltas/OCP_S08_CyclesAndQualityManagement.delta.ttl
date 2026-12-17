@@ -1,0 +1,160 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S08_CyclesAndQualityManagement
+# Goal:
+#   - Introduce a dedicated QualityManagementPhase between Production and MarketIntroduction.
+#   - Introduce two ocp:Cycle instances for repeated quality checks.
+#   - Demonstrates:
+#       * ocp:Cycle
+#       * ocp:hasCycleNumber
+#       * ocp:belongsToProcess
+#       * ocp:hasEstimatedBeginning / ocp:hasActualBeginning
+#       * ocp:hasEstimatedEnd       / ocp:hasActualEnd
+#       * ocp:startsCycle / ocp:endsCycle
+#       * ocp:belongsToCycle
+#       * ocp:containsInstant / ocp:belongsToPhase for the new phase
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Instants for quality management and quality check cycles
+# ------------------------------------------------------------------------------
+
+# Start of the first quality check cycle (planned & actual)
+ex:QualityCheckStart1 a time:Instant ;
+    ocp:hasEstimatedTime "2025-09-01T09:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckStart1_Act a time:Instant ;
+    ocp:hasActualTime "2025-09-02T09:00:00Z"^^xsd:dateTime .
+
+# Visual check in cycle 1
+ex:VisualQualityCheck1 a time:Instant ;
+    ocp:hasActualTime "2025-09-05T10:00:00Z"^^xsd:dateTime .
+
+# Functional check in cycle 1
+ex:FunctionalQualityCheck1 a time:Instant ;
+    ocp:hasActualTime "2025-09-06T14:00:00Z"^^xsd:dateTime .
+
+# Rejection at the end of cycle 1
+ex:QualityCheckRejection1 a time:Instant ;
+    ocp:hasEstimatedTime "2025-09-08T16:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckRejection1_Act a time:Instant ;
+    ocp:hasActualTime "2025-09-07T16:30:00Z"^^xsd:dateTime .
+
+# Start of the second quality check cycle
+ex:QualityCheckStart2 a time:Instant ;
+    ocp:hasEstimatedTime "2025-10-01T09:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckStart2_Act a time:Instant ;
+    ocp:hasActualTime "2025-10-05T09:15:00Z"^^xsd:dateTime .
+
+# Visual check in cycle 2
+ex:VisualQualityCheck2 a time:Instant ;
+    ocp:hasActualTime "2025-10-08T11:00:00Z"^^xsd:dateTime .
+
+# Functional check in cycle 2
+ex:FunctionalQualityCheck2 a time:Instant ;
+    ocp:hasActualTime "2025-10-09T13:30:00Z"^^xsd:dateTime .
+
+# Final approval at the end of cycle 2
+ex:QualityCheckApproval a time:Instant ;
+    ocp:hasEstimatedTime "2025-10-15T16:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckApproval_Act a time:Instant ;
+    ocp:hasActualTime "2025-10-10T16:30:00Z"^^xsd:dateTime .
+
+
+# ------------------------------------------------------------------------------
+# 2) Quality management phase between Production and MarketIntroduction
+# ------------------------------------------------------------------------------
+
+# QualityManagementPhase:
+#   - starts with the first quality check cycle
+#   - ends with the final quality approval
+#   - sits between ProductionPhase (ending 2025-08-30) and MarketIntroductionPhase (starting 2025-12-10)
+ex:QualityManagementPhase a ocp:Phase ;
+    ocp:hasEstimatedBeginning ex:QualityCheckStart1 ;
+    ocp:hasActualBeginning    ex:QualityCheckStart1_Act ;
+    ocp:hasEstimatedEnd       ex:QualityCheckApproval ;
+    ocp:hasActualEnd          ex:QualityCheckApproval_Act ;
+    ocp:containsInstant       ex:QualityCheckStart1_Act ,
+                              ex:VisualQualityCheck1 ,
+                              ex:FunctionalQualityCheck1 ,
+                              ex:QualityCheckRejection1_Act ,
+                              ex:QualityCheckStart2_Act ,
+                              ex:VisualQualityCheck2 ,
+                              ex:FunctionalQualityCheck2 ,
+                              ex:QualityCheckApproval_Act .
+
+# Link all quality-related instants back to the QualityManagementPhase
+ex:QualityCheckStart1_Act       ocp:belongsToPhase ex:QualityManagementPhase .
+ex:VisualQualityCheck1      ocp:belongsToPhase ex:QualityManagementPhase .
+ex:FunctionalQualityCheck1  ocp:belongsToPhase ex:QualityManagementPhase .
+ex:QualityCheckRejection1_Act   ocp:belongsToPhase ex:QualityManagementPhase .
+ex:QualityCheckStart2_Act       ocp:belongsToPhase ex:QualityManagementPhase .
+ex:VisualQualityCheck2      ocp:belongsToPhase ex:QualityManagementPhase .
+ex:FunctionalQualityCheck2  ocp:belongsToPhase ex:QualityManagementPhase .
+ex:QualityCheckApproval_Act     ocp:belongsToPhase ex:QualityManagementPhase .
+
+
+# ------------------------------------------------------------------------------
+# 3) Quality check cycles as ocp:Cycle instances
+# ------------------------------------------------------------------------------
+
+# First quality check cycle
+ex:QualityCheckCycle1 a ocp:Cycle ;
+    ocp:hasCycleNumber        1 ;
+    ocp:belongsToProcess      ex:ProductDevelopmentProcess ;
+    ocp:hasEstimatedBeginning ex:QualityCheckStart1 ;
+    ocp:hasActualBeginning    ex:QualityCheckStart1_Act ;
+    ocp:hasEstimatedEnd       ex:QualityCheckRejection1 ;
+    ocp:hasActualEnd          ex:QualityCheckRejection1_Act .
+
+# Second quality check cycle
+ex:QualityCheckCycle2 a ocp:Cycle ;
+    ocp:hasCycleNumber        2 ;
+    ocp:belongsToProcess      ex:ProductDevelopmentProcess ;
+    ocp:hasEstimatedBeginning ex:QualityCheckStart2 ;
+    ocp:hasActualBeginning    ex:QualityCheckStart2_Act ;
+    ocp:hasEstimatedEnd       ex:QualityCheckApproval ;
+    ocp:hasActualEnd          ex:QualityCheckApproval_Act .
+
+
+# ------------------------------------------------------------------------------
+# 4) Linking instants to cycles (startsCycle / endsCycle / belongsToCycle)
+# ------------------------------------------------------------------------------
+
+# Cycle 1 membership and boundaries
+ex:QualityCheckStart1_Act      ocp:startsCycle    ex:QualityCheckCycle1 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle1 .
+
+ex:VisualQualityCheck1     ocp:belongsToCycle ex:QualityCheckCycle1 .
+ex:FunctionalQualityCheck1 ocp:belongsToCycle ex:QualityCheckCycle1 .
+
+ex:QualityCheckRejection1_Act  ocp:endsCycle      ex:QualityCheckCycle1 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle1 .
+
+# Cycle 2 membership and boundaries
+ex:QualityCheckStart2_Act      ocp:startsCycle    ex:QualityCheckCycle2 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle2 .
+
+ex:VisualQualityCheck2     ocp:belongsToCycle ex:QualityCheckCycle2 .
+ex:FunctionalQualityCheck2 ocp:belongsToCycle ex:QualityCheckCycle2 .
+
+ex:QualityCheckApproval_Act    ocp:endsCycle      ex:QualityCheckCycle2 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle2 .
+
+
+# ------------------------------------------------------------------------------
+# 5) Integrate the QualityManagementPhase into the main process
+# ------------------------------------------------------------------------------
+
+# The ProductDevelopmentProcess now also contains the QualityManagementPhase
+ex:ProductDevelopmentProcess ocp:containsPhase ex:QualityManagementPhase .
+
+# The QualityManagementPhase belongs to the ProductDevelopmentProcess
+ex:QualityManagementPhase ocp:belongsToProcess ex:ProductDevelopmentProcess .

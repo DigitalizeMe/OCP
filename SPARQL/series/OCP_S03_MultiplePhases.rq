@@ -1,0 +1,11 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?phase ?estStart ?actStart ?estEnd ?actEnd WHERE {
+  ?phase a ocp:Phase .
+  OPTIONAL { ?phase ocp:hasEstimatedBeginning/ocp:hasEstimatedTime ?estStart }
+  OPTIONAL { ?phase ocp:hasActualBeginning/ocp:hasActualTime ?actStart }
+  OPTIONAL { ?phase ocp:hasEstimatedEnd/ocp:hasEstimatedTime ?estEnd }
+  OPTIONAL { ?phase ocp:hasActualEnd/ocp:hasActualTime ?actEnd }
+}
+ORDER BY ?phase

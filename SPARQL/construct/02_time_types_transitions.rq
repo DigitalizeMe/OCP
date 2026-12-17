@@ -1,0 +1,22 @@
+# OCP CONSTRUCT: Transition -> time:Instant and time:TemporalEntity.
+# Closes gaps using documented derivation rules.
+# Closes a real gap that the demonstrators do not show, because the same typing is already asserted by hand.
+# Each missing type is written on its own, even when the other type is already present.
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+CONSTRUCT {
+  ?x a ?missingType .
+}
+WHERE {
+  {
+    ?x a ocp:Transition .
+    BIND(time:Instant AS ?missingType)
+    FILTER NOT EXISTS { ?x a time:Instant }
+  }
+  UNION
+  {
+    ?x a ocp:Transition .
+    BIND(time:TemporalEntity AS ?missingType)
+    FILTER NOT EXISTS { ?x a time:TemporalEntity }
+  }
+}

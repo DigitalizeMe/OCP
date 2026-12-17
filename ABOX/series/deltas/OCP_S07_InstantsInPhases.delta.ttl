@@ -1,0 +1,63 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S07_InstantsInPhases
+# Goal:
+#   - Link existing time:Instant individuals explicitly to their phases.
+#   - Demonstrates:
+#       * ocp:belongsToPhase  (Instant → Phase)
+#       * ocp:containsInstant (Phase → Instant)
+#   - No new instants are introduced; all are reused from S01–S03.
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) PlanningPhase – contains the project kick-off and the planning approval
+# ------------------------------------------------------------------------------
+
+ex:PlanningPhase
+    ocp:containsInstant ex:ProjectKickoff_Act ,
+                        ex:PlanningApproval_Act .
+
+ex:ProjectKickoff_Act ocp:belongsToPhase ex:PlanningPhase .
+ex:PlanningApproval_Act ocp:belongsToPhase ex:PlanningPhase .
+
+
+# ------------------------------------------------------------------------------
+# 2) AcquisitionPhase – contains its start and end instants
+# ------------------------------------------------------------------------------
+
+ex:AcquisitionPhase
+    ocp:containsInstant ex:AcquisitionStart_Act ,
+                        ex:AcquisitionEnd_Act .
+
+ex:AcquisitionStart_Act ocp:belongsToPhase ex:AcquisitionPhase .
+ex:AcquisitionEnd_Act ocp:belongsToPhase ex:AcquisitionPhase .
+
+
+# ------------------------------------------------------------------------------
+# 3) ProductionPhase – contains planned and actual start, plus the end
+# ------------------------------------------------------------------------------
+
+ex:ProductionPhase
+    ocp:containsInstant ex:ProductionStartPlanned ,
+                        ex:ProductionStartActual ,
+                        ex:ProductionEnd_Act .
+
+ex:ProductionStartPlanned ocp:belongsToPhase ex:ProductionPhase .
+ex:ProductionStartActual ocp:belongsToPhase ex:ProductionPhase .
+ex:ProductionEnd_Act ocp:belongsToPhase ex:ProductionPhase .
+
+
+# ------------------------------------------------------------------------------
+# 4) MarketIntroductionPhase – contains GoLive and its end
+# ------------------------------------------------------------------------------
+
+ex:MarketIntroductionPhase
+    ocp:containsInstant ex:GoLive_Act ,
+                        ex:MarketIntroductionEnd_Act .
+
+ex:GoLive_Act ocp:belongsToPhase ex:MarketIntroductionPhase .
+ex:MarketIntroductionEnd_Act ocp:belongsToPhase ex:MarketIntroductionPhase .

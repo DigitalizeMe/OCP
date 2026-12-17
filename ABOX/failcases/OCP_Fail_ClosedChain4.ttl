@@ -1,0 +1,42 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Fail_ClosedChain4
+# Goal: A four-step closed chain Process-Phase-Process-Phase.
+# Reported by osh:ProcessSelfContainment and osh:ContainsProcessShape.
+# osh:MixedCycle_ProcessPhase is removed. osh:IsInProcessShape does not repeat the query.
+# Expected: Violation on both processes and both phases.
+# ====================================================================================
+
+ex:C4Start a time:Instant ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:C4End a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:Chain4Proc1 a ocp:Process ;
+    ocp:hasProcessID "chain4-1" ;
+    ocp:hasActualBeginning ex:C4Start ;
+    ocp:hasActualEnd ex:C4End ;
+    ocp:containsPhase ex:Chain4Phase1 .
+
+ex:Chain4Phase1 a ocp:Phase ;
+    ocp:belongsToProcess ex:Chain4Proc1 ;
+    ocp:containsProcess ex:Chain4Proc2 ;
+    ocp:hasActualBeginning ex:C4Start ;
+    ocp:hasActualEnd ex:C4End .
+
+ex:Chain4Proc2 a ocp:Process ;
+    ocp:hasProcessID "chain4-2" ;
+    ocp:hasActualBeginning ex:C4Start ;
+    ocp:hasActualEnd ex:C4End ;
+    ocp:containsPhase ex:Chain4Phase2 .
+
+ex:Chain4Phase2 a ocp:Phase ;
+    ocp:belongsToProcess ex:Chain4Proc2 ;
+    ocp:containsProcess ex:Chain4Proc1 ;
+    ocp:hasActualBeginning ex:C4Start ;
+    ocp:hasActualEnd ex:C4End .

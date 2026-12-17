@@ -1,0 +1,29 @@
+@prefix ex: <http://example.org/ocp_failcases#> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# hasPhaseStart is a later startsPhase instant. Both actual, and both estimated, are Violations.
+
+ex:P a ocp:Process ; ocp:hasProcessID "phase-start" ;
+    ocp:containsPhase ex:PhAct, ex:PhEst .
+
+ex:PhAct a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:ActEarly ; ocp:hasActualEnd ex:ActEnd ;
+    ocp:hasPhaseStart ex:ActLate .
+ex:ActEarly a time:Instant ; ocp:startsPhase ex:PhAct ;
+    ocp:hasActualTime "2025-01-01T08:00:00Z"^^xsd:dateTime .
+ex:ActLate a time:Instant ; ocp:startsPhase ex:PhAct ;
+    ocp:hasActualTime "2025-02-01T08:00:00Z"^^xsd:dateTime .
+ex:ActEnd a time:Instant ;
+    ocp:hasActualTime "2025-03-01T17:00:00Z"^^xsd:dateTime .
+
+ex:PhEst a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasEstimatedBeginning ex:EstEarly ; ocp:hasEstimatedEnd ex:EstEnd ;
+    ocp:hasPhaseStart ex:EstLate .
+ex:EstEarly a time:Instant ; ocp:startsPhase ex:PhEst ;
+    ocp:hasEstimatedTime "2025-01-01T08:00:00Z"^^xsd:dateTime .
+ex:EstLate a time:Instant ; ocp:startsPhase ex:PhEst ;
+    ocp:hasEstimatedTime "2025-02-01T08:00:00Z"^^xsd:dateTime .
+ex:EstEnd a time:Instant ;
+    ocp:hasEstimatedTime "2025-03-01T17:00:00Z"^^xsd:dateTime .

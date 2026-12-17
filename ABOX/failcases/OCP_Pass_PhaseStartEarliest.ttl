@@ -1,0 +1,17 @@
+@prefix ex: <http://example.org/ocp_failcases#> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# hasPhaseStart is the earliest startsPhase instant. Equal times are not a hit.
+
+ex:P a ocp:Process ; ocp:hasProcessID "phase-start-ok" ; ocp:containsPhase ex:PhOk .
+ex:PhOk a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:OkEarly ; ocp:hasActualEnd ex:OkEnd ;
+    ocp:hasPhaseStart ex:OkEarly .
+ex:OkEarly a time:Instant ; ocp:startsPhase ex:PhOk ;
+    ocp:hasActualTime "2025-01-01T08:00:00Z"^^xsd:dateTime .
+ex:OkTie a time:Instant ; ocp:startsPhase ex:PhOk ;
+    ocp:hasActualTime "2025-01-01T08:00:00Z"^^xsd:dateTime .
+ex:OkEnd a time:Instant ;
+    ocp:hasActualTime "2025-03-01T17:00:00Z"^^xsd:dateTime .

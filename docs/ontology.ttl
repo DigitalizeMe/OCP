@@ -1,0 +1,273 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/cmod/ocp> a owl:Ontology ;
+    rdfs:label "OCP – Ontology for Chronological Processes"@en ;
+    dct:created "2026-10-22"^^xsd:date ;
+    dct:creator [ a foaf:Person ;
+            foaf:homepage <https://orcid.org/0009-0008-9255-2107> ;
+            foaf:mbox <mailto:albrecht.vaatz@mailbox.tu-dresden.de> ;
+            foaf:name "Albrecht Vaatz" ] ;
+    dct:description "The Ontology for Chronological Processes (OCP) is a domain-independent extension of OWL-Time for modeling chronological processes whose timelines may be incomplete, iterative, or ongoing. OWL-Time supplies general instants and intervals but no dedicated vocabulary for nested processes, phases, cycles, or transitions; OCP adds those structures without tying them to a single industry. Core classes are ocp:Process, ocp:Phase, ocp:Cycle, ocp:Transition, ocp:Lifecycle, and ocp:ParthoodAssertion. Interval bounds use ocp:hasActualBeginning and ocp:hasActualEnd versus ocp:hasEstimatedBeginning and ocp:hasEstimatedEnd; instants carry ocp:hasActualTime or ocp:hasEstimatedTime. A lifecycle module (ocp:lifecycleOf, ocp:hasLifecycle) and a reified parthood module (ocp:member, ocp:whole, ocp:validDuring) support temporally qualified part–whole relations. Constraint checking is not part of this vocabulary: the companion SHACL graph https://w3id.org/cmod/ocp/shapes must be loaded separately."@en ;
+    dct:issued "2026-10-22"^^xsd:date ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dct:modified "2026-10-22"^^xsd:date ;
+    dct:title "OCP – Ontology for Chronological Processes"@en ;
+    vann:preferredNamespacePrefix "ocp" ;
+    vann:preferredNamespaceUri "https://w3id.org/cmod/ocp#" ;
+    rdfs:comment "Ontology for Chronological Processes (OCP) is an extension of the OWL-Time ontology, designed to better describe unfinished, iterative, and ongoing processes. SHACL note: order checks resolve a phase or interval bound as the actual bound when that property is present, otherwise the estimated bound. On the chosen instant the time is COALESCE(ocp:hasActualTime, ocp:hasEstimatedTime). An instant with no bound properties uses that COALESCE on the instant itself. time:inXSDDateTime is not a bound. The same time kind, both actual or both estimated, is a Violation. Mixed kinds are a Warning."@en ;
+    rdfs:seeAlso <https://w3id.org/cmod/> ;
+    owl:imports time: ;
+    owl:versionIRI <https://w3id.org/cmod/ocp/1.0> ;
+    owl:versionInfo "1.0" .
+
+ocp:Transition a owl:Class ;
+    rdfs:label "Transition"@en ;
+    rdfs:comment "This class represents key milestones or triggering events occurring between phases, typically enabling the start of the next phase or marking phase completion. SHACL constraints for conformant usage: (1) Exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle. (2) A Transition is never part of a phase. It may start or end phases via ocp:startsPhase and ocp:endsPhase. It must not use ocp:belongsToPhase or ocp:belongsToCycle. It must not use ocp:startsCycle or ocp:endsCycle."@en ;
+    rdfs:subClassOf time:Instant .
+
+ocp:beginsWith a owl:ObjectProperty ;
+    rdfs:label "begins with"@en ;
+    rdfs:comment "This property indicates that the beginning of an interval is aligned with the beginning of another temporal entity (e.g., same start time). SHACL constraints: (1) At most one ocp:beginsWith per interval; the object must be a time:TemporalEntity (structural breaches are Violations). (2) Resolved start times of subject and object must be equal when both are compared via SHACL; if both sides resolve to the same time kind, inequality is a Violation; if the kinds differ, inequality is a Warning."@en ;
+    rdfs:domain time:Interval ;
+    rdfs:range time:TemporalEntity .
+
+ocp:belongsToCycle a owl:ObjectProperty ;
+    rdfs:label "belongs to cycle"@en ;
+    rdfs:comment "This property represents the connection between a time:Instant and a ocp:Cycle. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: Instants of type ocp:Transition must not use this property."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range ocp:Cycle .
+
+ocp:containsPhase a owl:ObjectProperty ;
+    rdfs:label "contains phase"@en ;
+    rdfs:comment "This property represents the link of a ocp:Process to the ocp:Phase it contains. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) Each ocp:Process must contain at least one ocp:Phase via ocp:containsPhase. (2) Each phase contained via ocp:containsPhase must belong to the same process via ocp:belongsToProcess (no phase may belong to more than one process). (3) A process cannot be embedded in a phase (via ocp:isInPhase) that it also contains via ocp:containsPhase (no inception). (4) A process must not return to itself along the alternating path (ocp:containsPhase/ocp:containsProcess)+. (5) The same alternating path is the mixed phase-process closed chain. The direct inverse pair ocp:isInProcess and ocp:containsPhase is not that closed chain. (6) Temporal containment: a contained phase's interval must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (7) If validation must see both directions of an inverse pair (ocp:containsPhase on the process and ocp:isInProcess on the phase), materialise OWL/RDFS consequences first or assert both triples explicitly, otherwise the consistency check may fail."@en ;
+    rdfs:domain ocp:Process ;
+    rdfs:range ocp:Phase ;
+    owl:inverseOf ocp:isInProcess .
+
+ocp:containsProcess a owl:ObjectProperty ;
+    rdfs:label "contains process"@en ;
+    rdfs:comment "This property represents the link of a ocp:Phase to the ocp:Process or ocp:Lifecycle it contains. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) A phase must not return to itself along the alternating path (ocp:containsProcess/ocp:containsPhase)+. (2) Temporal containment: the contained process or lifecycle must lie completely within the phase interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (3) If validation must see both directions of an inverse pair (ocp:containsProcess on the phase and ocp:isInPhase on the process), materialise OWL/RDFS consequences first or assert both triples explicitly."@en ;
+    rdfs:domain ocp:Phase ;
+    rdfs:range ocp:Process ;
+    owl:inverseOf ocp:isInPhase .
+
+ocp:endsCycle a owl:ObjectProperty ;
+    rdfs:label "ends cycle"@en ;
+    rdfs:comment "Not a subproperty of time:hasEnd. The direction is instant to phase or cycle, while time:hasEnd runs from the interval to the instant. The interval side is ocp:hasActualEnd and ocp:hasEstimatedEnd. This property represents the relationship between an instant and a cycle, used to mark instants that end an ongoing cycle within a phase. SHACL constraint: Instants of type ocp:Transition must not use this property."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range ocp:Cycle .
+
+ocp:endsPhase a owl:ObjectProperty ;
+    rdfs:label "ends phase"@en ;
+    rdfs:comment "Not a subproperty of time:hasEnd. The direction is instant to phase or cycle, while time:hasEnd runs from the interval to the instant. The interval side is ocp:hasActualEnd and ocp:hasEstimatedEnd. This property represents the relationship between an instant and a phase, used to mark instants that end an ongoing phase. A Transition may use this property. Intended asymmetry: several instants may start a phase via ocp:startsPhase, so the authoritative start is derived as the earliest one (ocp:hasPhaseStart, CONSTRUCT 06). On the end side there is no derived counterpart. The authoritative end is the explicitly asserted ocp:hasActualEnd or ocp:hasEstimatedEnd, at most one each. ocp:endsPhase only marks instants that end the phase. A derived counterpart, the latest ocp:endsPhase instant, is a possible future extension."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range ocp:Phase .
+
+ocp:endsWith a owl:ObjectProperty ;
+    rdfs:label "ends with"@en ;
+    rdfs:comment "This property indicates that the end of an interval is aligned with the end of another temporal entity (e.g., same end time). SHACL constraints: (1) At most one ocp:endsWith per interval; the object must be a time:TemporalEntity (structural breaches are Violations). (2) Resolved end times of subject and object must be equal when compared via SHACL; if both sides resolve to the same time kind, inequality is a Violation; if the kinds differ, inequality is a Warning."@en ;
+    rdfs:domain time:Interval ;
+    rdfs:range time:TemporalEntity .
+
+ocp:hasActualBeginning a owl:ObjectProperty ;
+    rdfs:label "has actual beginning"@en ;
+    rdfs:comment "This property represents the connection between an interval and an instant, used to mark the actual beginning of an interval. SHACL constraints: (1) For time:TemporalEntity: at most one ocp:hasActualBeginning per entity. (2) For ocp:Cycle: at least one beginning is required, either ocp:hasActualBeginning or ocp:hasEstimatedBeginning, and at most one of each, referencing a time:Instant. (3) For ocp:Phase: at most one ocp:hasActualBeginning per phase (also considering ocp:beginsWith chains leading to instants with ocp:hasActualTime). If a phase has an actual beginning, it must also have an end (via ocp:hasActualEnd, ocp:hasEstimatedEnd, or ocp:endsWith). The actual beginning time must be before the actual end time. (4) For ocp:Cycle and ocp:Process the beginning must not be after the end (osh:BeginNotAfterEndShape, Violation)."@en ;
+    rdfs:domain time:Interval ;
+    rdfs:range time:Instant ;
+    rdfs:subPropertyOf time:hasBeginning .
+
+ocp:hasActualEnd a owl:ObjectProperty ;
+    rdfs:label "has actual end"@en ;
+    rdfs:comment "This property represents the connection between an interval and an instant, used to mark the actual end of an interval. SHACL constraints: (1) For time:TemporalEntity: at most one ocp:hasActualEnd per entity. (2) For ocp:Cycle: at most one ocp:hasActualEnd, and at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) is required. (3) For ocp:Phase: at most one ocp:hasActualEnd per phase (also considering ocp:endsWith chains leading to instants with ocp:hasActualTime). The actual end time must be after the actual beginning time."@en ;
+    rdfs:domain time:Interval ;
+    rdfs:range time:Instant ;
+    rdfs:subPropertyOf time:hasEnd .
+
+ocp:hasActualTime a owl:DatatypeProperty ;
+    rdfs:label "has actual time"@en ;
+    rdfs:comment "This property represents the connection between an instant and a date, used to mark the actual point in time of an instant. SHACL constraints: (1) The value is an xsd:dateTime with explicit time zone, written in UTC with a trailing Z, e.g. 2025-03-01T08:00:00Z (Violation unless the literal is xsd:dateTime in UTC with a trailing Z, checked by osh:TimeFormatShape. rdflib 7.6.0 rewrites Z to +00:00 before SHACL runs, so the shape accepts that UTC form and rejects a missing zone and every other offset). Design note: OWL-Time recommends time:inXSDDateTimeStamp with range xsd:dateTimeStamp for zoned instants. cMod deliberately uses xsd:dateTime with a mandatory zone instead. Reason: SPARQL 1.1 defines comparison operators and NOW() only for xsd:dateTime and does not mention xsd:dateTimeStamp. Tested engines (rdflib 7.6.0, pyshacl 0.40.1, Apache Jena 6.2.0, Eclipse RDF4J 5.3.2, TopBraid SHACL 1.5.0, Oxigraph 0.5.11) silently return empty or wrong results when xsd:dateTimeStamp values are filtered, sorted or compared, in particular against xsd:dateTime values such as a query time or NOW(). An xsd:dateTime value with time zone denotes the same point in time and lies in the value space of xsd:dateTimeStamp. (2) Each time:Instant must have at least one timestamp (either ocp:hasActualTime or ocp:hasEstimatedTime). (3) Each time:Instant must have at most one ocp:hasActualTime value."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range xsd:dateTime .
+
+ocp:hasCycleNumber a owl:DatatypeProperty ;
+    rdfs:label "has cycle number"@en ;
+    rdfs:comment "Ordinal number of a cycle that has no child cycles: an integer from 1, unique per parent process. A parent cycle carries the highest ocp:hasCycleNumber among its children and is exempt from uniqueness and from the consecutive n, n+1 check. SHACL constraint: Each ocp:Cycle must specify exactly one integer >= 1 via ocp:hasCycleNumber."@en ;
+    rdfs:domain ocp:Cycle ;
+    rdfs:range xsd:integer .
+
+ocp:hasEstimatedBeginning a owl:ObjectProperty ;
+    rdfs:label "has estimated beginning"@en ;
+    rdfs:comment "This property represents the connection between an interval and an instant, used to mark the estimated beginning of an interval. SHACL constraint: when both ocp:hasEstimatedBeginning and ocp:hasActualBeginning exist, COALESCE-style rules treat the actual beginning instant as authoritative for ordering and containment checks."@en ;
+    rdfs:domain time:Interval ;
+    rdfs:range time:Instant ;
+    rdfs:subPropertyOf time:hasBeginning .
+
+ocp:hasEstimatedEnd a owl:ObjectProperty ;
+    rdfs:label "has estimated end"@en ;
+    rdfs:comment "This property represents the connection between an interval and an instant, used to mark the estimated end of an interval. SHACL constraint: For ocp:Cycle, at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) is required."@en ;
+    rdfs:domain time:Interval ;
+    rdfs:range time:Instant ;
+    rdfs:subPropertyOf time:hasEnd .
+
+ocp:hasEstimatedTime a owl:DatatypeProperty ;
+    rdfs:label "has estimated time"@en ;
+    rdfs:comment "This property represents the connection between an instant and a date, used to mark the estimated point in time of an instant. SHACL constraints: (1) The value is an xsd:dateTime with explicit time zone, written in UTC with a trailing Z, e.g. 2025-03-01T08:00:00Z (Violation unless the literal is xsd:dateTime in UTC with a trailing Z, checked by osh:TimeFormatShape. rdflib 7.6.0 rewrites Z to +00:00 before SHACL runs, so the shape accepts that UTC form and rejects a missing zone and every other offset). Design note: OWL-Time recommends time:inXSDDateTimeStamp with range xsd:dateTimeStamp for zoned instants. cMod deliberately uses xsd:dateTime with a mandatory zone instead. Reason: SPARQL 1.1 defines comparison operators and NOW() only for xsd:dateTime and does not mention xsd:dateTimeStamp. Tested engines (rdflib 7.6.0, pyshacl 0.40.1, Apache Jena 6.2.0, Eclipse RDF4J 5.3.2, TopBraid SHACL 1.5.0, Oxigraph 0.5.11) silently return empty or wrong results when xsd:dateTimeStamp values are filtered, sorted or compared, in particular against xsd:dateTime values such as a query time or NOW(). An xsd:dateTime value with time zone denotes the same point in time and lies in the value space of xsd:dateTimeStamp. (2) Each time:Instant must have at least one timestamp (either ocp:hasActualTime or ocp:hasEstimatedTime)."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range xsd:dateTime .
+
+ocp:hasLifecycle a owl:ObjectProperty ;
+    rdfs:label "has lifecycle"@en ;
+    rdfs:comment "Links an entity to its lifecycle process (inverse of ocp:lifecycleOf). SHACL note: parthood checks may require ocp:hasLifecycle on both member and whole so that a ocp:validDuring interval can be tested against the lifecycles of the related entities."@en ;
+    rdfs:domain owl:Thing ;
+    rdfs:range ocp:Lifecycle ;
+    owl:inverseOf ocp:lifecycleOf .
+
+ocp:hasPhaseStart a owl:ObjectProperty ;
+    rdfs:label "has phase start"@en ;
+    rdfs:comment "Authoritative earliest start of a phase. Not owl:inverseOf ocp:startsPhase. SPARQL/construct/06_phase_has_phase_start.rq closes the gap with this documented derivation rule. Among instants with ocp:startsPhase, choose the earliest ocp:hasActualTime. If no starter has an actual time, choose the earliest ocp:hasEstimatedTime. If several instants share that time, choose the lexicographically smallest IRI. An asserted ocp:hasPhaseStart is left unchanged. A Transition may use ocp:startsPhase. Intended asymmetry: several instants may start a phase via ocp:startsPhase, so the authoritative start is derived as the earliest one (ocp:hasPhaseStart, CONSTRUCT 06). On the end side there is no derived counterpart. The authoritative end is the explicitly asserted ocp:hasActualEnd or ocp:hasEstimatedEnd, at most one each. ocp:endsPhase only marks instants that end the phase. A derived counterpart, the latest ocp:endsPhase instant, is a possible future extension."@en ;
+    rdfs:domain ocp:Phase ;
+    rdfs:range time:Instant ;
+    rdfs:subPropertyOf time:hasBeginning .
+
+ocp:hasProcessID a owl:DatatypeProperty ;
+    rdfs:label "has process ID"@en ;
+    rdfs:comment "This property represents the unique identifier of a process, used to provide a distinct ID for tracking purposes. SHACL constraint: Each ocp:Process must have exactly one ocp:hasProcessID of type xsd:string to provide a unique identifier."@en ;
+    rdfs:domain ocp:Process ;
+    rdfs:range xsd:string .
+
+ocp:member a owl:ObjectProperty ;
+    rdfs:label "member"@en ;
+    rdfs:comment "The member/part entity in a ParthoodAssertion. SHACL constraint: Each ocp:ParthoodAssertion must have exactly one ocp:member (the part entity). The member must be different from the whole entity."@en ;
+    rdfs:domain ocp:ParthoodAssertion .
+
+ocp:startsCycle a owl:ObjectProperty ;
+    rdfs:label "starts cycle"@en ;
+    rdfs:comment "Not a subproperty of time:hasBeginning. The direction is instant to phase or cycle, while time:hasBeginning runs from the interval to the instant. The interval side is ocp:hasActualBeginning and ocp:hasEstimatedBeginning. This property represents the relationship between an instant and a cycle, used to mark instants that start a new cycle within a phase. SHACL constraint: Instants of type ocp:Transition must not use this property."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range ocp:Cycle .
+
+ocp:startsPhase a owl:ObjectProperty ;
+    rdfs:label "starts phase"@en ;
+    rdfs:comment "Not a subproperty of time:hasBeginning, and not owl:inverseOf ocp:hasPhaseStart. The direction is instant to phase, while time:hasBeginning runs from the interval to the instant. The interval side of the authoritative start is ocp:hasPhaseStart, derived as the earliest start. This property represents the relationship between an instant and a phase, used to mark instants that start a new phase. Several instants may start the same phase. A Transition may use this property."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range ocp:Phase .
+
+ocp:validDuring a owl:ObjectProperty ;
+    rdfs:label "valid during"@en ;
+    rdfs:comment "The time:Interval during which the parthood assertion holds. SHACL constraints: (1) Each ocp:ParthoodAssertion must have exactly one ocp:validDuring interval. (2) The ocp:validDuring object must be typed as time:Interval, ocp:Phase, ocp:Process, or ocp:Lifecycle. (3) The validDuring interval must lie completely within the lifecycle interval of the member (via ocp:hasLifecycle) and completely within the lifecycle interval of the whole (via ocp:hasLifecycle) when resolved times are compared. (4) If every resolved bound in that containment check has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning."@en ;
+    rdfs:domain ocp:ParthoodAssertion .
+
+ocp:whole a owl:ObjectProperty ;
+    rdfs:label "whole"@en ;
+    rdfs:comment "The whole entity in a ParthoodAssertion. SHACL constraint: Each ocp:ParthoodAssertion must have exactly one ocp:whole (the whole entity). The whole must be different from the member entity."@en ;
+    rdfs:domain ocp:ParthoodAssertion .
+
+ocp:beginsAfter a owl:ObjectProperty ;
+    rdfs:label "begins after"@en ;
+    rdfs:comment "This property represents an ordering of beginnings between two temporal entities, used to indicate that the beginning of one interval occurs strictly after a reference temporal entity (e.g., after the beginning or end of another interval). SHACL constraints: (1) The subject's start and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated beginnings (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning."@en ;
+    rdfs:domain time:TemporalEntity ;
+    rdfs:range time:TemporalEntity ;
+    owl:inverseOf ocp:beginsBefore .
+
+ocp:beginsBefore a owl:ObjectProperty ;
+    rdfs:label "begins before"@en ;
+    rdfs:comment "This property represents an ordering of beginnings between two temporal entities, used to indicate that the beginning of one interval occurs strictly before a reference temporal entity. SHACL constraints: (1) The subject's start and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated beginnings (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning."@en ;
+    rdfs:domain time:TemporalEntity ;
+    rdfs:range time:TemporalEntity ;
+    owl:inverseOf ocp:beginsAfter .
+
+ocp:belongsToPhase a owl:ObjectProperty ;
+    rdfs:label "belongs to phase"@en ;
+    rdfs:comment "This property represents the connection between a time:Instant and a ocp:Phase. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: Instants of type ocp:Transition must not use this property."@en ;
+    rdfs:domain time:Instant ;
+    rdfs:range ocp:Phase ;
+    owl:inverseOf ocp:containsInstant .
+
+ocp:containsInstant a owl:ObjectProperty ;
+    rdfs:label "contains instant"@en ;
+    rdfs:comment "This property represents the link of a ocp:Phase to a time:Instant situated in that phase (inverse of ocp:belongsToPhase on the instant). Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: instants typed ocp:Transition must not use ocp:belongsToPhase."@en ;
+    rdfs:domain ocp:Phase ;
+    rdfs:range time:Instant ;
+    owl:inverseOf ocp:belongsToPhase .
+
+ocp:containsTemporalEntity a owl:ObjectProperty ;
+    rdfs:label "contains temporal entity"@en ;
+    rdfs:comment "This property represents the link of a ocp:Process to a time:TemporalEntity. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: Each ocp:containsTemporalEntity must reference an instance of time:TemporalEntity (e.g., time:Instant or time:Interval) that is contained in a ocp:Process."@en ;
+    rdfs:domain ocp:Process ;
+    rdfs:range time:TemporalEntity ;
+    owl:inverseOf ocp:belongsToProcess .
+
+ocp:endsAfter a owl:ObjectProperty ;
+    rdfs:label "ends after"@en ;
+    rdfs:comment "This property represents an ordering of endings between two temporal entities, used to indicate that the end of one interval occurs strictly after a reference temporal entity (e.g., after the end or start of another interval). SHACL constraints: (1) The subject's end and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated ends (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning."@en ;
+    rdfs:domain time:TemporalEntity ;
+    rdfs:range time:TemporalEntity ;
+    owl:inverseOf ocp:endsBefore .
+
+ocp:endsBefore a owl:ObjectProperty ;
+    rdfs:label "ends before"@en ;
+    rdfs:comment "This property represents an ordering of endings between two temporal entities, used to indicate that the end of one interval occurs strictly before a reference temporal entity. SHACL constraints: (1) The subject's end and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated ends (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning."@en ;
+    rdfs:domain time:TemporalEntity ;
+    rdfs:range time:TemporalEntity ;
+    owl:inverseOf ocp:endsAfter .
+
+ocp:isInPhase a owl:ObjectProperty ;
+    rdfs:label "is in phase"@en ;
+    rdfs:comment "This property represents the embedding of a process within a phase. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) At most one ocp:isInPhase per process or lifecycle. (2) If ocp:isInPhase is asserted, the phase must also contain that process or lifecycle via ocp:containsProcess (both triples must be visible to the validator unless precomputed inferences are materialised). (3) The process must not return to itself along (ocp:containsPhase/ocp:containsProcess)+. (4) Temporal containment of the process within the phase follows the same Violation vs. Warning split as other embedding containments (same time kind is a Violation, mixed kinds are a Warning)."@en ;
+    rdfs:domain ocp:Process ;
+    rdfs:range ocp:Phase .
+
+ocp:isInProcess a owl:ObjectProperty ;
+    rdfs:label "is in process"@en ;
+    rdfs:comment "This property represents the embedding of a phase within a process, used to link a phase to the overarching process it belongs to. Not a subproperty of time:hasTime, including through ocp:belongsToProcess. SHACL constraints: (1) Each ocp:Phase can be embedded in at most one ocp:Process or ocp:Lifecycle via ocp:isInProcess. (2) If ocp:isInProcess is asserted, the parent process or lifecycle must also contain the phase via ocp:containsPhase (both triples must be visible to the validator unless precomputed inferences are materialised). The direct inverse pair is conformant. (3) The alternating closed chain (ocp:containsProcess/ocp:containsPhase)+ is checked once, on osh:ContainsProcessShape. osh:IsInProcessShape does not repeat it. The direct inverse pair ocp:isInProcess and ocp:containsPhase is conformant. (4) Temporal containment: the phase interval must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning."@en ;
+    rdfs:domain ocp:Phase ;
+    rdfs:range ocp:Process ;
+    rdfs:subPropertyOf ocp:belongsToProcess .
+
+ocp:lifecycleOf a owl:ObjectProperty ;
+    rdfs:label "lifecycle of"@en ;
+    rdfs:comment "Links a lifecycle process to the entity whose lifecycle it represents. SHACL constraint: Each ocp:Lifecycle must have exactly one ocp:lifecycleOf target entity."@en ;
+    rdfs:domain ocp:Lifecycle ;
+    rdfs:range owl:Thing .
+
+ocp:Lifecycle a owl:Class ;
+    rdfs:label "Lifecycle"@en ;
+    rdfs:comment "This class represents a process that models the lifecycle of an entity (e.g., a building, component, document), typically spanning from creation to decommissioning or archival. SHACL constraints for conformant usage: (1) Satisfy the same constraints as ocp:Process (process ID, at least one ocp:containsPhase, embedding and containment rules, cycle prohibitions, temporal containment, and visibility of inverse pairs where applicable). (2) Exactly one ocp:lifecycleOf referencing the entity whose lifecycle is modelled."@en ;
+    rdfs:subClassOf ocp:Process .
+
+ocp:belongsToProcess a owl:ObjectProperty ;
+    rdfs:label "belongs to process"@en ;
+    rdfs:comment "This property represents the embedding of a time:TemporalEntity within a ocp:Process. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) For ocp:Cycle instances: exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle. (2) For ocp:Phase instances: exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle (an asserted ocp:isInProcess to that process or lifecycle satisfies this path under RDFS inference). (3) For ocp:Process instances: each phase contained via ocp:containsPhase must belong to the same process via ocp:belongsToProcess (no phase may belong to more than one process)."@en ;
+    rdfs:domain time:TemporalEntity ;
+    rdfs:range ocp:Process ;
+    owl:inverseOf ocp:containsTemporalEntity .
+
+ocp:ParthoodAssertion a owl:Class ;
+    rdfs:label "Parthood Assertion"@en ;
+    rdfs:comment "Reified, temporally qualified parthood: an assertion that a member entity is part of a whole entity during a given time interval. SHACL constraints for conformant usage: (1) Exactly one ocp:member (the part entity). (2) Exactly one ocp:whole (the whole entity). (3) Exactly one ocp:validDuring interval. (4) ocp:member and ocp:whole must be different individuals. (5) The validDuring object must be typed as time:Interval, ocp:Phase, ocp:Process, or ocp:Lifecycle. (6) The validDuring interval must lie completely within the lifecycle interval of the member and completely within the lifecycle interval of the whole when resolved times are compared. (7) If every resolved bound in that containment check has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning."@en .
+
+ocp:Cycle a owl:Class ;
+    rdfs:label "Cycle"@en ;
+    rdfs:comment "This class represents an interval with an ordinal number, a beginning, and at least one end, embedded in exactly one process or lifecycle. SHACL constraints for conformant usage: (1) Each ocp:Cycle must belong to exactly one ocp:Process or ocp:Lifecycle via ocp:belongsToProcess. (2) Each ocp:Cycle must specify exactly one integer >= 1 via ocp:hasCycleNumber. For a cycle with no child cycles this is the ordinal number within its parent process. A parent cycle carries the highest cycle number among its children. (3) Within the same parent process or lifecycle, no two cycles that are not parent cycles may share the same ocp:hasCycleNumber. A parent cycle is exempt from uniqueness. (4) For consecutive cycle numbers n and n+1 under the same parent, the beginning of n+1 must be strictly after the end of n when resolved times are compared. Parent cycles are exempt from this order. (5) Each ocp:Cycle must have at least one beginning, either ocp:hasActualBeginning or ocp:hasEstimatedBeginning, and at most one of each, referencing a time:Instant. (6) Each ocp:Cycle must have at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) referencing a time:Instant, with at most one ocp:hasActualEnd. (7) The beginning must not be after the end (osh:BeginNotAfterEndShape, Violation)."@en ;
+    rdfs:subClassOf time:Interval .
+
+ocp:Process a owl:Class ;
+    rdfs:label "Process"@en ;
+    rdfs:comment "This class represents a complete or partial process as a combination of one or more phases or intervals. Processes can be within phases or intervals. SHACL constraints for conformant usage: (1) Each ocp:Process must have exactly one ocp:hasProcessID of type xsd:string. (2) Each ocp:Process must consist of at least one ocp:Phase connected via ocp:containsPhase. (3) Each ocp:Process can be embedded in at most one ocp:Phase via ocp:isInPhase. (4) Each phase contained via ocp:containsPhase must belong to the same process via ocp:belongsToProcess. (5) A process cannot be embedded in a phase (via ocp:isInPhase) that it also contains via ocp:containsPhase (no inception). (6) A process must not return to itself along (ocp:containsPhase/ocp:containsProcess)+. (7) That alternating path is the mixed phase-process closed chain back to the same process. (8) Temporal containment: each contained phase must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (9) If embedded in a phase via ocp:isInPhase, the process interval must lie completely within the phase interval under the same Violation vs. Warning split as in (8). (10) The beginning must not be after the end (osh:BeginNotAfterEndShape, Violation). ocp:Lifecycle is checked as ocp:Process."@en ;
+    rdfs:subClassOf time:Interval ;
+    owl:disjointWith ocp:Cycle,
+        ocp:Phase .
+
+ocp:Phase a owl:Class ;
+    rdfs:label "Phase"@en ;
+    rdfs:comment "This class represents a chronological block of a process. Building phases such as planning, construction, and usage are examples, not a domain restriction. It is a customizable base structure. SHACL constraints for conformant usage: (1) At most one ocp:hasActualBeginning per phase (also considering ocp:beginsWith chains leading to instants with ocp:hasActualTime). (2) At most one ocp:hasActualEnd per phase (also considering ocp:endsWith chains leading to instants with ocp:hasActualTime). (3) If a phase has an actual beginning (via ocp:hasActualBeginning or ocp:beginsWith), it must also have an end (via ocp:hasActualEnd, ocp:hasEstimatedEnd, or ocp:endsWith). (4) The resolved beginning must be strictly before the resolved end. The same time kind is a Violation. Mixed kinds are a Warning. (5) Each ocp:Phase can be embedded in at most one ocp:Process or ocp:Lifecycle via ocp:isInProcess. (6) If embedded via ocp:isInProcess, the phase interval must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (7) Each ocp:Phase must have exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle (an asserted ocp:isInProcess to that process or lifecycle satisfies this path under RDFS inference)."@en ;
+    rdfs:subClassOf time:Interval ;
+    owl:disjointWith ocp:Cycle .
+

@@ -1,0 +1,37 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# time:after and time:before on instants. The resolved time is the instant's own
+# ocp:hasActualTime, otherwise ocp:hasEstimatedTime. Same kind is a Violation.
+
+ex:AfterLateE a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    time:after ex:AfterEarlyE .
+ex:AfterEarlyE a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:AfterLateM a time:Instant ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime ;
+    time:after ex:AfterEarlyM .
+ex:AfterEarlyM a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:BeforeLateE a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime ;
+    time:before ex:BeforeEarlyE .
+ex:BeforeEarlyE a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:BeforeLateM a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime ;
+    time:before ex:BeforeEarlyM .
+ex:BeforeEarlyM a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:AfterOk a time:Instant ;
+    ocp:hasEstimatedTime "2025-08-01T00:00:00Z"^^xsd:dateTime ;
+    time:after ex:AfterOkOther .
+ex:AfterOkOther a time:Instant ;
+    ocp:hasEstimatedTime "2025-02-01T00:00:00Z"^^xsd:dateTime .

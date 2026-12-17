@@ -1,0 +1,6 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:PhaseA ocp:hasPhaseStart ex:EarlyActual .
+ex:PhaseB ocp:hasPhaseStart ex:EstEarly .
+ex:PhaseC ocp:hasPhaseStart ex:TieA .

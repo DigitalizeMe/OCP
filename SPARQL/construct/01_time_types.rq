@@ -1,0 +1,23 @@
+# OCP CONSTRUCT: Phase, Process, Cycle, Lifecycle -> time:Interval and time:TemporalEntity.
+# Closes gaps using documented derivation rules.
+# Each missing type is written on its own, even when the other type is already present.
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+CONSTRUCT {
+  ?x a ?missingType .
+}
+WHERE {
+  {
+    ?x a ?ocpClass .
+    FILTER(?ocpClass IN (ocp:Phase, ocp:Process, ocp:Cycle, ocp:Lifecycle))
+    BIND(time:Interval AS ?missingType)
+    FILTER NOT EXISTS { ?x a time:Interval }
+  }
+  UNION
+  {
+    ?x a ?ocpClass .
+    FILTER(?ocpClass IN (ocp:Phase, ocp:Process, ocp:Cycle, ocp:Lifecycle))
+    BIND(time:TemporalEntity AS ?missingType)
+    FILTER NOT EXISTS { ?x a time:TemporalEntity }
+  }
+}

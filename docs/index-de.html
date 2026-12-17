@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<link rel="stylesheet" href="resources/primer.css" media="screen"/>
+<link rel="stylesheet" href="resources/rec.css" media="screen"/>
+<link rel="stylesheet" href="resources/extra.css" media="screen"/>
+<link rel="stylesheet" href="resources/owl.css" media="screen"/>
+<link rel="stylesheet" href="resources/dark.css" media="(prefers-color-scheme: dark)"/>
+<link rel="stylesheet" href="resources/light.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="resources/slider.css" media="screen"/>
+<meta name="color-scheme" content="dark light">
+<script type="module" src="resources/dark-mode-toggle.mjs"></script><div class="darkmode">
+	<dark-mode-toggle class="slider"></dark-mode-toggle>
+</div>
+ <title>OCP – Ontology for Chronological Processes (Deutsch)</title>
+
+
+<!-- SCHEMA.ORG METADATA -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://w3id.org/cmod/ocp#","image":"http://vowl.visualdataweb.org/webvowl/#iri=https://w3id.org/cmod/ocp#","name":"OCP – Ontology for Chronological Processes", "headline":"The Ontology for Chronological Processes (OCP) is a domain-independent extension of OWL-Time for modeling chronological processes whose timelines may be incomplete, iterative, or ongoing.", "datePublished":"2026-10-22", "dateModified":"2026-10-22", "version":"1.0", "license":"https://creativecommons.org/licenses/by/4.0/", "author":[{"@type":"Person","name":"Albrecht Vaatz","url":"https://orcid.org/0009-0008-9255-2107"}]}</script>
+
+<script src="resources/jquery.js"></script> 
+<script src="https://cdn.jsdelivr.net/npm/marked@18.0.1/lib/marked.umd.min.js"></script> 
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.14.0/+esm';mermaid.initialize({startOnLoad:false});window.mermaid=mermaid;</script> 
+    <script> 
+function scrollToHash() {
+  var h = location.hash;
+  if (!h || h.length < 2) return;
+  var id;
+  try { id = decodeURIComponent(h.slice(1)); } catch (e) { id = h.slice(1); }
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView();
+}
+function loadHash() {
+  jQuery(".markdown").each(function(el){jQuery(this).after(marked.parse(jQuery(this).text())).remove()});
+  if (typeof window.mermaid !== 'undefined') { window.mermaid.run({ querySelector: 'pre code.language-mermaid' }); }
+  loadTOC();
+  scrollToHash();
+  if (document.readyState === 'complete') { setTimeout(scrollToHash, 300); }
+  else { window.addEventListener('load', function(){ setTimeout(scrollToHash, 300); }); }
+}
+function loadTOC(){
+	//process toc dynamically
+	  var t='<h2>Inhaltsverzeichnis</h2><ul>';i = 1;j=0;
+	  jQuery(".list").each(function(){
+		if(jQuery(this).is('h2')){
+			if(j>0){
+				t+='</ul>';
+				j=0;
+			}
+			t+= '<li>'+i+'. <a href=#'+ jQuery(this).attr('id')+'>'+ jQuery(this).ignore("span").text()+'</a></li>';
+			i++;
+		}
+		if(jQuery(this).is('h3')){
+			if(j==0){
+				t+='<ul>';
+			}
+			j++;
+			t+= '<li>'+(i-1)+'.'+j+'. '+'<a href=#'+ jQuery(this).attr('id')+'>'+ jQuery(this).ignore("span").text()+'</a></li>';
+		}
+	  });
+	  t+='</ul>';
+	  $("#toc").html(t); 
+}
+$(function(){
+    loadHash();
+}); $.fn.ignore = function(sel){
+        return this.clone().find(sel||">*").remove().end();
+ }; 
+   </script> 
+  </head> 
+
+<body>
+<div class="container">
+<div class="head">
+<div style="float:right">Sprache <a href="index-en.html">en</a> · <a href="index-de.html"><b>de</b></a> · <a href="index.html">Start</a> </div>
+<h1>OCP – Ontology for Chronological Processes</h1>
+<h2>Release: 2026-10-22</h2>
+
+
+<dl>
+<dt>Modified on: 2026-10-22</dt>
+<dt>This version:</dt>
+<dd><a href="https://w3id.org/cmod/ocp/1.0">https://w3id.org/cmod/ocp/1.0</a></dd>
+<dt>Latest version:</dt>
+<dd><a href="https://w3id.org/cmod/ocp">https://w3id.org/cmod/ocp</a></dd>
+<dt>Revision:</dt>
+<dd>1.0</dd>
+<dt>Issued on:</dt>
+<dd>2026-10-22</dd>
+<dt>Authors:</dt>
+<dd><a href="https://orcid.org/0009-0008-9255-2107">Albrecht Vaatz</a><a href="mailto:albrecht.vaatz@mailbox.tu-dresden.de">&#9993;</a></dd>
+
+<dt>Imported Ontologies:</dt>
+<dd><a href="http://www.w3.org/2006/time#">time</a></dd>
+
+<dt>See also:</dt>
+<dd><a href="https://w3id.org/cmod/">https://w3id.org/cmod/</a></dd>
+
+<dt>Download serialization:</dt><dd><span><a href="ontology.jsonld" target="_blank"><img src="https://img.shields.io/badge/Format-JSON_LD-blue.svg" alt="JSON-LD" /></a> </span><span><a href="ontology.owl" target="_blank"><img src="https://img.shields.io/badge/Format-RDF/XML-blue.svg" alt="RDF/XML" /></a> </span><span><a href="ontology.nt" target="_blank"><img src="https://img.shields.io/badge/Format-N_Triples-blue.svg" alt="N-Triples" /></a> </span><span><a href="ontology.ttl" target="_blank"><img src="https://img.shields.io/badge/Format-TTL-blue.svg" alt="TTL" /></a> </span></dd><dt>License:</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank"><img src="https://img.shields.io/badge/License-Creative%20Commons%20Attribution%204.0%20International-blue.svg" alt="https://creativecommons.org/licenses/by/4.0/" /></a>
+<a href="https://creativecommons.org/licenses/by/4.0/" rel="license" target="_blank">
+<img src="https://licensebuttons.net/l/by/4.0/88x31.png" style="border-width:0" alt="License" />
+</a>
+<br/></dd><dt>Visualization:</dt><dd><a href="webvowl/index.html#" target="_blank"><img src="https://img.shields.io/badge/Visualize_with-WebVowl-blue.svg" alt="Visualize with WebVowl" /></a></dd>
+<!-- <dt>Evaluation:</dt><dd><a href="OOPSevaluation/oopsEval.html#" target="_blank"><img src="https://img.shields.io/badge/Evaluate_with-OOPS! (OntOlogy Pitfall Scanner!)-blue.svg" alt="Evaluate with OOPS!" /></a></dd> --><dt>Cite as:</dt>
+<dd>Albrecht Vaatz. OCP – Ontology for Chronological Processes. Revision: 1.0. Retrieved from: https://w3id.org/cmod/ocp/1.0</dd>
+</dl>
+
+<a href="provenance/provenance-en.html" target="_blank">Provenienz dieser Seite</a>
+<div class="doc-links" style="margin:1em 0;padding:0.75em 1em;border:1px solid #ccc;background:#f9f9f9;max-width:42em">
+<p style="margin:0 0 0.5em 0;font-weight:bold">Weitere Links</p>
+<ul style="margin:0;padding-left:1.2em">
+<li><a href="shapes/">SHACL-Shapes (HTML)</a></li>
+<li><a href="../Documentation/EN/">Markdown-Dokumentation (Englisch)</a></li>
+<li><a href="../Documentation/DE/">Markdown-Dokumentation (Deutsch)</a></li>
+<li><a href="../CITATION.cff">CITATION.cff</a></li>
+<li><a href="https://w3id.org/cmod/">cMod-Suite</a></li>
+</ul>
+</div>
+<hr/>
+</div>
+<div class="status">
+<div>
+<span>Ontologie-Spezifikation veröffentlicht</span>
+</div>
+</div>     <div id="abstract"><h2>Kurzfassung</h2><span class="markdown">
+Die Ontology for Chronological Processes (OCP) ist eine domänenunabhängige Erweiterung von OWL-Time. Sie modelliert chronologische Prozesse mit unvollständigen, iterativen oder laufenden Zeitverläufen.</span>
+</div>
+<div id="toc"></div> 
+
+<!--INTRODUCTION SECTION-->
+    <div id="introduction"><h2 id="intro" class="list">Einleitung <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+<span class="markdown">
+OCP schließt eine Lücke in OWL-Time. OWL-Time bietet nur allgemeine Zeitkonzepte und keine Strukturen für iterative oder unvollständige Prozesse. OCP ist für RDF-Systeme gedacht und unabhängig von Branchenvorgaben. Es dient auch als Basis für Erweiterungen wie OCCP und AMO in der cMod-Suite. SHACL-Shapes unter https://w3id.org/cmod/ocp/shapes prüfen Kardinalität, Zeitordnung, Einbettung und verwandte Regeln. Sie werden getrennt von diesem Vokabular geladen. OCP definiert die Bauwerkschronologie-Eigenschaften ocp:hasActualTime und ocp:hasEstimatedTime. Spätere Module nutzen diese Eigenschaften erneut. Sie definieren sie nicht neu.</span>
+<div id="namespacedeclarations">
+<h3 id="ns" class="list">Namensraumdeklarationen</h3>
+<div id="ns" align="center">
+<table>
+<caption> <a href="#ns"> Table 1</a>: In diesem Dokument verwendete Namensräume </caption>
+<tbody>
+<tr><td><b>dct</b></td><td>&lt;http://purl.org/dc/terms/&gt;</td></tr>
+<tr><td><b>foaf</b></td><td>&lt;http://xmlns.com/foaf/0.1/&gt;</td></tr>
+<tr><td><b>ocp</b></td><td>&lt;https://w3id.org/cmod/ocp#&gt;</td></tr>
+<tr><td><b>owl</b></td><td>&lt;http://www.w3.org/2002/07/owl#&gt;</td></tr>
+<tr><td><b>rdf</b></td><td>&lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt;</td></tr>
+<tr><td><b>rdfs</b></td><td>&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</td></tr>
+<tr><td><b>time</b></td><td>&lt;http://www.w3.org/2006/time#&gt;</td></tr>
+<tr><td><b>vann</b></td><td>&lt;http://purl.org/vocab/vann/&gt;</td></tr>
+<tr><td><b>xml</b></td><td>&lt;http://www.w3.org/XML/1998/namespace&gt;</td></tr>
+<tr><td><b>xsd</b></td><td>&lt;http://www.w3.org/2001/XMLSchema#&gt;</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+  
+
+<!--OVERVIEW SECTION-->
+    <div id="overview"><h2 id="overv" class="list">OCP – Ontology for Chronological Processes: Überblick <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+<span class="markdown">
+Diese Ontologie listet die folgenden Klassen und Eigenschaften.</span>
+<h4>Klassen</h4>
+<ul xmlns=""
+    xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a>
+   </li>
+   <li>
+      <a href="#Lifecycle" title="https://w3id.org/cmod/ocp#Lifecycle">Lifecycle</a>
+   </li>
+   <li>
+      <a href="#ParthoodAssertion" title="https://w3id.org/cmod/ocp#ParthoodAssertion">Parthood Assertion</a>
+   </li>
+   <li>
+      <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a>
+   </li>
+   <li>
+      <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a>
+   </li>
+   <li>
+      <a href="#Transition" title="https://w3id.org/cmod/ocp#Transition">Transition</a>
+   </li>
+</ul>
+<h4>Objekteigenschaften</h4><ul xmlns=""
+    xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#beginsAfter" title="https://w3id.org/cmod/ocp#beginsAfter">begins after</a>
+   </li>
+   <li>
+      <a href="#beginsBefore" title="https://w3id.org/cmod/ocp#beginsBefore">begins before</a>
+   </li>
+   <li>
+      <a href="#beginsWith" title="https://w3id.org/cmod/ocp#beginsWith">begins with</a>
+   </li>
+   <li>
+      <a href="#belongsToCycle" title="https://w3id.org/cmod/ocp#belongsToCycle">belongs to cycle</a>
+   </li>
+   <li>
+      <a href="#belongsToPhase" title="https://w3id.org/cmod/ocp#belongsToPhase">belongs to phase</a>
+   </li>
+   <li>
+      <a href="#belongsToProcess" title="https://w3id.org/cmod/ocp#belongsToProcess">belongs to process</a>
+   </li>
+   <li>
+      <a href="#containsInstant" title="https://w3id.org/cmod/ocp#containsInstant">contains instant</a>
+   </li>
+   <li>
+      <a href="#containsPhase" title="https://w3id.org/cmod/ocp#containsPhase">contains phase</a>
+   </li>
+   <li>
+      <a href="#containsProcess" title="https://w3id.org/cmod/ocp#containsProcess">contains process</a>
+   </li>
+   <li>
+      <a href="#containsTemporalEntity" title="https://w3id.org/cmod/ocp#containsTemporalEntity">contains temporal entity</a>
+   </li>
+   <li>
+      <a href="#endsAfter" title="https://w3id.org/cmod/ocp#endsAfter">ends after</a>
+   </li>
+   <li>
+      <a href="#endsBefore" title="https://w3id.org/cmod/ocp#endsBefore">ends before</a>
+   </li>
+   <li>
+      <a href="#endsCycle" title="https://w3id.org/cmod/ocp#endsCycle">ends cycle</a>
+   </li>
+   <li>
+      <a href="#endsPhase" title="https://w3id.org/cmod/ocp#endsPhase">ends phase</a>
+   </li>
+   <li>
+      <a href="#endsWith" title="https://w3id.org/cmod/ocp#endsWith">ends with</a>
+   </li>
+   <li>
+      <a href="#hasActualBeginning" title="https://w3id.org/cmod/ocp#hasActualBeginning">has actual beginning</a>
+   </li>
+   <li>
+      <a href="#hasActualEnd" title="https://w3id.org/cmod/ocp#hasActualEnd">has actual end</a>
+   </li>
+   <li>
+      <a href="#hasEstimatedBeginning" title="https://w3id.org/cmod/ocp#hasEstimatedBeginning">has estimated beginning</a>
+   </li>
+   <li>
+      <a href="#hasEstimatedEnd" title="https://w3id.org/cmod/ocp#hasEstimatedEnd">has estimated end</a>
+   </li>
+   <li>
+      <a href="#hasLifecycle" title="https://w3id.org/cmod/ocp#hasLifecycle">has lifecycle</a>
+   </li>
+   <li>
+      <a href="#hasPhaseStart" title="https://w3id.org/cmod/ocp#hasPhaseStart">has phase start</a>
+   </li>
+   <li>
+      <a href="#isInPhase" title="https://w3id.org/cmod/ocp#isInPhase">is in phase</a>
+   </li>
+   <li>
+      <a href="#isInProcess" title="https://w3id.org/cmod/ocp#isInProcess">is in process</a>
+   </li>
+   <li>
+      <a href="#lifecycleOf" title="https://w3id.org/cmod/ocp#lifecycleOf">lifecycle of</a>
+   </li>
+   <li>
+      <a href="#member" title="https://w3id.org/cmod/ocp#member">member</a>
+   </li>
+   <li>
+      <a href="#startsCycle" title="https://w3id.org/cmod/ocp#startsCycle">starts cycle</a>
+   </li>
+   <li>
+      <a href="#startsPhase" title="https://w3id.org/cmod/ocp#startsPhase">starts phase</a>
+   </li>
+   <li>
+      <a href="#validDuring" title="https://w3id.org/cmod/ocp#validDuring">valid during</a>
+   </li>
+   <li>
+      <a href="#whole" title="https://w3id.org/cmod/ocp#whole">whole</a>
+   </li>
+</ul>
+<h4>Datatype-Properties</h4><ul xmlns=""
+    xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#hasActualTime" title="https://w3id.org/cmod/ocp#hasActualTime">has actual time</a>
+   </li>
+   <li>
+      <a href="#hasCycleNumber" title="https://w3id.org/cmod/ocp#hasCycleNumber">has cycle number</a>
+   </li>
+   <li>
+      <a href="#hasEstimatedTime" title="https://w3id.org/cmod/ocp#hasEstimatedTime">has estimated time</a>
+   </li>
+   <li>
+      <a href="#hasProcessID" title="https://w3id.org/cmod/ocp#hasProcessID">has process ID</a>
+   </li>
+</ul>
+<iframe src="webvowl/index.html"></iframe> 
+</div>
+  
+
+<!--DESCRIPTION SECTION-->
+    <div id="description"><h2 id="desc" class="list">OCP – Ontology for Chronological Processes: Beschreibung <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+
+<span class="markdown">Die Ontology for Chronological Processes (OCP) ist eine domänenunabhängige Erweiterung von OWL-Time für chronologische Prozesse mit unvollständigen, iterativen oder laufenden Zeitverläufen. OWL-Time liefert allgemeine Instants und Intervalle. Es liefert kein eigenes Vokabular für verschachtelte Prozesse, Phasen, Zyklen oder Transitionen. OCP ergänzt diese Strukturen ohne Bindung an eine einzelne Branche. Kernklassen sind ocp:Process, ocp:Phase, ocp:Cycle, ocp:Transition, ocp:Lifecycle und ocp:ParthoodAssertion. Intervallgrenzen nutzen ocp:hasActualBeginning und ocp:hasActualEnd beziehungsweise ocp:hasEstimatedBeginning und ocp:hasEstimatedEnd. Instants tragen ocp:hasActualTime oder ocp:hasEstimatedTime. Das Lifecycle-Modul mit ocp:lifecycleOf und ocp:hasLifecycle sowie das reifizierte Parthood-Modul mit ocp:member, ocp:whole und ocp:validDuring unterstützen zeitlich qualifizierte Teil-Ganzes-Beziehungen. Die Begleit-SHACL-Datei unter https://w3id.org/cmod/ocp/shapes ist getrennt zu laden. Die Prüfungen liegen nicht in diesem Vokabularteil.</span></div>
+   
+
+<!--CROSSREF SECTION-->
+   <div id="crossref"><h2 id="crossreference" class="list">Querverweis zu Klassen, Objekt- und Datatype-Properties <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+Dieser Abschnitt listet jede in OCP definierte Klasse und jede Eigenschaft.
+<div xmlns="" xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="classes">
+ <h3 id="classes-headline" class="list">Klassen</h3>
+ <ul class="hlist">
+  <li><a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a></li>
+  <li><a href="#Lifecycle" title="https://w3id.org/cmod/ocp#Lifecycle">Lifecycle</a></li>
+  <li><a href="#ParthoodAssertion" title="https://w3id.org/cmod/ocp#ParthoodAssertion">Parthood Assertion</a></li>
+  <li><a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a></li>
+  <li><a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a></li>
+  <li><a href="#Transition" title="https://w3id.org/cmod/ocp#Transition">Transition</a></li>
+ </ul>
+ <div class="entity" id="Cycle">
+  <h3>Cycle<sup class="type-c" title="class">c</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#classes">Klassen-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#Cycle</p>
+  <div class="comment">
+   <span class="markdown">This class represents an interval with an ordinal number, a beginning, and at least one end, embedded in exactly one process or lifecycle. SHACL constraints for conformant usage: (1) Each ocp:Cycle must belong to exactly one ocp:Process or ocp:Lifecycle via ocp:belongsToProcess. (2) Each ocp:Cycle must specify exactly one integer &gt;= 1 via ocp:hasCycleNumber. For a cycle with no child cycles this is the ordinal number within its parent process. A parent cycle carries the highest cycle number among its children. (3) Within the same parent process or lifecycle, no two cycles that are not parent cycles may share the same ocp:hasCycleNumber. A parent cycle is exempt from uniqueness. (4) For consecutive cycle numbers n and n+1 under the same parent, the beginning of n+1 must be strictly after the end of n when resolved times are compared. Parent cycles are exempt from this order. (5) Each ocp:Cycle must have at least one beginning, either ocp:hasActualBeginning or ocp:hasEstimatedBeginning, and at most one of each, referencing a time:Instant. (6) Each ocp:Cycle must have at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) referencing a time:Instant, with at most one ocp:hasActualEnd. (7) The beginning must not be after the end (osh:BeginNotAfterEndShape, Violation).</span>
+  </div>
+  <dl class="description">
+   <dt>has super-classes</dt>
+   <dd>
+    <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>is in domain of</dt>
+   <dd>
+    <a href="#hasCycleNumber" title="https://w3id.org/cmod/ocp#hasCycleNumber">has cycle number</a> <sup class="type-dp" title="data property">dp</sup>
+   </dd>
+   <dt>is in range of</dt>
+   <dd>
+    <a href="#belongsToCycle" title="https://w3id.org/cmod/ocp#belongsToCycle">belongs to cycle</a> <sup class="type-op" title="object property">op</sup>, <a href="#endsCycle" title="https://w3id.org/cmod/ocp#endsCycle">ends cycle</a> <sup class="type-op" title="object property">op</sup>, <a href="#startsCycle" title="https://w3id.org/cmod/ocp#startsCycle">starts cycle</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>is disjoint with</dt>
+   <dd>
+    <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>, <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Lifecycle">
+  <h3>Lifecycle<sup class="type-c" title="class">c</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#classes">Klassen-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#Lifecycle</p>
+  <div class="comment">
+   <span class="markdown">This class represents a process that models the lifecycle of an entity (e.g., a building, component, document), typically spanning from creation to decommissioning or archival. SHACL constraints for conformant usage: (1) Satisfy the same constraints as ocp:Process (process ID, at least one ocp:containsPhase, embedding and containment rules, cycle prohibitions, temporal containment, and visibility of inverse pairs where applicable). (2) Exactly one ocp:lifecycleOf referencing the entity whose lifecycle is modelled.</span>
+  </div>
+  <dl class="description">
+   <dt>has super-classes</dt>
+   <dd>
+    <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>is in domain of</dt>
+   <dd>
+    <a href="#lifecycleOf" title="https://w3id.org/cmod/ocp#lifecycleOf">lifecycle of</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>is in range of</dt>
+   <dd>
+    <a href="#hasLifecycle" title="https://w3id.org/cmod/ocp#hasLifecycle">has lifecycle</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="ParthoodAssertion">
+  <h3>Parthood Assertion<sup class="type-c" title="class">c</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#classes">Klassen-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#ParthoodAssertion</p>
+  <div class="comment">
+   <span class="markdown">Reified, temporally qualified parthood: an assertion that a member entity is part of a whole entity during a given time interval. SHACL constraints for conformant usage: (1) Exactly one ocp:member (the part entity). (2) Exactly one ocp:whole (the whole entity). (3) Exactly one ocp:validDuring interval. (4) ocp:member and ocp:whole must be different individuals. (5) The validDuring object must be typed as time:Interval, ocp:Phase, ocp:Process, or ocp:Lifecycle. (6) The validDuring interval must lie completely within the lifecycle interval of the member and completely within the lifecycle interval of the whole when resolved times are compared. (7) If every resolved bound in that containment check has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning.</span>
+  </div>
+  <dl class="description">
+   <dt>is in domain of</dt>
+   <dd>
+    <a href="#member" title="https://w3id.org/cmod/ocp#member">member</a> <sup class="type-op" title="object property">op</sup>, <a href="#validDuring" title="https://w3id.org/cmod/ocp#validDuring">valid during</a> <sup class="type-op" title="object property">op</sup>, <a href="#whole" title="https://w3id.org/cmod/ocp#whole">whole</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Phase">
+  <h3>Phase<sup class="type-c" title="class">c</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#classes">Klassen-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#Phase</p>
+  <div class="comment">
+   <span class="markdown">This class represents a chronological block of a process. Building phases such as planning, construction, and usage are examples, not a domain restriction. It is a customizable base structure. SHACL constraints for conformant usage: (1) At most one ocp:hasActualBeginning per phase (also considering ocp:beginsWith chains leading to instants with ocp:hasActualTime). (2) At most one ocp:hasActualEnd per phase (also considering ocp:endsWith chains leading to instants with ocp:hasActualTime). (3) If a phase has an actual beginning (via ocp:hasActualBeginning or ocp:beginsWith), it must also have an end (via ocp:hasActualEnd, ocp:hasEstimatedEnd, or ocp:endsWith). (4) The resolved beginning must be strictly before the resolved end. The same time kind is a Violation. Mixed kinds are a Warning. (5) Each ocp:Phase can be embedded in at most one ocp:Process or ocp:Lifecycle via ocp:isInProcess. (6) If embedded via ocp:isInProcess, the phase interval must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (7) Each ocp:Phase must have exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle (an asserted ocp:isInProcess to that process or lifecycle satisfies this path under RDFS inference).</span>
+  </div>
+  <dl class="description">
+   <dt>has super-classes</dt>
+   <dd>
+    <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>is in domain of</dt>
+   <dd>
+    <a href="#containsInstant" title="https://w3id.org/cmod/ocp#containsInstant">contains instant</a> <sup class="type-op" title="object property">op</sup>, <a href="#containsProcess" title="https://w3id.org/cmod/ocp#containsProcess">contains process</a> <sup class="type-op" title="object property">op</sup>, <a href="#hasPhaseStart" title="https://w3id.org/cmod/ocp#hasPhaseStart">has phase start</a> <sup class="type-op" title="object property">op</sup>, <a href="#isInProcess" title="https://w3id.org/cmod/ocp#isInProcess">is in process</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>is in range of</dt>
+   <dd>
+    <a href="#belongsToPhase" title="https://w3id.org/cmod/ocp#belongsToPhase">belongs to phase</a> <sup class="type-op" title="object property">op</sup>, <a href="#containsPhase" title="https://w3id.org/cmod/ocp#containsPhase">contains phase</a> <sup class="type-op" title="object property">op</sup>, <a href="#endsPhase" title="https://w3id.org/cmod/ocp#endsPhase">ends phase</a> <sup class="type-op" title="object property">op</sup>, <a href="#isInPhase" title="https://w3id.org/cmod/ocp#isInPhase">is in phase</a> <sup class="type-op" title="object property">op</sup>, <a href="#startsPhase" title="https://w3id.org/cmod/ocp#startsPhase">starts phase</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>is disjoint with</dt>
+   <dd>
+    <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a> <sup class="type-c" title="class">c</sup>, <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Process">
+  <h3>Process<sup class="type-c" title="class">c</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#classes">Klassen-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#Process</p>
+  <div class="comment">
+   <span class="markdown">This class represents a complete or partial process as a combination of one or more phases or intervals. Processes can be within phases or intervals. SHACL constraints for conformant usage: (1) Each ocp:Process must have exactly one ocp:hasProcessID of type xsd:string. (2) Each ocp:Process must consist of at least one ocp:Phase connected via ocp:containsPhase. (3) Each ocp:Process can be embedded in at most one ocp:Phase via ocp:isInPhase. (4) Each phase contained via ocp:containsPhase must belong to the same process via ocp:belongsToProcess. (5) A process cannot be embedded in a phase (via ocp:isInPhase) that it also contains via ocp:containsPhase (no inception). (6) A process must not return to itself along (ocp:containsPhase/ocp:containsProcess)+. (7) That alternating path is the mixed phase-process closed chain back to the same process. (8) Temporal containment: each contained phase must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (9) If embedded in a phase via ocp:isInPhase, the process interval must lie completely within the phase interval under the same Violation vs. Warning split as in (8). (10) The beginning must not be after the end (osh:BeginNotAfterEndShape, Violation). ocp:Lifecycle is checked as ocp:Process.</span>
+  </div>
+  <dl class="description">
+   <dt>has super-classes</dt>
+   <dd>
+    <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>has sub-classes</dt>
+   <dd>
+    <a href="#Lifecycle" title="https://w3id.org/cmod/ocp#Lifecycle">Lifecycle</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>is in domain of</dt>
+   <dd>
+    <a href="#containsPhase" title="https://w3id.org/cmod/ocp#containsPhase">contains phase</a> <sup class="type-op" title="object property">op</sup>, <a href="#containsTemporalEntity" title="https://w3id.org/cmod/ocp#containsTemporalEntity">contains temporal entity</a> <sup class="type-op" title="object property">op</sup>, <a href="#hasProcessID" title="https://w3id.org/cmod/ocp#hasProcessID">has process ID</a> <sup class="type-dp" title="data property">dp</sup>, <a href="#isInPhase" title="https://w3id.org/cmod/ocp#isInPhase">is in phase</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>is in range of</dt>
+   <dd>
+    <a href="#belongsToProcess" title="https://w3id.org/cmod/ocp#belongsToProcess">belongs to process</a> <sup class="type-op" title="object property">op</sup>, <a href="#containsProcess" title="https://w3id.org/cmod/ocp#containsProcess">contains process</a> <sup class="type-op" title="object property">op</sup>, <a href="#isInProcess" title="https://w3id.org/cmod/ocp#isInProcess">is in process</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>is disjoint with</dt>
+   <dd>
+    <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a> <sup class="type-c" title="class">c</sup>, <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Transition">
+  <h3>Transition<sup class="type-c" title="class">c</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#classes">Klassen-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#Transition</p>
+  <div class="comment">
+   <span class="markdown">This class represents key milestones or triggering events occurring between phases, typically enabling the start of the next phase or marking phase completion. SHACL constraints for conformant usage: (1) Exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle. (2) A Transition is never part of a phase. It may start or end phases via ocp:startsPhase and ocp:endsPhase. It must not use ocp:belongsToPhase or ocp:belongsToCycle. It must not use ocp:startsCycle or ocp:endsCycle.</span>
+  </div>
+  <dl class="description">
+   <dt>has super-classes</dt>
+   <dd>
+    <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+  </dl>
+ </div>
+</div><div xmlns="" xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="objectproperties">
+ <h3 id="properties" class="list">Objekteigenschaften</h3>
+ <ul class="hlist">
+  <li><a href="#beginsAfter" title="https://w3id.org/cmod/ocp#beginsAfter">begins after</a></li>
+  <li><a href="#beginsBefore" title="https://w3id.org/cmod/ocp#beginsBefore">begins before</a></li>
+  <li><a href="#beginsWith" title="https://w3id.org/cmod/ocp#beginsWith">begins with</a></li>
+  <li><a href="#belongsToCycle" title="https://w3id.org/cmod/ocp#belongsToCycle">belongs to cycle</a></li>
+  <li><a href="#belongsToPhase" title="https://w3id.org/cmod/ocp#belongsToPhase">belongs to phase</a></li>
+  <li><a href="#belongsToProcess" title="https://w3id.org/cmod/ocp#belongsToProcess">belongs to process</a></li>
+  <li><a href="#containsInstant" title="https://w3id.org/cmod/ocp#containsInstant">contains instant</a></li>
+  <li><a href="#containsPhase" title="https://w3id.org/cmod/ocp#containsPhase">contains phase</a></li>
+  <li><a href="#containsProcess" title="https://w3id.org/cmod/ocp#containsProcess">contains process</a></li>
+  <li><a href="#containsTemporalEntity" title="https://w3id.org/cmod/ocp#containsTemporalEntity">contains temporal entity</a></li>
+  <li><a href="#endsAfter" title="https://w3id.org/cmod/ocp#endsAfter">ends after</a></li>
+  <li><a href="#endsBefore" title="https://w3id.org/cmod/ocp#endsBefore">ends before</a></li>
+  <li><a href="#endsCycle" title="https://w3id.org/cmod/ocp#endsCycle">ends cycle</a></li>
+  <li><a href="#endsPhase" title="https://w3id.org/cmod/ocp#endsPhase">ends phase</a></li>
+  <li><a href="#endsWith" title="https://w3id.org/cmod/ocp#endsWith">ends with</a></li>
+  <li><a href="#hasActualBeginning" title="https://w3id.org/cmod/ocp#hasActualBeginning">has actual beginning</a></li>
+  <li><a href="#hasActualEnd" title="https://w3id.org/cmod/ocp#hasActualEnd">has actual end</a></li>
+  <li><a href="#hasEstimatedBeginning" title="https://w3id.org/cmod/ocp#hasEstimatedBeginning">has estimated beginning</a></li>
+  <li><a href="#hasEstimatedEnd" title="https://w3id.org/cmod/ocp#hasEstimatedEnd">has estimated end</a></li>
+  <li><a href="#hasLifecycle" title="https://w3id.org/cmod/ocp#hasLifecycle">has lifecycle</a></li>
+  <li><a href="#hasPhaseStart" title="https://w3id.org/cmod/ocp#hasPhaseStart">has phase start</a></li>
+  <li><a href="#isInPhase" title="https://w3id.org/cmod/ocp#isInPhase">is in phase</a></li>
+  <li><a href="#isInProcess" title="https://w3id.org/cmod/ocp#isInProcess">is in process</a></li>
+  <li><a href="#lifecycleOf" title="https://w3id.org/cmod/ocp#lifecycleOf">lifecycle of</a></li>
+  <li><a href="#member" title="https://w3id.org/cmod/ocp#member">member</a></li>
+  <li><a href="#startsCycle" title="https://w3id.org/cmod/ocp#startsCycle">starts cycle</a></li>
+  <li><a href="#startsPhase" title="https://w3id.org/cmod/ocp#startsPhase">starts phase</a></li>
+  <li><a href="#validDuring" title="https://w3id.org/cmod/ocp#validDuring">valid during</a></li>
+  <li><a href="#whole" title="https://w3id.org/cmod/ocp#whole">whole</a></li>
+ </ul>
+ <div class="entity" id="beginsAfter">
+  <h3>begins after<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#beginsAfter</p>
+  <div class="comment">
+   <span class="markdown">This property represents an ordering of beginnings between two temporal entities, used to indicate that the beginning of one interval occurs strictly after a reference temporal entity (e.g., after the beginning or end of another interval). SHACL constraints: (1) The subject's start and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated beginnings (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#beginsBefore" title="https://w3id.org/cmod/ocp#beginsBefore">begins before</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="beginsBefore">
+  <h3>begins before<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#beginsBefore</p>
+  <div class="comment">
+   <span class="markdown">This property represents an ordering of beginnings between two temporal entities, used to indicate that the beginning of one interval occurs strictly before a reference temporal entity. SHACL constraints: (1) The subject's start and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated beginnings (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#beginsAfter" title="https://w3id.org/cmod/ocp#beginsAfter">begins after</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="beginsWith">
+  <h3>begins with<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#beginsWith</p>
+  <div class="comment">
+   <span class="markdown">This property indicates that the beginning of an interval is aligned with the beginning of another temporal entity (e.g., same start time). SHACL constraints: (1) At most one ocp:beginsWith per interval; the object must be a time:TemporalEntity (structural breaches are Violations). (2) Resolved start times of subject and object must be equal when both are compared via SHACL; if both sides resolve to the same time kind, inequality is a Violation; if the kinds differ, inequality is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="belongsToCycle">
+  <h3>belongs to cycle<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#belongsToCycle</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between a time:Instant and a ocp:Cycle. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: Instants of type ocp:Transition must not use this property.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="belongsToPhase">
+  <h3>belongs to phase<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#belongsToPhase</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between a time:Instant and a ocp:Phase. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: Instants of type ocp:Transition must not use this property.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#containsInstant" title="https://w3id.org/cmod/ocp#containsInstant">contains instant</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="belongsToProcess">
+  <h3>belongs to process<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#belongsToProcess</p>
+  <div class="comment">
+   <span class="markdown">This property represents the embedding of a time:TemporalEntity within a ocp:Process. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) For ocp:Cycle instances: exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle. (2) For ocp:Phase instances: exactly one ocp:belongsToProcess to an ocp:Process or ocp:Lifecycle (an asserted ocp:isInProcess to that process or lifecycle satisfies this path under RDFS inference). (3) For ocp:Process instances: each phase contained via ocp:containsPhase must belong to the same process via ocp:belongsToProcess (no phase may belong to more than one process).</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has sub-properties</dt>
+    <dd>
+     <a href="#isInProcess" title="https://w3id.org/cmod/ocp#isInProcess">is in process</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#containsTemporalEntity" title="https://w3id.org/cmod/ocp#containsTemporalEntity">contains temporal entity</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="containsInstant">
+  <h3>contains instant<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#containsInstant</p>
+  <div class="comment">
+   <span class="markdown">This property represents the link of a ocp:Phase to a time:Instant situated in that phase (inverse of ocp:belongsToPhase on the instant). Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: instants typed ocp:Transition must not use ocp:belongsToPhase.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#belongsToPhase" title="https://w3id.org/cmod/ocp#belongsToPhase">belongs to phase</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="containsPhase">
+  <h3>contains phase<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#containsPhase</p>
+  <div class="comment">
+   <span class="markdown">This property represents the link of a ocp:Process to the ocp:Phase it contains. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) Each ocp:Process must contain at least one ocp:Phase via ocp:containsPhase. (2) Each phase contained via ocp:containsPhase must belong to the same process via ocp:belongsToProcess (no phase may belong to more than one process). (3) A process cannot be embedded in a phase (via ocp:isInPhase) that it also contains via ocp:containsPhase (no inception). (4) A process must not return to itself along the alternating path (ocp:containsPhase/ocp:containsProcess)+. (5) The same alternating path is the mixed phase-process closed chain. The direct inverse pair ocp:isInProcess and ocp:containsPhase is not that closed chain. (6) Temporal containment: a contained phase's interval must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (7) If validation must see both directions of an inverse pair (ocp:containsPhase on the process and ocp:isInProcess on the phase), materialise OWL/RDFS consequences first or assert both triples explicitly, otherwise the consistency check may fail.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#isInProcess" title="https://w3id.org/cmod/ocp#isInProcess">is in process</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="containsProcess">
+  <h3>contains process<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#containsProcess</p>
+  <div class="comment">
+   <span class="markdown">This property represents the link of a ocp:Phase to the ocp:Process or ocp:Lifecycle it contains. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) A phase must not return to itself along the alternating path (ocp:containsProcess/ocp:containsPhase)+. (2) Temporal containment: the contained process or lifecycle must lie completely within the phase interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning. (3) If validation must see both directions of an inverse pair (ocp:containsProcess on the phase and ocp:isInPhase on the process), materialise OWL/RDFS consequences first or assert both triples explicitly.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#isInPhase" title="https://w3id.org/cmod/ocp#isInPhase">is in phase</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="containsTemporalEntity">
+  <h3>contains temporal entity<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#containsTemporalEntity</p>
+  <div class="comment">
+   <span class="markdown">This property represents the link of a ocp:Process to a time:TemporalEntity. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraint: Each ocp:containsTemporalEntity must reference an instance of time:TemporalEntity (e.g., time:Instant or time:Interval) that is contained in a ocp:Process.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#belongsToProcess" title="https://w3id.org/cmod/ocp#belongsToProcess">belongs to process</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="endsAfter">
+  <h3>ends after<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#endsAfter</p>
+  <div class="comment">
+   <span class="markdown">This property represents an ordering of endings between two temporal entities, used to indicate that the end of one interval occurs strictly after a reference temporal entity (e.g., after the end or start of another interval). SHACL constraints: (1) The subject's end and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated ends (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#endsBefore" title="https://w3id.org/cmod/ocp#endsBefore">ends before</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="endsBefore">
+  <h3>ends before<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#endsBefore</p>
+  <div class="comment">
+   <span class="markdown">This property represents an ordering of endings between two temporal entities, used to indicate that the end of one interval occurs strictly before a reference temporal entity. SHACL constraints: (1) The subject's end and the compared time on the object must satisfy the strict ordering encoded in the predicate, using COALESCE of actual and estimated ends (and, for instants, ocp:hasActualTime / ocp:hasEstimatedTime) as implemented in SHACL. (2) If both compared sides resolve to the same time kind, both actual or both estimated, a breach is a Violation. If the kinds differ, a breach is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#endsAfter" title="https://w3id.org/cmod/ocp#endsAfter">ends after</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="endsCycle">
+  <h3>ends cycle<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#endsCycle</p>
+  <div class="comment">
+   <span class="markdown">Not a subproperty of time:hasEnd. The direction is instant to phase or cycle, while time:hasEnd runs from the interval to the instant. The interval side is ocp:hasActualEnd and ocp:hasEstimatedEnd. This property represents the relationship between an instant and a cycle, used to mark instants that end an ongoing cycle within a phase. SHACL constraint: Instants of type ocp:Transition must not use this property.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="endsPhase">
+  <h3>ends phase<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#endsPhase</p>
+  <div class="comment">
+   <span class="markdown">Not a subproperty of time:hasEnd. The direction is instant to phase or cycle, while time:hasEnd runs from the interval to the instant. The interval side is ocp:hasActualEnd and ocp:hasEstimatedEnd. This property represents the relationship between an instant and a phase, used to mark instants that end an ongoing phase. A Transition may use this property. Intended asymmetry: several instants may start a phase via ocp:startsPhase, so the authoritative start is derived as the earliest one (ocp:hasPhaseStart, CONSTRUCT 06). On the end side there is no derived counterpart. The authoritative end is the explicitly asserted ocp:hasActualEnd or ocp:hasEstimatedEnd, at most one each. ocp:endsPhase only marks instants that end the phase. A derived counterpart, the latest ocp:endsPhase instant, is a possible future extension.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="endsWith">
+  <h3>ends with<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#endsWith</p>
+  <div class="comment">
+   <span class="markdown">This property indicates that the end of an interval is aligned with the end of another temporal entity (e.g., same end time). SHACL constraints: (1) At most one ocp:endsWith per interval; the object must be a time:TemporalEntity (structural breaches are Violations). (2) Resolved end times of subject and object must be equal when compared via SHACL; if both sides resolve to the same time kind, inequality is a Violation; if the kinds differ, inequality is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#TemporalEntity" target="_blank" title="http://www.w3.org/2006/time#TemporalEntity">Temporal entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasActualBeginning">
+  <h3>has actual beginning<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasActualBeginning</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between an interval and an instant, used to mark the actual beginning of an interval. SHACL constraints: (1) For time:TemporalEntity: at most one ocp:hasActualBeginning per entity. (2) For ocp:Cycle: at least one beginning is required, either ocp:hasActualBeginning or ocp:hasEstimatedBeginning, and at most one of each, referencing a time:Instant. (3) For ocp:Phase: at most one ocp:hasActualBeginning per phase (also considering ocp:beginsWith chains leading to instants with ocp:hasActualTime). If a phase has an actual beginning, it must also have an end (via ocp:hasActualEnd, ocp:hasEstimatedEnd, or ocp:endsWith). The actual beginning time must be before the actual end time. (4) For ocp:Cycle and ocp:Process the beginning must not be after the end (osh:BeginNotAfterEndShape, Violation).</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has super-properties</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#hasBeginning" target="_blank" title="http://www.w3.org/2006/time#hasBeginning">has beginning</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasActualEnd">
+  <h3>has actual end<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasActualEnd</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between an interval and an instant, used to mark the actual end of an interval. SHACL constraints: (1) For time:TemporalEntity: at most one ocp:hasActualEnd per entity. (2) For ocp:Cycle: at most one ocp:hasActualEnd, and at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) is required. (3) For ocp:Phase: at most one ocp:hasActualEnd per phase (also considering ocp:endsWith chains leading to instants with ocp:hasActualTime). The actual end time must be after the actual beginning time.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has super-properties</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#hasEnd" target="_blank" title="http://www.w3.org/2006/time#hasEnd">has end</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasEstimatedBeginning">
+  <h3>has estimated beginning<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasEstimatedBeginning</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between an interval and an instant, used to mark the estimated beginning of an interval. SHACL constraint: when both ocp:hasEstimatedBeginning and ocp:hasActualBeginning exist, COALESCE-style rules treat the actual beginning instant as authoritative for ordering and containment checks.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has super-properties</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#hasBeginning" target="_blank" title="http://www.w3.org/2006/time#hasBeginning">has beginning</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasEstimatedEnd">
+  <h3>has estimated end<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasEstimatedEnd</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between an interval and an instant, used to mark the estimated end of an interval. SHACL constraint: For ocp:Cycle, at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) is required.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has super-properties</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#hasEnd" target="_blank" title="http://www.w3.org/2006/time#hasEnd">has end</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Interval" target="_blank" title="http://www.w3.org/2006/time#Interval">Time interval</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasLifecycle">
+  <h3>has lifecycle<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasLifecycle</p>
+  <div class="comment">
+   <span class="markdown">Links an entity to its lifecycle process (inverse of ocp:lifecycleOf). SHACL note: parthood checks may require ocp:hasLifecycle on both member and whole so that a ocp:validDuring interval can be tested against the lifecycles of the related entities.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2002/07/owl#Thing" target="_blank" title="http://www.w3.org/2002/07/owl#Thing">Thing</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Lifecycle" title="https://w3id.org/cmod/ocp#Lifecycle">Lifecycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#lifecycleOf" title="https://w3id.org/cmod/ocp#lifecycleOf">lifecycle of</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasPhaseStart">
+  <h3>has phase start<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasPhaseStart</p>
+  <div class="comment">
+   <span class="markdown">Authoritative earliest start of a phase. Not owl:inverseOf ocp:startsPhase. SPARQL/construct/06_phase_has_phase_start.rq closes the gap with this documented derivation rule. Among instants with ocp:startsPhase, choose the earliest ocp:hasActualTime. If no starter has an actual time, choose the earliest ocp:hasEstimatedTime. If several instants share that time, choose the lexicographically smallest IRI. An asserted ocp:hasPhaseStart is left unchanged. A Transition may use ocp:startsPhase. Intended asymmetry: several instants may start a phase via ocp:startsPhase, so the authoritative start is derived as the earliest one (ocp:hasPhaseStart, CONSTRUCT 06). On the end side there is no derived counterpart. The authoritative end is the explicitly asserted ocp:hasActualEnd or ocp:hasEstimatedEnd, at most one each. ocp:endsPhase only marks instants that end the phase. A derived counterpart, the latest ocp:endsPhase instant, is a possible future extension.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has super-properties</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#hasBeginning" target="_blank" title="http://www.w3.org/2006/time#hasBeginning">has beginning</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="isInPhase">
+  <h3>is in phase<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#isInPhase</p>
+  <div class="comment">
+   <span class="markdown">This property represents the embedding of a process within a phase. Not a subproperty of time:hasTime. Containment is not an OWL-Time assignment of a temporal entity. SHACL constraints: (1) At most one ocp:isInPhase per process or lifecycle. (2) If ocp:isInPhase is asserted, the phase must also contain that process or lifecycle via ocp:containsProcess (both triples must be visible to the validator unless precomputed inferences are materialised). (3) The process must not return to itself along (ocp:containsPhase/ocp:containsProcess)+. (4) Temporal containment of the process within the phase follows the same Violation vs. Warning split as other embedding containments (same time kind is a Violation, mixed kinds are a Warning).</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#containsProcess" title="https://w3id.org/cmod/ocp#containsProcess">contains process</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="isInProcess">
+  <h3>is in process<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#isInProcess</p>
+  <div class="comment">
+   <span class="markdown">This property represents the embedding of a phase within a process, used to link a phase to the overarching process it belongs to. Not a subproperty of time:hasTime, including through ocp:belongsToProcess. SHACL constraints: (1) Each ocp:Phase can be embedded in at most one ocp:Process or ocp:Lifecycle via ocp:isInProcess. (2) If ocp:isInProcess is asserted, the parent process or lifecycle must also contain the phase via ocp:containsPhase (both triples must be visible to the validator unless precomputed inferences are materialised). The direct inverse pair is conformant. (3) The alternating closed chain (ocp:containsProcess/ocp:containsPhase)+ is checked once, on osh:ContainsProcessShape. osh:IsInProcessShape does not repeat it. The direct inverse pair ocp:isInProcess and ocp:containsPhase is conformant. (4) Temporal containment: the phase interval must lie completely within the process interval when resolved times are compared; if every resolved bound has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has super-properties</dt>
+    <dd>
+     <a href="#belongsToProcess" title="https://w3id.org/cmod/ocp#belongsToProcess">belongs to process</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#containsPhase" title="https://w3id.org/cmod/ocp#containsPhase">contains phase</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="lifecycleOf">
+  <h3>lifecycle of<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#lifecycleOf</p>
+  <div class="comment">
+   <span class="markdown">Links a lifecycle process to the entity whose lifecycle it represents. SHACL constraint: Each ocp:Lifecycle must have exactly one ocp:lifecycleOf target entity.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Lifecycle" title="https://w3id.org/cmod/ocp#Lifecycle">Lifecycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2002/07/owl#Thing" target="_blank" title="http://www.w3.org/2002/07/owl#Thing">Thing</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>is inverse of</dt>
+    <dd>
+     <a href="#hasLifecycle" title="https://w3id.org/cmod/ocp#hasLifecycle">has lifecycle</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="member">
+  <h3>member<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#member</p>
+  <div class="comment">
+   <span class="markdown">The member/part entity in a ParthoodAssertion. SHACL constraint: Each ocp:ParthoodAssertion must have exactly one ocp:member (the part entity). The member must be different from the whole entity.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#ParthoodAssertion" title="https://w3id.org/cmod/ocp#ParthoodAssertion">Parthood Assertion</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="startsCycle">
+  <h3>starts cycle<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#startsCycle</p>
+  <div class="comment">
+   <span class="markdown">Not a subproperty of time:hasBeginning. The direction is instant to phase or cycle, while time:hasBeginning runs from the interval to the instant. The interval side is ocp:hasActualBeginning and ocp:hasEstimatedBeginning. This property represents the relationship between an instant and a cycle, used to mark instants that start a new cycle within a phase. SHACL constraint: Instants of type ocp:Transition must not use this property.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="startsPhase">
+  <h3>starts phase<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#startsPhase</p>
+  <div class="comment">
+   <span class="markdown">Not a subproperty of time:hasBeginning, and not owl:inverseOf ocp:hasPhaseStart. The direction is instant to phase, while time:hasBeginning runs from the interval to the instant. The interval side of the authoritative start is ocp:hasPhaseStart, derived as the earliest start. This property represents the relationship between an instant and a phase, used to mark instants that start a new phase. Several instants may start the same phase. A Transition may use this property.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="#Phase" title="https://w3id.org/cmod/ocp#Phase">Phase</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="validDuring">
+  <h3>valid during<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#validDuring</p>
+  <div class="comment">
+   <span class="markdown">The time:Interval during which the parthood assertion holds. SHACL constraints: (1) Each ocp:ParthoodAssertion must have exactly one ocp:validDuring interval. (2) The ocp:validDuring object must be typed as time:Interval, ocp:Phase, ocp:Process, or ocp:Lifecycle. (3) The validDuring interval must lie completely within the lifecycle interval of the member (via ocp:hasLifecycle) and completely within the lifecycle interval of the whole (via ocp:hasLifecycle) when resolved times are compared. (4) If every resolved bound in that containment check has the same time kind, a breach is a Violation; if the kinds differ, a breach is a Warning.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#ParthoodAssertion" title="https://w3id.org/cmod/ocp#ParthoodAssertion">Parthood Assertion</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="whole">
+  <h3>whole<sup class="type-op" title="object property">op</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#objectproperties">Objekteigenschaften-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#whole</p>
+  <div class="comment">
+   <span class="markdown">The whole entity in a ParthoodAssertion. SHACL constraint: Each ocp:ParthoodAssertion must have exactly one ocp:whole (the whole entity). The whole must be different from the member entity.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#ParthoodAssertion" title="https://w3id.org/cmod/ocp#ParthoodAssertion">Parthood Assertion</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+</div><div xmlns="" xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="dataproperties">
+ <h3 id="dataproperties-headline" class="list">Datatype-Properties</h3>
+ <ul class="hlist">
+  <li><a href="#hasActualTime" title="https://w3id.org/cmod/ocp#hasActualTime">has actual time</a></li>
+  <li><a href="#hasCycleNumber" title="https://w3id.org/cmod/ocp#hasCycleNumber">has cycle number</a></li>
+  <li><a href="#hasEstimatedTime" title="https://w3id.org/cmod/ocp#hasEstimatedTime">has estimated time</a></li>
+  <li><a href="#hasProcessID" title="https://w3id.org/cmod/ocp#hasProcessID">has process ID</a></li>
+ </ul>
+ <div class="entity" id="hasActualTime">
+  <h3>has actual time<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#dataproperties">Datatype-Property-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasActualTime</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between an instant and a date, used to mark the actual point in time of an instant. SHACL constraints: (1) The value is an xsd:dateTime with explicit time zone, written in UTC with a trailing Z, e.g. 2025-03-01T08:00:00Z (Violation unless the literal is xsd:dateTime in UTC with a trailing Z, checked by osh:TimeFormatShape. rdflib 7.6.0 rewrites Z to +00:00 before SHACL runs, so the shape accepts that UTC form and rejects a missing zone and every other offset). Design note: OWL-Time recommends time:inXSDDateTimeStamp with range xsd:dateTimeStamp for zoned instants. cMod deliberately uses xsd:dateTime with a mandatory zone instead. Reason: SPARQL 1.1 defines comparison operators and NOW() only for xsd:dateTime and does not mention xsd:dateTimeStamp. Tested engines (rdflib 7.6.0, pyshacl 0.40.1, Apache Jena 6.2.0, Eclipse RDF4J 5.3.2, TopBraid SHACL 1.5.0, Oxigraph 0.5.11) silently return empty or wrong results when xsd:dateTimeStamp values are filtered, sorted or compared, in particular against xsd:dateTime values such as a query time or NOW(). An xsd:dateTime value with time zone denotes the same point in time and lies in the value space of xsd:dateTimeStamp. (2) Each time:Instant must have at least one timestamp (either ocp:hasActualTime or ocp:hasEstimatedTime). (3) Each time:Instant must have at most one ocp:hasActualTime value.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#dateTime" target="_blank" title="http://www.w3.org/2001/XMLSchema#dateTime">date Time</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasCycleNumber">
+  <h3>has cycle number<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#dataproperties">Datatype-Property-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasCycleNumber</p>
+  <div class="comment">
+   <span class="markdown">Ordinal number of a cycle that has no child cycles: an integer from 1, unique per parent process. A parent cycle carries the highest ocp:hasCycleNumber among its children and is exempt from uniqueness and from the consecutive n, n+1 check. SHACL constraint: Each ocp:Cycle must specify exactly one integer &gt;= 1 via ocp:hasCycleNumber.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Cycle" title="https://w3id.org/cmod/ocp#Cycle">Cycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#integer" target="_blank" title="http://www.w3.org/2001/XMLSchema#integer">integer</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasEstimatedTime">
+  <h3>has estimated time<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#dataproperties">Datatype-Property-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasEstimatedTime</p>
+  <div class="comment">
+   <span class="markdown">This property represents the connection between an instant and a date, used to mark the estimated point in time of an instant. SHACL constraints: (1) The value is an xsd:dateTime with explicit time zone, written in UTC with a trailing Z, e.g. 2025-03-01T08:00:00Z (Violation unless the literal is xsd:dateTime in UTC with a trailing Z, checked by osh:TimeFormatShape. rdflib 7.6.0 rewrites Z to +00:00 before SHACL runs, so the shape accepts that UTC form and rejects a missing zone and every other offset). Design note: OWL-Time recommends time:inXSDDateTimeStamp with range xsd:dateTimeStamp for zoned instants. cMod deliberately uses xsd:dateTime with a mandatory zone instead. Reason: SPARQL 1.1 defines comparison operators and NOW() only for xsd:dateTime and does not mention xsd:dateTimeStamp. Tested engines (rdflib 7.6.0, pyshacl 0.40.1, Apache Jena 6.2.0, Eclipse RDF4J 5.3.2, TopBraid SHACL 1.5.0, Oxigraph 0.5.11) silently return empty or wrong results when xsd:dateTimeStamp values are filtered, sorted or compared, in particular against xsd:dateTime values such as a query time or NOW(). An xsd:dateTime value with time zone denotes the same point in time and lies in the value space of xsd:dateTimeStamp. (2) Each time:Instant must have at least one timestamp (either ocp:hasActualTime or ocp:hasEstimatedTime).</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="http://www.w3.org/2006/time#Instant" target="_blank" title="http://www.w3.org/2006/time#Instant">Time instant</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#dateTime" target="_blank" title="http://www.w3.org/2001/XMLSchema#dateTime">date Time</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasProcessID">
+  <h3>has process ID<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> zurück zum <a href="#toc">Inhalt</a> oder <a href="#dataproperties">Datatype-Property-Inhalt</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/cmod/ocp#hasProcessID</p>
+  <div class="comment">
+   <span class="markdown">This property represents the unique identifier of a process, used to provide a distinct ID for tracking purposes. SHACL constraint: Each ocp:Process must have exactly one ocp:hasProcessID of type xsd:string to provide a unique identifier.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>has domain</dt>
+    <dd>
+     <a href="#Process" title="https://w3id.org/cmod/ocp#Process">Process</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>has range</dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#string" target="_blank" title="http://www.w3.org/2001/XMLSchema#string">string</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+</div><div id="legend">
+<h2>Legende <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+<div   class="entity">
+<sup class="type-c" title="Klassen">c</sup>: Klassen <br/>
+<sup class="type-op" title="Objekteigenschaften">op</sup>: Objekteigenschaften <br/>
+<sup class="type-dp" title="Datatype-Properties">dp</sup>: Datatype-Properties <br/>
+</div>
+</div>
+</div>
+    
+
+<!--REFERENCES SECTION-->
+  <div id="references">
+<h2 id="ref" class="list">Referenzen <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+<span class="markdown">
+Add your references here. It is recommended to have them as a list.</span>
+
+</div>
+<div id="acknowledgments">
+<h2 id="ack" class="list">Danksagungen <span class="backlink"> zurück zum <a href="#toc">Inhalt</a></span></h2>
+<p>
+The authors would like to thank <a href="http://www.essepuntato.it/">Silvio Peroni</a> for developing <a href="http://www.essepuntato.it/lode">LODE</a>, a Live OWL Documentation Environment, which is used for representing the Cross Referencing Section of this document and <a href="https://w3id.org/people/dgarijo">Daniel Garijo</a> for developing <a href="https://github.com/dgarijo/Widoco">Widoco</a>, the program used to create the template used in this documentation.</p>
+</div>
+
+
+</div>
+</body>
+</html>

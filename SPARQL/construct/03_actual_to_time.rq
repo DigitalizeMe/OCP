@@ -1,0 +1,16 @@
+# OCP CONSTRUCT: Type the subject of ocp:hasActualTime as time:Instant and time:TemporalEntity.
+# Closes gaps using documented derivation rules.
+# The template types the subject. It does not copy the literal to time:inXSDDateTime.
+# Proposal P7: Building-chronology time (ocp:hasActualTime) is not copied to time:inXSDDateTime.
+# time:inXSDDateTime is the update time on ould:Update. Copying mixes both axes and
+# hides an update that has no update time of its own.
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+CONSTRUCT {
+  ?inst a time:Instant , time:TemporalEntity .
+}
+WHERE {
+  ?inst ocp:hasActualTime ?t .
+  FILTER (datatype(?t) = xsd:dateTime)
+}

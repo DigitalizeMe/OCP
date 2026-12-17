@@ -1,0 +1,15 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S04_FirstProcess
+# Goal:
+#   - Repetition of the phase assignment, no new triples.
+#   - ex:ProductDevelopmentProcess already exists from S02 and covers the phases from S03.
+#   - belongsToProcess is already on each phase in S03. This step adds nothing.
+#   - Process ID PDP-001 and the interval stay as in S02 and S03.
+# ====================================================================================
+
+# This step adds no new triples.

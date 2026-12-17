@@ -1,0 +1,34 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# G-03 on osh:BeginNotAfterEndShape. Actual-only reversal stays in OCP_Fail_BeginAfterEnd.
+# Equality is allowed. ex:OkProc is the control.
+
+ex:Early a time:Instant ; ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:Late a time:Instant ; ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:EarlyE a time:Instant ; ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:LateE a time:Instant ; ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:EstProc a ocp:Process ;
+    ocp:hasProcessID "begin-est" ;
+    ocp:containsPhase ex:EstPh ;
+    ocp:hasEstimatedBeginning ex:LateE ;
+    ocp:hasEstimatedEnd ex:EarlyE .
+ex:EstPh a ocp:Phase ; ocp:belongsToProcess ex:EstProc .
+
+ex:MixProc a ocp:Process ;
+    ocp:hasProcessID "begin-mix" ;
+    ocp:containsPhase ex:MixPh ;
+    ocp:hasActualBeginning ex:Late ;
+    ocp:hasEstimatedEnd ex:EarlyE .
+ex:MixPh a ocp:Phase ; ocp:belongsToProcess ex:MixProc .
+
+ex:OkProc a ocp:Process ;
+    ocp:hasProcessID "begin-ok" ;
+    ocp:containsPhase ex:OkPh ;
+    ocp:hasEstimatedBeginning ex:EarlyE ;
+    ocp:hasEstimatedEnd ex:LateE .
+ex:OkPh a ocp:Phase ; ocp:belongsToProcess ex:OkProc ;
+    ocp:hasEstimatedBeginning ex:EarlyE ; ocp:hasEstimatedEnd ex:LateE .

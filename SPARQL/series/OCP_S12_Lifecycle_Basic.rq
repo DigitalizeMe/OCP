@@ -1,0 +1,20 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?product ?lifecycle ?lStart ?lEnd ?phase ?pStart ?pEnd WHERE {
+  ?product ocp:hasLifecycle ?lifecycle .
+  ?lifecycle a ocp:Lifecycle , ocp:Process ;
+             ocp:hasActualBeginning ?ls ;
+             ocp:hasActualEnd ?le ;
+             ocp:containsPhase ?phase .
+  ?ls ocp:hasActualTime ?lStart .
+  ?le ocp:hasActualTime ?lEnd .
+  ?phase a ocp:Phase ;
+         ocp:hasActualBeginning ?ps ;
+         ocp:hasActualEnd ?pe .
+  ?ps ocp:hasActualTime ?pStart .
+  ?pe ocp:hasActualTime ?pEnd .
+}
+ORDER BY ?product ?phase
+
+

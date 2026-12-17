@@ -1,0 +1,23 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:PhaseA a ocp:Phase .
+ex:LaterActual ocp:startsPhase ex:PhaseA ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:EarlyActual ocp:startsPhase ex:PhaseA ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:OnlyEstimated ocp:startsPhase ex:PhaseA ;
+    ocp:hasEstimatedTime "2024-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PhaseB a ocp:Phase .
+ex:EstLate ocp:startsPhase ex:PhaseB ;
+    ocp:hasEstimatedTime "2025-08-01T00:00:00Z"^^xsd:dateTime .
+ex:EstEarly ocp:startsPhase ex:PhaseB ;
+    ocp:hasEstimatedTime "2025-02-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PhaseC a ocp:Phase .
+ex:TieB ocp:startsPhase ex:PhaseC ;
+    ocp:hasActualTime "2025-03-01T00:00:00Z"^^xsd:dateTime .
+ex:TieA ocp:startsPhase ex:PhaseC ;
+    ocp:hasActualTime "2025-03-01T00:00:00Z"^^xsd:dateTime .

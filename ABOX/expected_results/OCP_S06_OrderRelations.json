@@ -1,0 +1,47 @@
+[
+  {
+    "beginsWith": "http://example.org/PlanningPhase",
+    "end1": null,
+    "end2": null,
+    "endsAfter": null,
+    "interval": "http://example.org/ProductDevelopmentProcess",
+    "start1": "2025-01-12T09:30:00+00:00",
+    "start2": "2025-01-12T09:30:00+00:00"
+  },
+  {
+    "beginsWith": null,
+    "end1": "2025-03-15T17:15:00+00:00",
+    "end2": "2025-02-03T15:00:00+00:00",
+    "endsAfter": "http://example.org/PlanningPhase",
+    "interval": "http://example.org/AcquisitionPhase",
+    "start1": "2025-02-10T09:30:00+00:00",
+    "start2": null
+  },
+  {
+    "beginsWith": null,
+    "end1": "2025-08-30T16:30:00+00:00",
+    "end2": "2025-03-15T17:15:00+00:00",
+    "endsAfter": "http://example.org/AcquisitionPhase",
+    "interval": "http://example.org/ProductionPhase",
+    "start1": "2025-06-03T08:30:00+00:00",
+    "start2": null
+  },
+  {
+    "beginsWith": null,
+    "end1": "2026-03-05T12:00:00+00:00",
+    "end2": "2025-08-30T16:30:00+00:00",
+    "endsAfter": "http://example.org/ProductionPhase",
+    "interval": "http://example.org/MarketIntroductionPhase",
+    "start1": "2025-12-10T08:00:00+00:00",
+    "start2": null
+  },
+  {
+    "beginsWith": null,
+    "end1": null,
+    "end2": null,
+    "endsAfter": null,
+    "interval": "http://example.org/PlanningPhase",
+    "start1": "2025-01-12T09:30:00+00:00",
+    "start2": null
+  }
+]

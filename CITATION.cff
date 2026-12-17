@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "OCP – Ontology for Chronological Processes"
+message: "If you use this ontology, please cite it as below."
+type: software
+authors:
+  - given-names: Albrecht
+    family-names: Vaatz
+    orcid: https://orcid.org/0009-0008-9255-2107
+license: CC-BY-4.0
+version: "1.0"
+url: https://w3id.org/cmod/ocp
+repository-code: https://github.com/DigitalizeMe/OCP
+identifiers:
+  - type: url
+    value: https://w3id.org/cmod/ocp
+references:
+  - type: software
+    title: "cMod – Chronological Model Ontology Suite"
+    authors:
+      - given-names: Albrecht
+        family-names: Vaatz
+        orcid: https://orcid.org/0009-0008-9255-2107
+    repository-code: https://github.com/DigitalizeMe/cMod
+    url: https://w3id.org/cmod/
+  - type: standard
+    title: "Time Ontology in OWL"
+    authors:
+      - name: W3C
+    url: https://www.w3.org/TR/owl-time/

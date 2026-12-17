@@ -1,0 +1,53 @@
+datei;erwartung;pipeline;ontologien;erwartete_verstoesse;status;quelle;anmerkung
+series/OCP_S01_TimeInstants.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S02_FirstPhase.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S03_MultiplePhases.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S04_FirstProcess.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S05_ProcessInterval.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S06_OrderRelations.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S07_InstantsInPhases.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S08_CyclesAndQualityManagement.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S09_NestedProcessInPhase.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S10_OrderWithinNestedProcess.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S11_Transitions.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S12_Lifecycle_Basic.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S13_Nested_Lifecycle.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S14_Lifecycle_Alignment_And_Order.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S15_Component_Lifecycle_With_Cycles.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S16_Parthood_Valid.ttl;gueltig;;;;bestaetigt;alle Serien ausser S17 S18 konform;
+series/OCP_S17_Intentional_Violations.ttl;ungueltig;;;osh:InstantTimeShape@ex:BrokenInstant | osh:CycleEndShape@ex:BrokenCycle | osh:ProcessShape@ex:BrokenProcess | osh:PhaseTimeExistenceShape@ex:BrokenPhase;bestaetigt;Header S17 Goal 1 bis 4, failcases/README.md, S17 und S18 absichtlich nicht konform;
+series/OCP_S18_Parthood_Intentional_Violations.ttl;ungueltig;;;osh:InstantTimeShape@ex:BrokenInstant | osh:CycleEndShape@ex:BrokenCycle | osh:ProcessShape@ex:BrokenProcess | osh:PhaseTimeExistenceShape@ex:BrokenPhase | osh:Parthood_StructureShape@ex:Parthood_NoValidDuring | osh:Parthood_ValidDuringTypeShape@ex:Parthood_WrongValidDuringType | osh:Parthood_DistinctShape@ex:Parthood_WholeEqualsPart | osh:Parthood_ActualOnly_TimeConsistency@ex:Parthood_OutsideLifecycle;bestaetigt;Header S18 (live Items 1 bis 4) plus getragenes S17 Bundle, Release Entscheidung 2026-10-01 zu validDuring;
+failcases/OCP_Fail_CycleConsecutiveTimeOrder.ttl;ungueltig;;;osh:CycleShape@*;bestaetigt;Header Z.12, failcases/README.md;Shape bestaetigt, Fokusknoten nicht dokumentiert
+failcases/OCP_Fail_DuplicateCycleNumber.ttl;ungueltig;;;osh:CycleShape@ex:FailCycle1 | osh:CycleShape@ex:FailCycle2;bestaetigt;Header Z.11, failcases/README.md (symmetrisch, beide Zyklen);
+failcases/OCP_Pass_ParentCycleExcluded.ttl;gueltig;;OCP;;bestaetigt;CHECKLISTE 2.3;Elternzyklus Nummer 11 neben Kindzyklen 1 bis 7, nur OCP-Shapes
+construct_verification/01_input_time_types.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/02_input_time_types_transitions.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/03_input_actual_to_time.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/05_input_instant_belongstophase_to_process.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/06_input_phase_has_phase_start.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/07_input_instant_starts_phase_to_belongstophase.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/07_input_instant_starts_phase_to_belongstophase__other_class.ttl;nicht_validieren;;;;bestaetigt;CHECKLISTE 5.3;CONSTRUCT Testinput, andere Phasenklasse plus CompletionOfPlanning
+construct_verification/08_input_instant_ends_phase_to_belongstophase.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+construct_verification/08_input_instant_ends_phase_to_belongstophase__other_class.ttl;nicht_validieren;;;;bestaetigt;CHECKLISTE 5.3;CONSTRUCT Testinput, andere Phasenklasse plus CompletionOfPlanning
+construct_verification/04_input_occp_instants_to_time.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;CONSTRUCT Testinput, Pruefung per Isomorphie gegen expected/
+failcases/OCP_Fail_TimeWithoutZone.ttl;ungueltig;;;osh:TimeFormatShape@ex:FailNoZoneActual | osh:TimeFormatShape@ex:FailNoZoneEstimated | osh:TimeFormatShape@ex:FailOffset | osh:TimeFormatShape@ex:FailUpdateTime | osh:TimeFormatShape@ex:FailGenerated | osh:TimeFormatShape@ex:FailBadDatatype;bestaetigt;Header;xsd:dateTime mit Z, ex:FailZoneOk ist Kontrolle
+failcases/OCP_Pass_IsInProcessDirect.ttl;gueltig;;;;bestaetigt;Header;direkte Inverse isInProcess und containsPhase bleibt konform
+failcases/OCP_Fail_ClosedChain2.ttl;ungueltig;;;osh:ProcessSelfContainment@ex:Chain2Proc | osh:ContainsProcessShape@ex:Chain2Phase;bestaetigt;Header;geschlossene Kette der Laenge 2. MixedCycle und die Kopie in IsInProcessShape sind entfernt
+failcases/OCP_Fail_ClosedChain4.ttl;ungueltig;;;osh:ProcessSelfContainment@ex:Chain4Proc1 | osh:ProcessSelfContainment@ex:Chain4Proc2 | osh:ContainsProcessShape@ex:Chain4Phase1 | osh:ContainsProcessShape@ex:Chain4Phase2;bestaetigt;Header;geschlossene Kette der Laenge 4. MixedCycle und die Kopie in IsInProcessShape sind entfernt
+failcases/OCP_Fail_BeginAfterEnd.ttl;ungueltig;;;osh:BeginNotAfterEndShape@ex:OrderProc | osh:BeginNotAfterEndShape@ex:OrderCycle;bestaetigt;Header;Beginn nach Ende, ex:OkProc und ex:OkCycle sind Kontrolle
+failcases/OCP_Fail_LifecycleAsPhase.ttl;ungueltig;;;osh:ClassDisjoint_Process_vs_Phase_OnProcess@ex:FailLifecyclePhase | osh:ClassDisjoint_Process_vs_Phase_OnPhase@ex:FailLifecyclePhase;bestaetigt;Header;Lifecycle und Phase ohne zusaetzliches Process
+construct_verification/01_input_time_types__partial.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;ein Typ schon vorhanden, Lifecycle ohne Zeittyp
+construct_verification/02_input_time_types_transitions__partial.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;ein Zeittyp schon vorhanden
+construct_verification/05_input_instant_belongstophase_to_process__isinprocess.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;Phase nur mit isInProcess
+construct_verification/06_input_phase_has_phase_start__earliest.ttl;nicht_validieren;;;;bestaetigt;construct_verification/README.md;fruehester Ist-Start, sonst frueheste Schaetzung, IRI-Gleichstand
+failcases/OCP_Fail_PhaseTimeOrderKinds.ttl;ungueltig;;;osh:PhaseTimeOrderShape@ex:PhAct | osh:PhaseTimeOrderShape@ex:PhEst | osh:InstantTimeShape@ex:Empty | W:osh:PhaseTimeOrderWarning@ex:PhMix;bestaetigt;CHECKLISTE 4.1;gleichartig Ist und geschaetzt Violation, gemischt Warning, leerer Istbeginn faellt nicht auf die Schaetzung zurueck
+failcases/OCP_Fail_BeginNotAfterEndKinds.ttl;ungueltig;;;osh:BeginNotAfterEndShape@ex:EstProc | W:osh:BeginNotAfterEndWarning@ex:MixProc;bestaetigt;CHECKLISTE 4.1;Prozessgrenzen gleichartig geschaetzt und gemischt
+failcases/OCP_Fail_AfterBeforeKinds.ttl;ungueltig;;;osh:AfterTimeShape@ex:AfterLateE | osh:BeforeTimeShape@ex:BeforeLateE | W:osh:AfterTimeOrderWarning@ex:AfterLateM | W:osh:BeforeTimeOrderWarning@ex:BeforeLateM;bestaetigt;CHECKLISTE 4.1;time:after und time:before, geschaetzt Violation, gemischt Warning
+failcases/OCP_Fail_BeginsBeforeKinds.ttl;ungueltig;;;osh:BeginsBefore_ActualOnly_TimeShape@ex:LateE | W:osh:BeginsBeforeTimeOrderWarning@ex:LateM;bestaetigt;CHECKLISTE 4.1;beginsBefore geschaetzt und gemischt
+failcases/OCP_Fail_CycleTimeOrderKinds.ttl;ungueltig;;;osh:CycleShape@ex:EstC2 | W:osh:CycleConsecutiveTimeOrderWarning@ex:MixC2;bestaetigt;CHECKLISTE 4.1;Zyklusfolge geschaetzt Violation, gemischt Warning
+failcases/OCP_Fail_SecondActualBound.ttl;ungueltig;;;osh:PhaseBeginningCardinalityShape@ex:PhStart | osh:PhaseTimeExistenceShape@ex:PhStart | osh:PhaseEndCardinalityShape@ex:PhEnd;bestaetigt;CHECKLISTE 4.3;zweiter Istbeginn ueber beginsWith, zweites Istende ueber endsWith
+failcases/OCP_Fail_ContainmentKinds.ttl;ungueltig;;;osh:ProcessContainsPhase_ActualOnly_TimeContainment@ex:ActP | osh:ProcessContainsPhase_ActualOnly_TimeContainment@ex:EstP | W:osh:ProcessContainsPhaseWithinIntervalWarning@ex:MixP;bestaetigt;CHECKLISTE 4.1;Phasenintervall ausserhalb, gleichartig Violation, gemischt Warning
+failcases/OCP_Fail_TransitionBelongsToPhase.ttl;ungueltig;;;osh:NoTransitionDomainMisuseShape@ex:Bad;bestaetigt;CHECKLISTE 5.1;Transition mit belongsToPhase, endsPhase bleibt erlaubt
+failcases/OCP_Fail_PhaseStartNotEarliest.ttl;ungueltig;;;osh:PhaseStartNotEarliestShape@ex:PhAct | osh:PhaseStartNotEarliestShape@ex:PhEst;bestaetigt;CHECKLISTE 5.5;hasPhaseStart spaeter als startsPhase, beide Ist und beide geschaetzt
+failcases/OCP_Fail_PhaseStartMixed.ttl;ungueltig;;;W:osh:PhaseStartNotEarliestWarning@ex:PhMix;bestaetigt;CHECKLISTE 5.5;gemischte Art Warning
+failcases/OCP_Pass_PhaseStartEarliest.ttl;gueltig;;;;bestaetigt;CHECKLISTE 5.5;fruehester Start, Gleichstand still

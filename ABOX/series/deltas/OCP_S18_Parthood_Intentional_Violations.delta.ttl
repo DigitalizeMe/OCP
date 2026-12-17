@@ -1,0 +1,86 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S18_Parthood_Intentional_Violations
+# Goal:
+#   - Multi-injection series file (carried S17 Broken* remain).
+#   - Live intended SHACL violations under publication pyshacl (inference=rdfs):
+#       * Missing validDuring (osh:Parthood_StructureShape)
+#       * Whole equals member (osh:Parthood_DistinctShape)
+#       * validDuring actual interval outside member/whole lifecycles
+#         (osh:Parthood_ActualOnly_TimeConsistency)
+#   - Item 2 below (Instant as validDuring) is a live failcase for
+#     osh:Parthood_ValidDuringTypeShape (value must be time:Interval).
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Parthood without validDuring
+#    -> Live: osh:Parthood_StructureShape (minCount on ocp:validDuring)
+# ------------------------------------------------------------------------------
+
+ex:Parthood_NoValidDuring a ocp:ParthoodAssertion ;
+    ocp:whole  ex:ProductX ;
+    ocp:member ex:ComponentY .
+    # Live violation: no ocp:validDuring triple.
+
+
+# ------------------------------------------------------------------------------
+# 2) Parthood with Instant as validDuring
+#    -> Live: osh:Parthood_ValidDuringTypeShape
+#       (validDuring must be time:Interval, ocp:Phase, ocp:Process, or ocp:Lifecycle)
+# ------------------------------------------------------------------------------
+
+ex:ParthoodWrongTypeInstant a time:Instant ;
+    ocp:hasActualTime "2030-01-01T10:00:00Z"^^xsd:dateTime .
+
+ex:Parthood_WrongValidDuringType a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductX ;
+    ocp:member      ex:ComponentY ;
+    ocp:validDuring ex:ParthoodWrongTypeInstant .
+    # Live violation: object is a time:Instant (no Interval/Phase/Process/Lifecycle type).
+
+
+# ------------------------------------------------------------------------------
+# 3) Parthood with whole = member
+#    -> Live: osh:Parthood_DistinctShape
+# ------------------------------------------------------------------------------
+
+ex:Parthood_WholeEqualsPart a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductX ;
+    ocp:member      ex:ProductX ;
+    ocp:validDuring ex:ProductX_Lifecycle .
+    # Live violation: whole and member are the same individual.
+
+
+# ------------------------------------------------------------------------------
+# 4) Parthood validDuring outside the lifecycles of whole/member
+#    -> Live: osh:Parthood_ActualOnly_TimeConsistency
+# ------------------------------------------------------------------------------
+
+# ProductX_Lifecycle:
+#   - 2024-12-15T00:00:00Z → 2028-12-31T23:59:59Z
+#
+# ComponentY_Lifecycle:
+#   - 2026-02-01T00:00:00Z → 2027-11-30T23:59:00Z
+#
+# Interval after both lifecycles (2030), used as validDuring.
+
+ex:ParthoodOutside_Start a time:Instant ;
+    ocp:hasActualTime "2030-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ParthoodOutside_End a time:Instant ;
+    ocp:hasActualTime "2030-12-31T23:59:59Z"^^xsd:dateTime .
+
+ex:ParthoodOutside_Interval a time:Interval ;
+    ocp:hasActualBeginning ex:ParthoodOutside_Start ;
+    ocp:hasActualEnd       ex:ParthoodOutside_End .
+
+ex:Parthood_OutsideLifecycle a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductX ;
+    ocp:member      ex:ComponentY ;
+    ocp:validDuring ex:ParthoodOutside_Interval .
+    # Live violation: actual validDuring interval lies outside both lifecycles.

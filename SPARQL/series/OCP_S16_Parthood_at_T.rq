@@ -1,0 +1,40 @@
+# OCP_S16 Parthood at T
+# Which ParthoodAssertion holds at each reference time T under actual time?
+# T-filter uses only ocp:hasActualTime on the bounds of ocp:validDuring.
+# No time:inXSDDateTime, no ocp:hasEstimatedTime, no COALESCE.
+# Inclusive bounds: startTime <= T and (unbounded end or endTime >= T).
+# Graph: example ABox ABOX/series/OCP_S16_Parthood_Valid.ttl
+#
+# VALUES lists five reference times. A T with no matching assertion yields no row.
+# (a) 2025-06-01T12:00:00Z  before any membership          -> no row
+# (b) 2026-06-01T12:00:00Z  inside ProductX interval       -> ProductX
+# (c) 2027-01-15T12:00:00Z  inside ProductZ interval       -> ProductZ
+# (d) 2026-08-31T23:59:00Z  exactly the ProductX end bound -> ProductX only
+# (e) 2026-09-15T12:00:00Z  gap after removal from ProductX -> no row
+#     (ComponentY still exists, belongs to no whole)
+
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?t ?assertion ?whole ?member ?validDuring ?startTime ?endTime WHERE {
+  VALUES ?t {
+    "2025-06-01T12:00:00Z"^^xsd:dateTime
+    "2026-06-01T12:00:00Z"^^xsd:dateTime
+    "2027-01-15T12:00:00Z"^^xsd:dateTime
+    "2026-08-31T23:59:00Z"^^xsd:dateTime
+    "2026-09-15T12:00:00Z"^^xsd:dateTime
+  }
+  ?assertion a ocp:ParthoodAssertion ;
+             ocp:whole ?whole ;
+             ocp:member ?member ;
+             ocp:validDuring ?validDuring .
+  ?validDuring ocp:hasActualBeginning ?bInst .
+  ?bInst ocp:hasActualTime ?startTime .
+  OPTIONAL {
+    ?validDuring ocp:hasActualEnd ?eInst .
+    ?eInst ocp:hasActualTime ?endTime .
+  }
+  FILTER(?startTime <= ?t)
+  FILTER(!BOUND(?endTime) || ?endTime >= ?t)
+}
+ORDER BY ?t ?assertion

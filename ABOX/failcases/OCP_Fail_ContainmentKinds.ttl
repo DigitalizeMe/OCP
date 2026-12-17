@@ -1,0 +1,37 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Phase interval outside its process. All actual bounds are a Violation.
+# All estimated bounds are a Violation. Mixed kinds are a Warning.
+# ex:OkP contains a phase that lies inside the process.
+
+ex:A1 a time:Instant ; ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:A2 a time:Instant ; ocp:hasActualTime "2025-02-01T00:00:00Z"^^xsd:dateTime .
+ex:A6 a time:Instant ; ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:A7 a time:Instant ; ocp:hasActualTime "2025-07-01T00:00:00Z"^^xsd:dateTime .
+ex:E1 a time:Instant ; ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:E2 a time:Instant ; ocp:hasEstimatedTime "2025-02-01T00:00:00Z"^^xsd:dateTime .
+ex:E6 a time:Instant ; ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:E7 a time:Instant ; ocp:hasEstimatedTime "2025-07-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ActP a ocp:Process ; ocp:hasProcessID "contain-act" ; ocp:containsPhase ex:ActPh ;
+    ocp:hasActualBeginning ex:A6 ; ocp:hasActualEnd ex:A7 .
+ex:ActPh a ocp:Phase ; ocp:belongsToProcess ex:ActP ;
+    ocp:hasActualBeginning ex:A1 ; ocp:hasActualEnd ex:A2 .
+
+ex:EstP a ocp:Process ; ocp:hasProcessID "contain-est" ; ocp:containsPhase ex:EstPh ;
+    ocp:hasEstimatedBeginning ex:E6 ; ocp:hasEstimatedEnd ex:E7 .
+ex:EstPh a ocp:Phase ; ocp:belongsToProcess ex:EstP ;
+    ocp:hasEstimatedBeginning ex:E1 ; ocp:hasEstimatedEnd ex:E2 .
+
+ex:MixP a ocp:Process ; ocp:hasProcessID "contain-mix" ; ocp:containsPhase ex:MixPh ;
+    ocp:hasEstimatedBeginning ex:E6 ; ocp:hasEstimatedEnd ex:E7 .
+ex:MixPh a ocp:Phase ; ocp:belongsToProcess ex:MixP ;
+    ocp:hasActualBeginning ex:A1 ; ocp:hasActualEnd ex:A2 .
+
+ex:OkP a ocp:Process ; ocp:hasProcessID "contain-ok" ; ocp:containsPhase ex:OkPh ;
+    ocp:hasActualBeginning ex:A1 ; ocp:hasActualEnd ex:A7 .
+ex:OkPh a ocp:Phase ; ocp:belongsToProcess ex:OkP ;
+    ocp:hasActualBeginning ex:A2 ; ocp:hasActualEnd ex:A6 .

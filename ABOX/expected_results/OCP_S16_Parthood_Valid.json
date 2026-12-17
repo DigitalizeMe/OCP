@@ -1,0 +1,14 @@
+[
+  {
+    "assertion": "http://example.org/Parthood_ProductX_ComponentY",
+    "member": "http://example.org/ComponentY",
+    "validDuring": "http://example.org/ComponentY_InProductX",
+    "whole": "http://example.org/ProductX"
+  },
+  {
+    "assertion": "http://example.org/Parthood_ProductZ_ComponentY",
+    "member": "http://example.org/ComponentY",
+    "validDuring": "http://example.org/ComponentY_InProductZ",
+    "whole": "http://example.org/ProductZ"
+  }
+]

@@ -1,0 +1,32 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Consecutive cycles. Same kind (both estimated) stays on osh:CycleShape.
+# Mixed kinds are osh:CycleConsecutiveTimeOrderWarning. Parent cycles are not used here.
+
+ex:T1 a time:Instant ; ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:T3 a time:Instant ; ocp:hasActualTime "2025-03-01T00:00:00Z"^^xsd:dateTime .
+ex:T6 a time:Instant ; ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:T8 a time:Instant ; ocp:hasActualTime "2025-08-01T00:00:00Z"^^xsd:dateTime .
+ex:E1 a time:Instant ; ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:E3 a time:Instant ; ocp:hasEstimatedTime "2025-03-01T00:00:00Z"^^xsd:dateTime .
+ex:E6 a time:Instant ; ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:E8 a time:Instant ; ocp:hasEstimatedTime "2025-08-01T00:00:00Z"^^xsd:dateTime .
+
+ex:EstP a ocp:Process ; ocp:hasProcessID "cycle-est" ; ocp:containsPhase ex:EstPh .
+ex:EstPh a ocp:Phase ; ocp:belongsToProcess ex:EstP ;
+    ocp:hasEstimatedBeginning ex:E1 ; ocp:hasEstimatedEnd ex:E8 .
+ex:EstC1 a ocp:Cycle ; ocp:belongsToProcess ex:EstP ; ocp:hasCycleNumber 1 ;
+    ocp:hasEstimatedBeginning ex:E1 ; ocp:hasEstimatedEnd ex:E6 .
+ex:EstC2 a ocp:Cycle ; ocp:belongsToProcess ex:EstP ; ocp:hasCycleNumber 2 ;
+    ocp:hasEstimatedBeginning ex:E3 ; ocp:hasEstimatedEnd ex:E8 .
+
+ex:MixP a ocp:Process ; ocp:hasProcessID "cycle-mix" ; ocp:containsPhase ex:MixPh .
+ex:MixPh a ocp:Phase ; ocp:belongsToProcess ex:MixP ;
+    ocp:hasActualBeginning ex:T1 ; ocp:hasActualEnd ex:T8 .
+ex:MixC1 a ocp:Cycle ; ocp:belongsToProcess ex:MixP ; ocp:hasCycleNumber 1 ;
+    ocp:hasActualBeginning ex:T1 ; ocp:hasActualEnd ex:T6 .
+ex:MixC2 a ocp:Cycle ; ocp:belongsToProcess ex:MixP ; ocp:hasCycleNumber 2 ;
+    ocp:hasEstimatedBeginning ex:E3 ; ocp:hasEstimatedEnd ex:E8 .

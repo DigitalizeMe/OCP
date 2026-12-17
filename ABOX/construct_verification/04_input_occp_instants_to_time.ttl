@@ -1,0 +1,5 @@
+@prefix occp: <https://w3id.org/cmod/occp#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+# Requires OCCP TBox (occp:BeginningOfPlanning etc.). Optional when using OCP only.
+ex:MyOccpInstant a occp:BeginningOfPlanning .

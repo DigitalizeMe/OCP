@@ -1,0 +1,20 @@
+@prefix ex: <http://example.org/ocp_nachweis#> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix occp: <https://w3id.org/cmod/occp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+
+# A non-transition instant already belongs to Phase B and ends Phase A.
+# A CompletionOfPlanning ends another Phase A and must stay out of every phase.
+
+ex:PhA a occp:PhaseA_Planning .
+ex:PhB a occp:PhaseB_Review .
+ex:Plain a time:Instant ;
+    ocp:belongsToPhase ex:PhB ;
+    ocp:startsPhase ex:PhB ;
+    ocp:endsPhase ex:PhA .
+
+ex:PhA2 a occp:PhaseA_Planning .
+ex:PhB2 a occp:PhaseB_Review .
+ex:Cop a occp:CompletionOfPlanning ;
+    ocp:endsPhase ex:PhA2 ;
+    ocp:startsPhase ex:PhB2 .

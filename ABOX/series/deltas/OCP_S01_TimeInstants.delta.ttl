@@ -1,0 +1,37 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S01_TimeInstants
+# Goal:
+#   - Introduction to OCP usage only with time:Instant and ocp:hasEstimatedTime.
+#   - This step does not assert ocp:hasActualTime.
+#   - The later actual instants differ by 2 days, 2 days and 9 days.
+#   - No phases, processes, cycles, etc.
+#   - All timestamps are realistic and chronologically consistent.
+# ====================================================================================
+
+# Project Kick-off:
+#   - planned/estimated: 10.01.2025, 09:00 UTC
+#   - actual instant follows in S02, 2 days later
+ex:ProjectKickoff a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-10T09:00:00Z"^^xsd:dateTime .
+
+# End of initial planning phase:
+#   - planned/estimated: 01.02.2025
+#   - actual instant follows in S02, 2 days later
+ex:PlanningApproval a time:Instant ;
+    ocp:hasEstimatedTime "2025-02-01T00:00:00Z"^^xsd:dateTime .
+
+# Planned production start:
+#   - initially known only as a planning date (Estimated, without Actual)
+ex:ProductionStartPlanned a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T08:00:00Z"^^xsd:dateTime .
+
+# Go-Live of the product:
+#   - planned/estimated: 01.12.2025
+#   - actual instant follows in S03, 9 days later
+ex:GoLive a time:Instant ;
+    ocp:hasEstimatedTime "2025-12-01T00:00:00Z"^^xsd:dateTime .

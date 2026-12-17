@@ -1,0 +1,29 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Pass_IsInProcessDirect
+# Goal: A phase embedded with ocp:isInProcess and the direct inverse ocp:containsPhase stays conformant.
+# The direct inverse is not a closed chain (OCP-S-01).
+# Expected: conforms = true. No shape reports ex:PassPhase or ex:PassProc.
+# ====================================================================================
+
+ex:PassStart a time:Instant ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PassEnd a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PassProc a ocp:Process ;
+    ocp:hasProcessID "pass-direct" ;
+    ocp:hasActualBeginning ex:PassStart ;
+    ocp:hasActualEnd ex:PassEnd ;
+    ocp:containsPhase ex:PassPhase .
+
+ex:PassPhase a ocp:Phase ;
+    ocp:isInProcess ex:PassProc ;
+    ocp:belongsToProcess ex:PassProc ;
+    ocp:hasActualBeginning ex:PassStart ;
+    ocp:hasActualEnd ex:PassEnd .

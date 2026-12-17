@@ -1,0 +1,10 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?phase ?instant ?time WHERE {
+  ?phase a ocp:Phase ;
+         ocp:containsInstant ?instant .
+  ?instant a time:Instant ;
+           ocp:hasActualTime ?time .
+}
+ORDER BY ?phase ?time

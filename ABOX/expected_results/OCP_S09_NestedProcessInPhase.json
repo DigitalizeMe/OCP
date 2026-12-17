@@ -1,0 +1,12 @@
+[
+  {
+    "innerPhase": "http://example.org/ProblemIdentificationPhase",
+    "outerPhase": "http://example.org/AcquisitionPhase",
+    "process": "http://example.org/MarketAnalysisProcess"
+  },
+  {
+    "innerPhase": "http://example.org/ProductDesignPhase",
+    "outerPhase": "http://example.org/AcquisitionPhase",
+    "process": "http://example.org/MarketAnalysisProcess"
+  }
+]

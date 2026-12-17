@@ -1,0 +1,619 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix occp: <https://w3id.org/cmod/occp#> .
+@base <https://w3id.org/cmod/occp#> .
+
+<https://w3id.org/cmod/occp> rdf:type owl:Ontology ;
+    owl:imports <http://www.w3.org/2006/time#> ,
+                <https://w3id.org/cmod/ocp> ;
+    owl:versionIRI <https://w3id.org/cmod/occp/1.0> ;
+    rdfs:label "OCCP – Ontology for Chronological Construction Processes"@en ;
+    rdfs:comment "Ontology for Chronological Construction Processes (OCCP) - Extension of the Ontology for Chronological Processes (OCP)"@en ;
+    dct:title "OCCP – Ontology for Chronological Construction Processes"@en ;
+    dct:description """The Ontology for Chronological Construction Processes (OCCP) is a domain-specific extension of the Ontology for Chronological Processes (OCP) for construction processes. While OCP provides general temporal structures for processes, phases, cycles, and transitions, OCCP extends these with construction-specific phases (e.g., occp:PhaseA_Planning, occp:PhaseC_Construction, occp:PhaseD_Usage, occp:PhaseM_Deconstruction, occp:PhaseX_Existence) and their characteristic events (e.g., occp:ConstructionStart, occp:ConstructionAcceptance, occp:CompletionOfConstruction). OCCP thus enables end-to-end modelling of building lifecycles — from planning through tendering, construction, usage, warranty, and design life to damage, repair, and deconstruction. OCCP builds consistently on the temporal concepts of OWL-Time (time:Instant, time:Interval) and the process-oriented constructs of OCP (ocp:Phase, ocp:Cycle, ocp:Transition, ocp:Process, ocp:Lifecycle). Rather than defining its own properties, OCCP uses OCP properties (e.g., ocp:hasActualBeginning, ocp:containsPhase, ocp:belongsToProcess) and specialises classes for construction phases and events. Constraint checking is not part of this vocabulary: the companion SHACL graph https://w3id.org/cmod/occp/shapes must be loaded separately."""@en ;
+    dct:creator [
+        a foaf:Person ;
+        foaf:name "Albrecht Vaatz" ;
+        foaf:homepage <https://orcid.org/0009-0008-9255-2107> ;
+        foaf:mbox <mailto:albrecht.vaatz@mailbox.tu-dresden.de>
+    ] ;
+    dct:created "2026-10-01"^^xsd:date ;
+    dct:issued "2026-10-01"^^xsd:date ;
+    dct:modified "2026-10-01"^^xsd:date ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0" ;
+    vann:preferredNamespacePrefix "occp" ;
+    vann:preferredNamespaceUri "https://w3id.org/cmod/occp#" ;
+    rdfs:seeAlso <https://w3id.org/cmod/> .
+
+
+#################################################################
+#    Annotation Properties
+#################################################################
+
+occp:phaseRealization a owl:AnnotationProperty ;
+    rdfs:label "Phase Realization Nature"@en ;
+    rdfs:comment "Classifies OCCP phase classes by their relation to physical presence of the modelled entity: fictional (no physical entity required), materializing (creates physical presence), real (requires physical presence), dematerializing (ends physical presence). 10_phase_realization_flags.rq writes a fixed VALUES list onto phase instances. That list matches these class annotations. The query does not read the annotation from the class at runtime, so an edit of this annotation alone does not change instances. SHACL: Phases with value \"real\" on instances are additionally checked by ocsh:ActivePhasePrerequisiteShape (Violation unless exempted): a real phase with an actual boundary requires, in its process, either an actual construction start (occp:ConstructionStart with ocp:hasActualTime on occp:PhaseC_Construction) or an actual completion of construction (occp:CompletionOfConstruction with ocp:hasActualTime, or an occp:PhaseC_Construction with an actual end or an actual occp:ConstructionCompletion), and a real occp:PhaseD_Usage with an actual beginning always requires an actual completion of construction; occp:PhaseH_SpecialEvents and occp:PhaseX_Existence are excluded."@en .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+    ###  https://w3id.org/cmod/occp#BeginOfTenderingProcess
+    occp:BeginOfTenderingProcess rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Transition ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the start of the tendering process, a transition between the planning and construction phases, occurring after the completion of planning. SHACL constraints for conformant usage: (1) Each occp:BeginOfTenderingProcess must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) The actual time (ocp:hasActualTime) should occur before occp:Submission in the same process (if Submission exists)."@en ;
+		rdfs:label "Begin of Tendering Process"@en .
+
+
+    ###  https://w3id.org/cmod/occp#BeginningOfPlanning
+    occp:BeginningOfPlanning rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseA_Planning_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the official start of the planning phase. SHACL constraints for conformant usage: (1) Each occp:BeginningOfPlanning must start exactly one occp:PhaseA_Planning via ocp:startsPhase (Violation). (2) As occp:PhaseA_Planning_Instant: exactly one occp:PhaseA_Planning via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase; for this class typically ocp:startsPhase (Violation via Phase A instant shape). (3) The actual time (ocp:hasActualTime) must occur before occp:DataProcurement in the same phase (Violation). (4) The actual time should occur before occp:SubmissionToReview in the same phase (Warning)."@en ;
+		rdfs:label "Beginning of Planning"@en .
+
+
+    ###  https://w3id.org/cmod/occp#CompletionOfConstruction
+    occp:CompletionOfConstruction rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Transition ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the last acceptance and finish of construction works, serving as a transition between the construction and usage phases. SHACL constraints for conformant usage: (1) Each occp:CompletionOfConstruction must belong to exactly one ocp:Process via ocp:belongsToProcess (Violation). (2) The actual time (ocp:hasActualTime) should occur after occp:CompletionOfPlanning in the same process (if CompletionOfPlanning exists) (Warning). (3) The actual time should occur before occp:PhaseD_Usage begins in the same process (if PhaseD exists) (Warning). (4) The actual time should occur before occp:PhaseM_Deconstruction begins in the same process (if PhaseM exists) (Warning). (5) ocsh:ShapeOfTransitionD (Violation): every occp:PhaseC_Construction in the same process must have ocp:hasActualEnd to an instant with ocp:hasActualTime (typically occp:ConstructionCompletion) before this transition instant is used."@en ;
+		rdfs:label "Completion of Construction"@en .
+
+
+    ###  https://w3id.org/cmod/occp#CompletionOfDeconstruction
+    occp:CompletionOfDeconstruction rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Transition ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the completion of the final deconstruction task, ending the lifecycle of a building or construction. SHACL constraints for conformant usage: (1) Each occp:CompletionOfDeconstruction must belong to exactly one ocp:Process via ocp:belongsToProcess (Violation). (2) ocsh:ShapeOfTransitionE (Violation): the actual time (ocp:hasActualTime) must be after or with the end of every occp:PhaseM_Deconstruction in the same process (when Phase M exists), and every occp:PhaseM_Deconstruction in that process must have ocp:hasActualEnd to an instant with ocp:hasActualTime (typically occp:DeconstructionCompletion) before this transition is used."@en ;
+		rdfs:label "Completion of Deconstruction"@en .
+
+
+    ###  https://w3id.org/cmod/occp#CompletionOfPlanning
+    occp:CompletionOfPlanning rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Transition ,
+                        time:Instant ;
+		rdfs:comment "Transition marking the end of a planning process, with or without review, in Phase A or Phase B. It closes Phase A and Phase B of its process. A parent planning may receive its CompletionOfPlanning only after every child planning has ended, either with an occp:ReviewApproval or with its own occp:CompletionOfPlanning. A planning variant that is not pursued needs neither an occp:ReviewApproval nor an occp:ReviewRejection. An occp:ReviewRejection never ends a planning. SHACL constraints for conformant usage: (1) Each occp:CompletionOfPlanning must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) The actual time (ocp:hasActualTime) should occur before occp:BeginOfTenderingProcess in the same process (if BeginOfTenderingProcess exists). (3) When a process has a CompletionOfPlanning with ocp:hasActualTime, Phase A and Phase B of that process end on it (Violation). An estimated completion alone does not trigger this constraint. The resolved end is ocp:hasActualEnd if present, otherwise ocp:hasEstimatedEnd. (4) The completion is not strictly before the resolved end of Phase A or Phase B of the same process. The same time kind is a Violation. Mixed kinds are a Warning. Equality is allowed. (5) A parent completion, or else the resolved end of parent Phase B, or else parent Phase A when the parent has no completion, is not strictly before the resolved end of a child planning. The same time kind is a Violation. Mixed kinds are a Warning. Equality is allowed."@en ;
+		rdfs:label "Completion of Planning"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ConstructionAcceptance
+    occp:ConstructionAcceptance rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseC_Construction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the final acceptance of a construction or component, occurring after completion or defect elimination. SHACL constraints for conformant usage: (1) Each occp:ConstructionAcceptance must end exactly one occp:PhaseC_Construction via ocp:endsPhase (Violation). (2) As occp:PhaseC_Construction_Instant: link to exactly one occp:PhaseC_Construction via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase; for this class typically ocp:endsPhase (Violation via Phase C instant shape). (3) The actual time (ocp:hasActualTime) should occur before occp:UsageStart in the same process (Warning). (4) The actual time must occur before or with occp:CompletionOfConstruction in the same process (Violation). (5) The actual time must occur after occp:ConstructionCompletion in the same process (Violation). (6) The actual time must occur after occp:DefectElimCompletion in the same phase if present (Violation)."@en ;
+		rdfs:label "Construction Acceptance"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ConstructionCompletion
+    occp:ConstructionCompletion rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseC_Construction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the completion of construction for a model component or building. SHACL constraints for conformant usage: (1) Each occp:ConstructionCompletion must belong to exactly one occp:PhaseC_Construction via ocp:belongsToPhase (Violation). (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionStart in the same phase, when that start exists with ocp:hasActualTime (Violation). (3) The actual time must occur before occp:ConstructionAcceptance in the same process (Violation). (4) The actual time must occur before occp:DefectElimStart in the same process (Violation)."@en ;
+		rdfs:label "Construction Completion"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ConstructionStart
+    occp:ConstructionStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseC_Construction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of construction works for a model component or building. SHACL constraints for conformant usage: (1) Each occp:ConstructionStart must start exactly one occp:PhaseC_Construction via ocp:startsPhase (Violation). (2) As occp:PhaseC_Construction_Instant: exactly one occp:PhaseC_Construction via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase; for this class typically both startsPhase and belongsToPhase are used in data (Violation via Phase C instant shape). (3) The actual time (ocp:hasActualTime) must occur before occp:ConstructionCompletion in the same phase (Violation). (4) The actual time must occur after occp:Submission in the same process (Violation)."@en ;
+		rdfs:label "Construction Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#CycleA_PlanningReview
+    occp:CycleA_PlanningReview rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Cycle ;
+		rdfs:comment "This class represents a cycle starting with the review start and ending with approval or rejection, used to track planning and review iterations. Multiple events possible if rejected. SHACL constraints for conformant usage: (1) Each occp:CycleA_PlanningReview must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) At least one beginning, actual or estimated, referencing occp:ReviewStart. At most one ocp:hasActualBeginning and at most one ocp:hasEstimatedBeginning. (3) Each occp:CycleA_PlanningReview must have at least one end (either ocp:hasActualEnd or ocp:hasEstimatedEnd) referencing occp:ReviewApproval or occp:ReviewRejection, with at most one ocp:hasActualEnd. Documented derivation rule for ocp:hasCycleNumber in 07_cycle_a.rq: the cycle keeps its own number. If it has none, the number is the highest ocp:hasCycleNumber among its children (the maximum). A child is an entity reached by ould:hasChild or ould:hasParent that itself has an ocp:Cycle as ould:hasChronologyEntry. Example: children whose highest numbers are 3, 1, 2 and 2 yield 3. There is no sum and no increment. If no child number exists, the number is 1."@en ;
+		rdfs:label "Cycle A Planning Review"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DamageDetection
+    occp:DamageDetection rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseK_Damage_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the detection of damage affecting a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:DamageDetection must start exactly one occp:PhaseK_Damage via ocp:startsPhase (Violation). (2) As occp:PhaseK_Damage_Instant: exactly one occp:PhaseK_Damage via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase; for this class typically ocp:startsPhase (Violation via Phase K instant shape). (3) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same process (Violation). (4) The actual time must occur before occp:DeconstructionStart in the same process (Violation). (5) The actual time must occur before occp:DamageObservation in the same phase if present (Violation)."@en ;
+		rdfs:label "Damage Detection"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DamageObservation
+    occp:DamageObservation rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseK_Damage_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the observation of a known defect or damage, typically linked to inspections or monitoring systems. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:DamageObservation must belong to exactly one occp:PhaseK_Damage via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:DamageDetection in the same phase. (3) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Damage Observation"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DamageRepair
+    occp:DamageRepair rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseK_Damage_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the repair of a defect or damage, typically coinciding with the end of repair measures. SHACL constraints for conformant usage: (1) With ocp:hasActualTime present, it must end exactly one occp:PhaseK_Damage via ocp:endsPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:DamageDetection in the same phase. (3) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Damage Repair"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DataProcurement
+    occp:DataProcurement rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseA_Planning_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking data procurement actions, such as geodetic measures or adding data to planning models. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:DataProcurement must belong to exactly one occp:PhaseA_Planning via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:BeginningOfPlanning in the same phase. (3) The actual time should occur before occp:SubmissionToReview in the same phase."@en ;
+		rdfs:label "Data Procurement"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DeconstructionCompletion
+    occp:DeconstructionCompletion rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseM_Deconstruction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the completion of deconstruction works, ending the lifecycle of a component or building. SHACL constraints for conformant usage: (1) Each occp:DeconstructionCompletion must end exactly one occp:PhaseM_Deconstruction via ocp:endsPhase. (2) Must belong to exactly one occp:PhaseM_Deconstruction via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:DeconstructionStart in the same phase."@en ;
+		rdfs:label "Deconstruction Completion"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DeconstructionStart
+    occp:DeconstructionStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseM_Deconstruction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of deconstruction works for a component or building. SHACL constraints for conformant usage: (1) Each occp:DeconstructionStart must start exactly one occp:PhaseM_Deconstruction via ocp:startsPhase. (2) Must belong to exactly one occp:PhaseM_Deconstruction via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same process. (4) The actual time must occur before occp:DeconstructionCompletion in the same phase."@en ;
+		rdfs:label "Deconstruction Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DefectElimCompletion
+    occp:DefectElimCompletion rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseC_Construction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the completion of construction works related to defect elimination for a model component or building. SHACL constraints for conformant usage: (1) Each occp:DefectElimCompletion must belong to exactly one occp:PhaseC_Construction via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:DefectElimStart in the same phase. (3) The actual time must occur before occp:ConstructionAcceptance in the same phase."@en ;
+		rdfs:label "Defect Elimination Completion"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DefectElimStart
+    occp:DefectElimStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseC_Construction_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of construction works related to defect elimination for a model component or building. SHACL constraints for conformant usage: (1) Each occp:DefectElimStart must belong to exactly one occp:PhaseC_Construction via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionCompletion in the same process. (3) The actual time must occur before occp:DefectElimCompletion in the same phase."@en ;
+		rdfs:label "Defect Elimination Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DesignLifeEnd
+    occp:DesignLifeEnd rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseF_DesignLife_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the end of the estimated design life of a component or building. Multiple events possible due to estimation changes. SHACL constraints for conformant usage: (1) Each occp:DesignLifeEnd must end exactly one occp:PhaseF_DesignLife via ocp:endsPhase. (2) Must belong to exactly one occp:PhaseF_DesignLife via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:DesignLifeStart in the same phase. (4) The actual time must occur after occp:ConstructionAcceptance in the same process."@en ;
+		rdfs:label "Design Life End"@en .
+
+
+    ###  https://w3id.org/cmod/occp#DesignLifeStart
+    occp:DesignLifeStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseF_DesignLife_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the start of the estimated design life of a component or building. SHACL constraints for conformant usage: (1) Each occp:DesignLifeStart must start exactly one occp:PhaseF_DesignLife via ocp:startsPhase. (2) Must belong to exactly one occp:PhaseF_DesignLife via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same process. (4) The actual time must occur before occp:DesignLifeEnd in the same phase (if DesignLifeEnd exists)."@en ;
+		rdfs:label "Design Life Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#EditAfterSubmissionToReview
+    occp:EditAfterSubmissionToReview rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseA_Planning_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking significant changes to a planning model after submission to review (ASTR = After Submission To Review). Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:EditAfterSubmissionToReview must belong to exactly one occp:PhaseA_Planning via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after at least one occp:SubmissionToReview in the same phase. (3) The actual time should occur before occp:CompletionOfPlanning in the same phase (if Completion exists)."@en ;
+		rdfs:label "Edit ASTR"@en .
+
+
+    ###  https://w3id.org/cmod/occp#EditBeforeSubmissionToReview
+    occp:EditBeforeSubmissionToReview rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseA_Planning_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking significant changes to a planning model before submission to review (BSTR = Before Submission To Review). Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:EditBeforeSubmissionToReview must belong to exactly one occp:PhaseA_Planning via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:BeginningOfPlanning in the same phase. (3) The actual time must occur before occp:SubmissionToReview in the same phase."@en ;
+		rdfs:label "Edit BSTR"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ExistenceEnd
+    occp:ExistenceEnd rdf:type owl:Class ;
+    rdfs:subClassOf occp:PhaseX_Existence_Instant ,
+                        time:Instant ;
+    rdfs:comment "This class represents the instant marking the end of the existence of an area or physical entity. SHACL constraints for conformant usage: (1) Each occp:ExistenceEnd must end exactly one occp:PhaseX_Existence via ocp:endsPhase. (2) If provided, ocp:belongsToPhase may only reference occp:PhaseX_Existence. (3) At least one estimated or actual time stamp must be assigned. (4) At most one ocp:hasActualTime may be assigned. (5) If actual times are assigned to both occp:ExistenceStart and occp:ExistenceEnd in the same phase, the actual time of occp:ExistenceEnd must occur after the actual time of occp:ExistenceStart."@en ;
+    rdfs:label "Existence End"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ExistenceStart
+    occp:ExistenceStart rdf:type owl:Class ;
+    rdfs:subClassOf occp:PhaseX_Existence_Instant ,
+                        time:Instant ;
+    rdfs:comment "This class represents the instant marking the beginning of the existence of an area or physical entity. SHACL constraints for conformant usage: (1) Each occp:ExistenceStart must start exactly one occp:PhaseX_Existence via ocp:startsPhase. (2) If provided, ocp:belongsToPhase may only reference occp:PhaseX_Existence. (3) At least one estimated or actual time stamp must be assigned. (4) At most one ocp:hasActualTime may be assigned."@en ;
+    rdfs:label "Existence Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#GeologicalEvent
+    occp:GeologicalEvent rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseH_SpecialEvents_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking a geological event (e.g., earthquake or flood events) affecting a component, building or area. Multiple events possible. SHACL constraints for conformant usage: (1) As occp:PhaseH_SpecialEvents_Instant: exactly one occp:PhaseH_SpecialEvents via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (Violation). (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same ocp:Process, where the process is reached through that Phase H (Violation). (3) If occp:DeconstructionStart exists in that process, the actual time must be before it (Violation). No separate ocp:belongsToProcess on the instant is required; process is fixed via Phase H. Modelling note: record this event on occp:PhaseH_SpecialEvents. occp:PhaseX_Existence is only for things that have no lifecycle of their own, not for these events. ocsh:ActivePhasePrerequisiteShape does not target occp:PhaseH_SpecialEvents or occp:PhaseX_Existence. Constraint (2) applies when the process contains an occp:ConstructionAcceptance. It does not apply to an existence-only lifecycle that has none."@en ;
+		rdfs:label "Geological Event"@en .
+
+
+    ###  https://w3id.org/cmod/occp#InspectionExecution
+    occp:InspectionExecution rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseG_Inspection_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the execution of a regular inspection. Multiple events possible over the lifecycle. SHACL constraints for conformant usage: (1) Each occp:InspectionExecution must belong to exactly one occp:PhaseG_Inspection via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionStart in the same process. The process of a phase instant is reached by (ocp:belongsToPhase|ocp:startsPhase|ocp:endsPhase)/ocp:belongsToProcess. (3) The actual time must occur after occp:UsageStart in the same process. occp:UsageStart belongs to occp:PhaseD_Usage, not to Phase G. (4) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Inspection Execution"@en .
+
+
+    ###  https://w3id.org/cmod/occp#IrregularInspection
+    occp:IrregularInspection rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseG_Inspection_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the execution of an irregular inspection. Multiple events possible over the lifecycle. SHACL constraints for conformant usage: (1) Each occp:IrregularInspection must belong to exactly one occp:PhaseG_Inspection via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:UsageStart in the same process. occp:UsageStart belongs to occp:PhaseD_Usage, not to Phase G. The process of a phase instant is reached by (ocp:belongsToPhase|ocp:startsPhase|ocp:endsPhase)/ocp:belongsToProcess. (3) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Irregular Inspection"@en .
+
+
+    ###  https://w3id.org/cmod/occp#LoadEvent
+    occp:LoadEvent rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseH_SpecialEvents_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking an irregular load event affecting a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) As occp:PhaseH_SpecialEvents_Instant: exactly one occp:PhaseH_SpecialEvents via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (Violation). (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same ocp:Process, where the process is reached through that Phase H (Violation). (3) If occp:DeconstructionStart exists in that process, the actual time must be before it (Violation). No separate ocp:belongsToProcess on the instant is required. Modelling note: same as for occp:GeologicalEvent. Record the event on occp:PhaseH_SpecialEvents. occp:PhaseX_Existence is only for things that have no lifecycle of their own, not for these events. ocsh:ActivePhasePrerequisiteShape does not target occp:PhaseH_SpecialEvents or occp:PhaseX_Existence. Constraint (2) applies when the process contains an occp:ConstructionAcceptance. It does not apply to an existence-only lifecycle that has none."@en ;
+		rdfs:label "Load Event"@en .
+
+
+    ###  https://w3id.org/cmod/occp#MaintenanceStart
+    occp:MaintenanceStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseJ_Maintenance_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of maintenance works for a component or building. Multiple events possible over the lifecycle. SHACL constraints for conformant usage: (1) Each occp:MaintenanceStart must start exactly one occp:PhaseJ_Maintenance via ocp:startsPhase. (2) Must belong to exactly one occp:PhaseJ_Maintenance via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:CompletionOfConstruction in the same process. (4) The actual time should occur after occp:UsageStart in the same process (if UsageStart exists). (5) The actual time must occur before occp:MaintenanceCompletion or occp:MaintenanceFail in the same phase."@en ;
+		rdfs:label "Maintenance Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#MaintenanceCompletion
+    occp:MaintenanceCompletion rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseJ_Maintenance_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the successful completion of maintenance works for a component or building. Multiple events possible over the lifecycle. SHACL constraints for conformant usage: (1) Each occp:MaintenanceCompletion must end exactly one occp:PhaseJ_Maintenance via ocp:endsPhase. (2) Must belong to exactly one occp:PhaseJ_Maintenance via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:MaintenanceStart in the same phase. (4) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Maintenance Completion"@en .
+
+
+    ###  https://w3id.org/cmod/occp#MaintenanceFail
+    occp:MaintenanceFail rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseJ_Maintenance_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the failure or abortion of maintenance works for a component or building. Multiple events possible over the lifecycle. SHACL constraints for conformant usage: (1) Each occp:MaintenanceFail must end exactly one occp:PhaseJ_Maintenance via ocp:endsPhase. (2) Must belong to exactly one occp:PhaseJ_Maintenance via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:MaintenanceStart in the same phase. (4) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Maintenance Fail"@en .
+
+
+    ###  https://w3id.org/cmod/occp#NewComponent
+    occp:NewComponent rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseL_Repair_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents a time instant marking the introduction of a new component into an existing structure, typically within PhaseL_Repair, and may serve as the trigger for a dedicated sub-lifecycle of that component. It does not describe the component itself, but the event at which the component becomes part of the system. The ongoing existence and lifecycle of the new component should be modelled via ocp:Lifecycle (ocp:lifecycleOf) and, where appropriate, ocp:ParthoodAssertion with ocp:validDuring, rather than by relying on this event type alone. Multiple such events are possible. SHACL constraints for conformant usage: (1) Each occp:NewComponent must belong to exactly one occp:PhaseL_Repair via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionCompletion in the same process. (3) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "New Component"@en .
+
+
+    ###  https://w3id.org/cmod/occp#NextMaintenance
+    occp:NextMaintenance rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseJ_Maintenance_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the planned date of the next maintenance, based on maintenance intervals. Multiple events possible over the lifecycle. Typically ocp:hasEstimatedTime is used for planned dates; ocp:hasActualTime is compared in the same way when present (COALESCE(actual, estimated) in SHACL). SHACL constraints for conformant usage (ocsh:NextMaintenanceShape; Violation unless noted): (1) Each occp:NextMaintenance must belong to exactly one occp:PhaseJ_Maintenance via ocp:belongsToPhase. (2) When occp:PhaseC_Construction exists in the same ocp:Process as that phase J, the NextMaintenance time must be on or after the actual end of construction: Phase C's ocp:hasActualEnd must point to an instant with ocp:hasActualTime (?tEnd), and the NextMaintenance time must not be strictly before ?tEnd. If no Phase C is present in the process (e.g. existence-only models), this rule does not apply  (there is intentionally no extra SHACL Warning for that case). (3) If occp:DeconstructionStart exists in the same process, the NextMaintenance time must be before that instant. (4) When Phase J has ocp:hasActualEnd to occp:MaintenanceCompletion or occp:MaintenanceFail with ocp:hasActualTime, the NextMaintenance time must be after that maintenance end. ABox modelling: binding to an ould:UpdatableEntity is recommended via an ocp:Lifecycle (subclass of ocp:Process) using ocp:lifecycleOf on the process, as in Demo1 CMA patterns; pure ocp:Process without lifecycleOf remains process-valid but loses that UE link. If ocsh:ProcessShape ever allows multiple occp:PhaseC_Construction per process, Phase-C-related rules would need revisiting."@en ;
+		rdfs:label "Next Maintenance"@en .
+
+
+    ###  https://w3id.org/cmod/occp#NextRegularInspection
+    occp:NextRegularInspection rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseG_Inspection_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the planned date of the next regular inspection, based on the inspection interval. Multiple events possible over the lifecycle. SHACL constraints for conformant usage: (1) Each occp:NextRegularInspection must belong to exactly one occp:PhaseG_Inspection via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:InspectionExecution in the same phase. (3) The actual time must occur after occp:UsageStart in the same process. occp:UsageStart belongs to occp:PhaseD_Usage, not to Phase G. The process of a phase instant is reached by (ocp:belongsToPhase|ocp:startsPhase|ocp:endsPhase)/ocp:belongsToProcess. (4) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Next Regular Inspection"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseA_Planning_Instant
+    occp:PhaseA_Planning_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase A (Planning Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseA_Planning_Instant must be linked to exactly one occp:PhaseA_Planning via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase A Planning Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseA_Planning
+    occp:PhaseA_Planning rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the planning phase, starting with BeginningOfPlanning and ending with CompletionOfPlanning, or with ReviewApproval when the process has no CompletionOfPlanning with ocp:hasActualTime. An estimated completion alone does not close the phase. SHACL constraints for conformant usage (ocsh:ShapeOfPhaseA; Violation unless noted): (1) Each occp:PhaseA_Planning must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) must be before occp:PhaseB_Review in the same process (if PhaseB exists). (3) Actual beginning time must be before occp:PhaseC_Construction in the same process (if PhaseC exists). (4) Actual end time (ocp:hasActualEnd) should be before occp:PhaseC_Construction begins in the same process (if PhaseC exists) (Warning). (5) Actual end time must be before occp:CompletionOfConstruction in the same process. (6) At most one ocp:hasActualBeginning referencing occp:BeginningOfPlanning. (7) The actual end is occp:CompletionOfPlanning or occp:ReviewApproval, never occp:ReviewRejection. The estimated end is never an occp:ReviewRejection. At most one ocp:hasActualEnd. If the process has its own occp:CompletionOfPlanning with ocp:hasActualTime, Phase A ends on that completion. An estimated completion alone does not trigger this constraint. The resolved end is ocp:hasActualEnd if present, otherwise ocp:hasEstimatedEnd. (8) When ocp:hasActualEnd references occp:CompletionOfPlanning and occp:PhaseB_Review exists in the same process, the completion instant's actual time must be with or after the actual time of Phase B's ocp:hasActualEnd."@en ;
+		rdfs:label "Phase A Planning"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseB_Review_Instant
+    occp:PhaseB_Review_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase B (Review Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseB_Review_Instant must be linked to exactly one occp:PhaseB_Review via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase B Review Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseB_Review
+    occp:PhaseB_Review rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the review phase, starting with ReviewStart and ending with CompletionOfPlanning, or with ReviewApproval when the process has no CompletionOfPlanning with ocp:hasActualTime. An estimated completion alone does not close the phase. SHACL constraints for conformant usage: (1) Each occp:PhaseB_Review must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) must be before occp:PhaseC_Construction in the same process (if PhaseC exists). (3) Actual end time (ocp:hasActualEnd) should be before occp:PhaseC_Construction begins in the same process (if PhaseC exists). (4) The actual end is occp:CompletionOfPlanning or occp:ReviewApproval, never occp:ReviewRejection. The estimated end is never an occp:ReviewRejection. If the process has its own occp:CompletionOfPlanning with ocp:hasActualTime, Phase B ends on that completion. An estimated completion alone does not trigger this constraint. Otherwise the actual end time is before or with a CompletionOfPlanning in the same process when one exists. (5) At most one ocp:hasPhaseStart referencing occp:ReviewStart. (6) At most one ocp:hasActualBeginning referencing occp:ReviewStart (Violation, same bound as Phase A). 03_phase_b.rq may copy that beginning from ocp:startsPhase. (7) At most one ocp:hasActualEnd referencing occp:ReviewApproval or occp:CompletionOfPlanning. The resolved end is ocp:hasActualEnd if present, otherwise ocp:hasEstimatedEnd."@en ;
+		rdfs:label "Phase B Review"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseC_Construction
+    occp:PhaseC_Construction rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the construction phase, starting with ConstructionStart and ending with acceptance (occp:ConstructionAcceptance) or completion of the construction phase (occp:ConstructionCompletion). occp:CompletionOfConstruction is the transition, not the phase end. SHACL constraints for conformant usage: (1) Each occp:PhaseC_Construction must belong to exactly one ocp:Process via ocp:belongsToProcess (Violation). (2) Actual beginning time (ocp:hasActualBeginning) should occur after occp:CompletionOfPlanning in the same process (if Completion exists) (Warning). (3) Actual beginning time should occur after occp:Submission in the same process (if Submission exists) (Warning). (4) At most one ocp:hasActualBeginning referencing occp:ConstructionStart (Violation). (5) At most one ocp:hasActualEnd referencing occp:ConstructionAcceptance or occp:ConstructionCompletion only (Violation); occp:CompletionOfConstruction is not allowed as ocp:hasActualEnd target on the phase. Uniqueness of at most one occp:PhaseC_Construction per process follows ocsh:ProcessShape (not in the multi-phase exception list)."@en ;
+		rdfs:label "Phase C Construction"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseC_Construction_Instant
+    occp:PhaseC_Construction_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase C (Construction Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseC_Construction_Instant must be linked to exactly one occp:PhaseC_Construction via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase C Construction Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseD_Usage_Instant
+    occp:PhaseD_Usage_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase D (Usage Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseD_Usage_Instant must belong to exactly one occp:PhaseD_Usage via ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase."@en ;
+		rdfs:label "Phase D Usage Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseD_Usage
+    occp:PhaseD_Usage rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the usage phase, starting with UsageStart and ending with UsageEnd. Documented derivation rule in 05_phase_d.rq: actual and estimated bounds are this phase's own occp:UsageStart and occp:UsageEnd only. Child usage instants are not copied. 08_parent_phases.rq does not derive occp:PhaseD_Usage bounds from children. Finished children may be in use. A parent may enter usage only once every child has finished construction (ocsh:ParentUsageAfterChildrenConstructionShape, Warning). The shape checks only children whose own lifecycle contains an occp:PhaseC_Construction. Children without a lifecycle are ignored. SHACL constraints for conformant usage: (1) Each occp:PhaseD_Usage must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) should occur after occp:CompletionOfConstruction in the same process (if Completion exists). (3) Actual end time (ocp:hasActualEnd) should end before occp:PhaseM_Deconstruction begins in the same process (if PhaseM exists). (4) At most one ocp:hasActualBeginning referencing occp:UsageStart. (5) At most one ocp:hasActualEnd referencing occp:UsageEnd."@en ;
+		rdfs:label "Phase D Usage"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseE_Warranty_Instant
+    occp:PhaseE_Warranty_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase E (Warranty Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseE_Warranty_Instant must be linked to exactly one occp:PhaseE_Warranty via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase E Warranty Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseE_Warranty
+    occp:PhaseE_Warranty rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the warranty phase, starting with WarrantyStart and ending with WarrantyEnd. SHACL constraints for conformant usage: (1) Each occp:PhaseE_Warranty must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) should occur after occp:CompletionOfConstruction in the same process (if CompletionOfConstruction exists). (3) At most one ocp:hasActualBeginning referencing occp:WarrantyStart. (4) At most one ocp:hasActualEnd referencing occp:WarrantyEnd."@en ;
+		rdfs:label "Phase E Warranty"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseF_DesignLife
+    occp:PhaseF_DesignLife rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the design life phase, starting with DesignLifeStart and ending with DesignLifeEnd. SHACL constraints for conformant usage: (1) Each occp:PhaseF_DesignLife must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) should occur after occp:CompletionOfConstruction in the same process (if Completion exists). (3) Actual beginning time should begin before or with occp:PhaseD_Usage in the same process (if PhaseD exists). (4) Actual end time (ocp:hasActualEnd) should occur before occp:PhaseM_Deconstruction begins in the same process (if PhaseM exists). (5) At most one ocp:hasActualBeginning referencing occp:DesignLifeStart. (6) At most one ocp:hasActualEnd referencing occp:DesignLifeEnd."@en ;
+		rdfs:label "Phase F Design Life"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseF_DesignLife_Instant
+    occp:PhaseF_DesignLife_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase F (Design Life Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseF_DesignLife_Instant must be linked to exactly one occp:PhaseF_DesignLife via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase F Design Life Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseG_Inspection
+    occp:PhaseG_Inspection rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the inspection phase, starting with the beginning of usage and ending with the beginning of deconstruction. SHACL constraints for conformant usage: (1) Each occp:PhaseG_Inspection must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) must be with or after occp:UsageStart in the same process (if UsageStart exists). (3) Actual beginning time should occur after occp:CompletionOfConstruction in the same process (if CompletionOfConstruction exists). (4) Actual end time (ocp:hasActualEnd) should occur before occp:PhaseM_Deconstruction begins in the same process (if PhaseM exists). (5) At most one ocp:hasActualBeginning referencing occp:UsageStart or occp:InspectionExecution. (6) At most one ocp:hasActualEnd referencing a time:Instant."@en ;
+		rdfs:label "Phase G Inspection"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseG_Inspection_Instant
+    occp:PhaseG_Inspection_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase G (Inspection Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseG_Inspection_Instant must be linked to exactly one occp:PhaseG_Inspection via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase G Inspection Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseH_SpecialEvents_Instant
+    occp:PhaseH_SpecialEvents_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase H (Special Events Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseH_SpecialEvents_Instant must be linked to exactly one occp:PhaseH_SpecialEvents via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase H Special Events Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseH_SpecialEvents
+    occp:PhaseH_SpecialEvents rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the special events phase, starting with the first special event and ending with the last. SHACL constraints for conformant usage: (1) Each occp:PhaseH_SpecialEvents must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Each occp:PhaseH_SpecialEvents must have at least one instant via ocp:containsInstant referencing a time:Instant (e.g., occp:GeologicalEvent, occp:WeatherEvent). (3) At most one ocp:hasActualBeginning referencing a time:Instant. (4) At most one ocp:hasActualEnd referencing a time:Instant."@en ;
+		rdfs:label "Phase H Special Events"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseJ_Maintenance_Instant
+    occp:PhaseJ_Maintenance_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase J (Maintenance Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseJ_Maintenance_Instant must be linked to exactly one occp:PhaseJ_Maintenance via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase J Maintenance Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseJ_Maintenance
+    occp:PhaseJ_Maintenance rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the maintenance phase, starting with MaintenanceStart and ending with MaintenanceCompletion or MaintenanceFail. Multiple maintenance phases per process are possible. SHACL constraints for conformant usage: (1) Each occp:PhaseJ_Maintenance must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) must occur after occp:CompletionOfConstruction in the same process. (3) Actual beginning time should occur after occp:UsageStart in the same process (if UsageStart exists). (4) Actual end time (ocp:hasActualEnd) must occur before occp:DeconstructionStart in the same process (if PhaseM exists). (5) At most one ocp:hasActualBeginning referencing occp:MaintenanceStart. (6) At most one ocp:hasActualEnd referencing occp:MaintenanceCompletion or occp:MaintenanceFail."@en ;
+		rdfs:label "Phase J Maintenance"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseK_Damage
+    occp:PhaseK_Damage rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the damage phase, starting with DamageDetection and ending with repair completion or deconstruction start. SHACL constraints for conformant usage: (1) Each occp:PhaseK_Damage must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) should occur after occp:Submission in the same process (if Submission exists). (3) Actual end time (ocp:hasActualEnd) should occur before occp:CompletionOfDeconstruction in the same process (if CompletionOfDeconstruction exists). (4) Actual beginning time should occur before occp:PhaseL_Repair begins in the same process (if PhaseL exists, with flexibility). (5) At most one ocp:hasActualBeginning referencing occp:DamageDetection. (6) At most one ocp:hasActualEnd referencing occp:DamageRepair."@en ;
+		rdfs:label "Phase K Damage"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseK_Damage_Instant
+    occp:PhaseK_Damage_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase K (Damage Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseK_Damage_Instant must be linked to exactly one occp:PhaseK_Damage via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase K Damage Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseL_Repair_Instant
+    occp:PhaseL_Repair_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase L (Repair Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseL_Repair_Instant must be linked to exactly one occp:PhaseL_Repair via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase L Repair Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseL_Repair
+    occp:PhaseL_Repair rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the repair phase, starting with RepairStart and ending with RepairCompletion. SHACL constraints for conformant usage: (1) Each occp:PhaseL_Repair must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) For the latest PhaseL in a process: actual end time (ocp:hasActualEnd) must be with or after occp:PhaseK_Damage end in the same process. (3) Actual beginning time (ocp:hasActualBeginning) should occur after occp:Submission in the same process (if Submission exists). (4) Actual end time should be before occp:PhaseM_Deconstruction begins in the same process (if PhaseM exists). (5) At most one ocp:hasActualBeginning referencing occp:RepairStart. (6) At most one ocp:hasActualEnd referencing occp:RepairCompletion."@en ;
+		rdfs:label "Phase L Repair"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseM_Deconstruction
+    occp:PhaseM_Deconstruction rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+		rdfs:comment "This class represents the deconstruction phase, starting with DeconstructionStart and ending with DeconstructionCompletion. SHACL constraints for conformant usage: (1) Each occp:PhaseM_Deconstruction must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) Actual beginning time (ocp:hasActualBeginning) should occur after occp:CompletionOfConstruction in the same process (if CompletionOfConstruction exists). (3) At most one ocp:hasActualBeginning referencing occp:DeconstructionStart. (4) At most one ocp:hasActualEnd referencing occp:DeconstructionCompletion. occp:CompletionOfDeconstruction is the transition, not the phase end."@en ;
+		rdfs:label "Phase M Deconstruction"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseM_Deconstruction_Instant
+    occp:PhaseM_Deconstruction_Instant rdf:type owl:Class ;
+		rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+		rdfs:comment "This class represents instants within Phase M (Deconstruction Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseM_Deconstruction_Instant must be linked to exactly one occp:PhaseM_Deconstruction via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (typically one of these; not several different phases)."@en ;
+		rdfs:label "Phase M Deconstruction Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseX_Existence
+    occp:PhaseX_Existence rdf:type owl:Class ;
+    rdfs:subClassOf ocp:Phase ,
+                        time:Interval ;
+    rdfs:comment "This class represents the existence phase of an area or physical entity where no dedicated construction lifecycle is required. It may start with occp:ExistenceStart and may end with occp:ExistenceEnd. SHACL constraints for conformant usage (ocsh:ShapeOfPhaseX): (1) Each occp:PhaseX_Existence must belong to exactly one ocp:Process via ocp:belongsToProcess (Violation). (2) At least one of ocp:hasEstimatedBeginning or ocp:hasActualBeginning must be present (Violation). (3) At most one ocp:hasActualBeginning referencing occp:ExistenceStart (Violation). (4) At most one ocp:hasActualEnd referencing occp:ExistenceEnd (Violation)."@en ;
+    rdfs:label "Phase X Existence"@en .
+
+
+    ###  https://w3id.org/cmod/occp#PhaseX_Existence_Instant
+    occp:PhaseX_Existence_Instant rdf:type owl:Class ;
+    rdfs:subClassOf <http://www.w3.org/2006/time#Instant> ;
+    rdfs:comment "This class represents instants within Phase X (Existence Phase), grouping all related events. SHACL constraint for conformant usage: Each occp:PhaseX_Existence_Instant must be linked to at least one occp:PhaseX_Existence via one of the following properties: ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase."@en ;
+    rdfs:label "Phase X Existence Instant"@en .
+
+
+    ###  https://w3id.org/cmod/occp#RepairCompletion
+    occp:RepairCompletion rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseL_Repair_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the completion of damage repair works for a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:RepairCompletion must end exactly one occp:PhaseL_Repair via ocp:endsPhase. (2) Must belong to exactly one occp:PhaseL_Repair via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:RepairStart in the same phase. (4) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Repair Completion"@en .
+
+
+    ###  https://w3id.org/cmod/occp#RepairStart
+    occp:RepairStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseL_Repair_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of damage repair works for a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:RepairStart must start exactly one occp:PhaseL_Repair via ocp:startsPhase (Violation). (2) As occp:PhaseL_Repair_Instant: exactly one occp:PhaseL_Repair via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase; for this class typically ocp:startsPhase (Violation via Phase L instant shape). (3) The actual time (ocp:hasActualTime) must occur after occp:DamageDetection in the same ocp:Process, where process equality is enforced via occp:DamageDetection -> ocp:startsPhase -> occp:PhaseK_Damage -> ocp:belongsToProcess and occp:RepairStart -> ocp:startsPhase -> occp:PhaseL_Repair -> ocp:belongsToProcess (Violation). (4) The actual time must occur before occp:RepairCompletion in the same phase (Violation). (5) The actual time must occur before occp:DeconstructionStart in the same process (Violation)."@en ;
+		rdfs:label "Repair Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ReviewApproval
+    occp:ReviewApproval rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseB_Review_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the reviewer's acceptance of a planning model. It ends the review cycle. It ends Phase A or Phase B only when the planning process has no occp:CompletionOfPlanning of its own. SHACL constraints for conformant usage: (1) At most one occp:endsPhase for occp:PhaseB_Review. (2) At most one occp:endsPhase for occp:PhaseA_Planning. (3) At most one ocp:endsCycle for occp:CycleA_PlanningReview. (4) The actual time (ocp:hasActualTime) must occur after occp:ReviewStart in the same phase (if ReviewStart exists)."@en ;
+		rdfs:label "Review Approval"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ReviewRejection
+    occp:ReviewRejection rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseB_Review_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the reviewer's rejection of a planning model. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:ReviewRejection must end exactly one occp:CycleA_PlanningReview via ocp:endsCycle. (2) Must belong to exactly one occp:PhaseB_Review via ocp:belongsToPhase. (3) The actual time (ocp:hasActualTime) must occur after occp:ReviewStart in the same cycle (if ReviewStart exists)."@en ;
+		rdfs:label "Review Rejection"@en .
+
+
+    ###  https://w3id.org/cmod/occp#ReviewStart
+    occp:ReviewStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseB_Review_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the start of the review process. Multiple events possible with rejections. SHACL constraints for conformant usage: (1) Can start at most one occp:PhaseB_Review via ocp:startsPhase. (2) Must belong to exactly one occp:PhaseB_Review via ocp:belongsToPhase. (3) Must start exactly one occp:CycleA_PlanningReview via ocp:startsCycle. (4) A occp:PhaseB_Review that has its own instant via ocp:belongsToPhase or ocp:endsPhase must be started by at least one occp:ReviewStart via ocp:startsPhase. A phase with no such instant may take its bounds from contained children. (5) If a occp:ReviewStart starts a occp:PhaseB_Review via ocp:startsPhase, it must also belong to that phase via ocp:belongsToPhase. (6) The actual time (ocp:hasActualTime) must occur before occp:ReviewApproval in the same phase (if ReviewApproval exists). (7) The actual time must occur before occp:ReviewRejection in the same cycle (if ReviewRejection exists). (8) At least one occp:SubmissionToReview in the same process must have an earlier ocp:hasActualTime."@en ;
+		rdfs:label "Review Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#Submission
+    occp:Submission rdf:type owl:Class ;
+		rdfs:subClassOf ocp:Transition ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the end of the tendering process, serving as a transition to the construction phase. SHACL constraints for conformant usage: (1) Each occp:Submission must belong to exactly one ocp:Process via ocp:belongsToProcess. (2) The actual time (ocp:hasActualTime) should occur before occp:PhaseC_Construction begins in the same process (if PhaseC exists)."@en ;
+		rdfs:label "Submission"@en .
+
+
+    ###  https://w3id.org/cmod/occp#SubmissionToReview
+    occp:SubmissionToReview rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseA_Planning_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the submission of a planning draft to the reviewer, starting Phase B. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:SubmissionToReview must belong to exactly one occp:PhaseA_Planning via ocp:belongsToPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:EditBeforeSubmissionToReview in the same phase (if EditBefore exists)."@en ;
+		rdfs:label "Submission to Review"@en .
+
+
+    ###  https://w3id.org/cmod/occp#UsageEnd
+    occp:UsageEnd rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseD_Usage_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the end of usage for a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:UsageEnd must end exactly one occp:PhaseD_Usage via ocp:endsPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:UsageStart in the same phase."@en ;
+		rdfs:label "Usage End"@en .
+
+
+    ###  https://w3id.org/cmod/occp#UsageStart
+    occp:UsageStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseD_Usage_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of usage for a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) Each occp:UsageStart must start exactly one occp:PhaseD_Usage via ocp:startsPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same process. (3) The actual time must occur before occp:UsageEnd in the same phase."@en ;
+		rdfs:label "Usage Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#WarrantyEnd
+    occp:WarrantyEnd rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseE_Warranty_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the end of a warranty period for a component or building. Multiple events possible due to restarts. SHACL constraints for conformant usage: (1) Each occp:WarrantyEnd must end exactly one occp:PhaseE_Warranty via ocp:endsPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:WarrantyStart in the same phase. (3) The actual time must occur before occp:DeconstructionStart in the same process."@en ;
+		rdfs:label "Warranty End"@en .
+
+
+    ###  https://w3id.org/cmod/occp#WarrantyStart
+    occp:WarrantyStart rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseE_Warranty_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking the beginning of a warranty period for a component or building. Multiple events possible due to restarts. SHACL constraints for conformant usage: (1) Each occp:WarrantyStart must start exactly one occp:PhaseE_Warranty via ocp:startsPhase. (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same process. (3) The actual time must occur before occp:WarrantyEnd in the same phase."@en ;
+		rdfs:label "Warranty Start"@en .
+
+
+    ###  https://w3id.org/cmod/occp#WeatherEvent
+    occp:WeatherEvent rdf:type owl:Class ;
+		rdfs:subClassOf occp:PhaseH_SpecialEvents_Instant ,
+                        time:Instant ;
+		rdfs:comment "This class represents the instant marking a weather event (e.g., flood) affecting a component or building. Multiple events possible. SHACL constraints for conformant usage: (1) As occp:PhaseH_SpecialEvents_Instant: exactly one occp:PhaseH_SpecialEvents via at least one of ocp:belongsToPhase, ocp:startsPhase, or ocp:endsPhase (Violation). (2) The actual time (ocp:hasActualTime) must occur after occp:ConstructionAcceptance in the same ocp:Process, where the process is reached through that Phase H (Violation). (3) If occp:DeconstructionStart exists in that process, the actual time must be before it (Violation). No separate ocp:belongsToProcess on the instant is required. Modelling note: same as for occp:GeologicalEvent. Record the event on occp:PhaseH_SpecialEvents. occp:PhaseX_Existence is only for things that have no lifecycle of their own, not for these events. ocsh:ActivePhasePrerequisiteShape does not target occp:PhaseH_SpecialEvents or occp:PhaseX_Existence. Constraint (2) applies when the process contains an occp:ConstructionAcceptance. It does not apply to an existence-only lifecycle that has none."@en ;
+		rdfs:label "Weather Event"@en .
+
+
+#################################################################
+#    Phase Realization Annotations
+#################################################################
+occp:PhaseA_Planning occp:phaseRealization "fictional" .
+occp:PhaseB_Review occp:phaseRealization "fictional" .
+occp:PhaseC_Construction occp:phaseRealization "materializing" .
+occp:PhaseD_Usage occp:phaseRealization "real" .
+occp:PhaseE_Warranty occp:phaseRealization "real" .
+occp:PhaseF_DesignLife occp:phaseRealization "real" .
+occp:PhaseG_Inspection occp:phaseRealization "real" .
+occp:PhaseH_SpecialEvents occp:phaseRealization "real" .
+occp:PhaseJ_Maintenance occp:phaseRealization "real" .
+occp:PhaseK_Damage occp:phaseRealization "real" .
+occp:PhaseL_Repair occp:phaseRealization "real" .
+occp:PhaseM_Deconstruction occp:phaseRealization "dematerializing" .
+occp:PhaseX_Existence occp:phaseRealization "real" .

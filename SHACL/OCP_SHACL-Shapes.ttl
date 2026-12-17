@@ -1,0 +1,3949 @@
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix vann:  <http://purl.org/vocab/vann/> .
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix ocp:   <https://w3id.org/cmod/ocp#> .
+@prefix time:  <http://www.w3.org/2006/time#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix osh:   <https://w3id.org/cmod/ocp/shapes#> .
+
+<https://w3id.org/cmod/ocp/shapes> rdf:type owl:Ontology ;
+    rdfs:label "OCP SHACL shapes"@en ;
+    rdfs:comment """SHACL shapes graph for the Ontology for Chronological Processes (OCP). It is a validation artefact, not part of the OCP vocabulary; load it separately from https://w3id.org/cmod/ocp. Named node shapes use the namespace https://w3id.org/cmod/ocp/shapes# (prefix osh). The shapes check structure for processes, phases, cycles, transitions, lifecycles, and parthood assertions, the form of time literals (xsd:dateTime with an explicit time zone), and temporal order and containment. Where SHACL compares bounds, a breach in which both sides resolve to the same time kind (both actual or both estimated) is a Violation; mixed actual/estimated comparisons are Warnings. Order checks resolve an interval bound as the actual bound when that property is present, otherwise the estimated bound. On the chosen instant the time is COALESCE(ocp:hasActualTime, ocp:hasEstimatedTime). An instant with no bound properties uses that COALESCE on the instant itself. time:inXSDDateTime is not a bound."""@en ;
+    dct:title "OCP SHACL shapes"@en ;
+    dct:description """SHACL shapes graph for the Ontology for Chronological Processes (OCP). It is a validation artefact, not part of the OCP vocabulary; load it separately from https://w3id.org/cmod/ocp. Named node shapes use the namespace https://w3id.org/cmod/ocp/shapes# (prefix osh). The shapes check structure for processes, phases, cycles, transitions, lifecycles, and parthood assertions, the form of time literals (xsd:dateTime with an explicit time zone), and temporal order and containment. Where SHACL compares bounds, a breach in which both sides resolve to the same time kind (both actual or both estimated) is a Violation; mixed actual/estimated comparisons are Warnings. Order checks resolve an interval bound as the actual bound when that property is present, otherwise the estimated bound. On the chosen instant the time is COALESCE(ocp:hasActualTime, ocp:hasEstimatedTime). An instant with no bound properties uses that COALESCE on the instant itself. time:inXSDDateTime is not a bound."""@en ;
+    dct:creator [
+        a foaf:Person ;
+        foaf:name "Albrecht Vaatz" ;
+        foaf:homepage <https://orcid.org/0009-0008-9255-2107> ;
+        foaf:mbox <mailto:albrecht.vaatz@mailbox.tu-dresden.de>
+    ] ;
+    dct:created "2026-10-22"^^xsd:date ;
+    dct:issued "2026-10-22"^^xsd:date ;
+    dct:modified "2026-10-22"^^xsd:date ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "1.0" ;
+    owl:versionIRI <https://w3id.org/cmod/ocp/shapes/1.0> ;
+    vann:preferredNamespacePrefix "osh" ;
+    vann:preferredNamespaceUri "https://w3id.org/cmod/ocp/shapes#" ;
+    rdfs:seeAlso <https://w3id.org/cmod/ocp> .
+
+#################################################################
+#    SHACL Shapes
+#################################################################
+
+### GENERAL SHACL SHAPES
+
+    osh:GeneralTimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:property [
+            sh:path ocp:hasActualBeginning ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each entity must have at most one actual beginning via 'ocp:hasActualBeginning'."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:hasActualEnd ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each entity must have at most one actual end via 'ocp:hasActualEnd'."@en ;
+            sh:severity sh:Violation ;
+        ] .
+
+    osh:PhaseTimeExistenceShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this (COUNT(DISTINCT ?start) AS ?count)
+                WHERE {
+                            { $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?startTime . }
+                            UNION
+                            { $this ocp:beginsWith ?entity . ?entity (ocp:beginsWith)* ?start .
+                            ?start a time:Instant ; ocp:hasActualTime ?startTime . }
+                        }
+                GROUP BY $this
+                HAVING (COUNT(DISTINCT ?start) > 1)
+            """ ;
+            sh:message "Each phase must have at most one actual beginning (via ocp:hasActualBeginning or ocp:beginsWith leading to an instant with ocp:hasActualTime)."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?start
+                WHERE {
+                    {
+                        $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?startTime .
+                    } UNION
+                    {
+                        $this ocp:beginsWith ?entity . ?entity (ocp:beginsWith)* ?start .
+                        ?start a time:Instant ; ocp:hasActualTime ?startTime .
+                    }
+                    FILTER NOT EXISTS {
+                        { $this ocp:hasActualEnd ?end . ?end ocp:hasActualTime ?endTime . }
+                        UNION
+                        { $this ocp:hasEstimatedEnd ?end . ?end ocp:hasEstimatedTime ?endTime . }
+                        UNION
+                        { $this ocp:endsWith ?endEntity . ?endEntity (ocp:endsWith)* ?end .
+                        ?end a time:Instant ; ocp:hasActualTime ?endTime . }
+                        UNION
+                        { $this ocp:endsWith ?endEntity . ?endEntity (ocp:endsWith)* ?end .
+                        ?end a time:Instant ; ocp:hasEstimatedTime ?endTime . }
+                    }
+                }
+            """ ;
+            sh:message "Phase {$this} with actual beginning (via ocp:hasActualBeginning or ocp:beginsWith to instant {$start} with ocp:hasActualTime) lacks an end (via ocp:hasActualEnd, ocp:hasEstimatedEnd, or ocp:endsWith)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:PhaseBelongsToProcessShape a sh:NodeShape ;
+        sh:target [
+            a sh:SPARQLTarget ;
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this
+                WHERE {
+                    $this a ocp:Phase .
+                    FILTER NOT EXISTS { $this a ocp:Process . }
+                    FILTER NOT EXISTS { $this a ocp:Lifecycle . }
+                }
+            """ ;
+        ] ;
+        sh:property [
+            sh:path ocp:belongsToProcess ;
+            sh:or (
+                [ sh:class ocp:Process ]
+                [ sh:class ocp:Lifecycle ]
+            ) ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Phase' must have exactly one 'ocp:belongsToProcess' to an 'ocp:Process' or 'ocp:Lifecycle' (asserted 'ocp:isInProcess' counts as 'ocp:belongsToProcess' under RDFS inference)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:PhaseTimeOrderShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?sTime ?eTime
+WHERE {
+{
+    $this ocp:hasActualBeginning ?sInst .
+    OPTIONAL { ?sInst ocp:hasActualTime ?sAct . }
+    OPTIONAL { ?sInst ocp:hasEstimatedTime ?sEst . }
+    BIND(COALESCE(?sAct, ?sEst) AS ?sTime)
+    BIND(IF(BOUND(?sAct), "actual", "estimated") AS ?sKind)
+    FILTER(BOUND(?sTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?sAnyAct . }
+    $this ocp:hasEstimatedBeginning ?sInst .
+    OPTIONAL { ?sInst ocp:hasActualTime ?sAct . }
+    OPTIONAL { ?sInst ocp:hasEstimatedTime ?sEst . }
+    BIND(COALESCE(?sAct, ?sEst) AS ?sTime)
+    BIND(IF(BOUND(?sAct), "actual", "estimated") AS ?sKind)
+    FILTER(BOUND(?sTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?sAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?sAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?sAct .
+      BIND(?sAct AS ?sTime)
+      BIND("actual" AS ?sKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?sActOwn . }
+      $this ocp:hasEstimatedTime ?sEst .
+      BIND(?sEst AS ?sTime)
+      BIND("estimated" AS ?sKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct . }
+    $this ocp:hasEstimatedEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?eAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?eAct .
+      BIND(?eAct AS ?eTime)
+      BIND("actual" AS ?eKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?eActOwn . }
+      $this ocp:hasEstimatedTime ?eEst .
+      BIND(?eEst AS ?eTime)
+      BIND("estimated" AS ?eKind)
+    }
+  }
+  FILTER(?sTime >= ?eTime)
+  FILTER(?sKind = ?eKind)
+}
+            """ ;
+            sh:message "For phase {$this}: resolved beginning ({?sTime}, {?sKind}) must be strictly before the resolved end ({?eTime}, {?eKind}). Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+    osh:PhaseTimeOrderWarning a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:severity sh:Warning ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?sTime ?eTime
+WHERE {
+{
+    $this ocp:hasActualBeginning ?sInst .
+    OPTIONAL { ?sInst ocp:hasActualTime ?sAct . }
+    OPTIONAL { ?sInst ocp:hasEstimatedTime ?sEst . }
+    BIND(COALESCE(?sAct, ?sEst) AS ?sTime)
+    BIND(IF(BOUND(?sAct), "actual", "estimated") AS ?sKind)
+    FILTER(BOUND(?sTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?sAnyAct . }
+    $this ocp:hasEstimatedBeginning ?sInst .
+    OPTIONAL { ?sInst ocp:hasActualTime ?sAct . }
+    OPTIONAL { ?sInst ocp:hasEstimatedTime ?sEst . }
+    BIND(COALESCE(?sAct, ?sEst) AS ?sTime)
+    BIND(IF(BOUND(?sAct), "actual", "estimated") AS ?sKind)
+    FILTER(BOUND(?sTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?sAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?sAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?sAct .
+      BIND(?sAct AS ?sTime)
+      BIND("actual" AS ?sKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?sActOwn . }
+      $this ocp:hasEstimatedTime ?sEst .
+      BIND(?sEst AS ?sTime)
+      BIND("estimated" AS ?sKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct . }
+    $this ocp:hasEstimatedEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?eAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?eAct .
+      BIND(?eAct AS ?eTime)
+      BIND("actual" AS ?eKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?eActOwn . }
+      $this ocp:hasEstimatedTime ?eEst .
+      BIND(?eEst AS ?eTime)
+      BIND("estimated" AS ?eKind)
+    }
+  }
+  FILTER(?sTime >= ?eTime)
+  FILTER(?sKind != ?eKind)
+}
+            """ ;
+            sh:message "For phase {$this}: resolved beginning ({?sTime}) is not strictly before the resolved end ({?eTime}). The two times have different kinds, one actual and one estimated."@en
+        ] .
+
+    osh:PhaseBeginningCardinalityShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this (COUNT(DISTINCT ?start) AS ?count)
+                WHERE {
+                            { $this ocp:hasActualBeginning ?start . ?start ocp:hasActualTime ?startTime . }
+                            UNION
+                            { $this ocp:beginsWith ?entity . ?entity (ocp:beginsWith)* ?start .
+                            ?start a time:Instant ; ocp:hasActualTime ?startTime . }
+                        }
+                GROUP BY $this
+                HAVING (COUNT(DISTINCT ?start) > 1)
+            """ ;
+            sh:message "Phase {$this} must have at most one actual beginning (via ocp:hasActualBeginning or ocp:beginsWith leading to an instant with ocp:hasActualTime)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:PhaseEndCardinalityShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this (COUNT(DISTINCT ?end) AS ?count)
+                WHERE {
+                            { $this ocp:hasActualEnd ?end . ?end ocp:hasActualTime ?endTime . }
+                            UNION
+                            { $this ocp:endsWith ?entity . ?entity (ocp:endsWith)* ?end .
+                            ?end a time:Instant ; ocp:hasActualTime ?endTime . }
+                        }
+                GROUP BY $this
+                HAVING (COUNT(DISTINCT ?end) > 1)
+            """ ;
+            sh:message "Phase {$this} must have at most one actual end (via ocp:hasActualEnd or ocp:endsWith leading to an instant with ocp:hasActualTime)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:InstantTimeShape a sh:NodeShape ;
+        sh:targetClass time:Instant ;
+        sh:property [
+            sh:path [ sh:alternativePath ( ocp:hasActualTime ocp:hasEstimatedTime ) ] ;
+            sh:qualifiedValueShape [
+                sh:datatype xsd:dateTime ;
+            ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:message "Each instant must have at least one timestamp (either 'ocp:hasActualTime' or 'ocp:hasEstimatedTime') of type xsd:dateTime."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:hasActualTime ;
+            sh:datatype xsd:dateTime ;
+            sh:maxCount 1 ;
+            sh:message "Each instant must have at most one actual timestamp via ocp:hasActualTime of type xsd:dateTime."@en ;
+            sh:severity sh:Violation ;
+        ] .
+
+    osh:CycleShape a sh:NodeShape ;
+        sh:targetClass ocp:Cycle ;
+        sh:prefixes [
+            sh:declare [ sh:prefix "ocp" ; sh:namespace "https://w3id.org/cmod/ocp#" ] ;
+            sh:declare [ sh:prefix "ould" ; sh:namespace "https://w3id.org/cmod/ould#" ] ;
+            sh:declare [ sh:prefix "time" ; sh:namespace "http://www.w3.org/2006/time#" ]
+        ] ;
+        sh:property [
+            sh:path ocp:belongsToProcess ;
+            sh:or (
+                [ sh:class ocp:Process ]
+                [ sh:class ocp:Lifecycle ]
+            ) ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Cycle' must belong to exactly one 'ocp:Process' or 'ocp:Lifecycle' via 'ocp:belongsToProcess'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Constraint for hasCycleNumber
+        sh:property [
+            sh:path ocp:hasCycleNumber ;
+            sh:datatype xsd:integer ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:minInclusive 1 ;
+            sh:message "Each 'ocp:Cycle' must specify exactly one integer >= 1 via 'ocp:hasCycleNumber'. For a cycle with no child cycles this is the ordinal number in its process. A parent cycle carries the highest cycle number among its children and is exempt from uniqueness and from the n, n+1 order."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Constraint for beginning (at most one actual and at most one estimated; at least one of the two)
+        sh:property [
+            sh:path ocp:hasActualBeginning ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Cycle' must have at most one 'ocp:hasActualBeginning' referencing a 'time:Instant'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        sh:property [
+            sh:path ocp:hasEstimatedBeginning ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Cycle' must have at most one 'ocp:hasEstimatedBeginning' referencing a 'time:Instant'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # At least one beginning is osh:CycleBeginningShape (one message on that shape).
+        # Constraint for end (at least one end: actual or estimated, but max 1 actualEnd)
+        sh:property [
+            sh:path ocp:hasActualEnd ;
+            sh:class time:Instant ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Cycle' must have at most one 'ocp:hasActualEnd' referencing a 'time:Instant'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # At least one end is osh:CycleEndShape (one message on that shape).
+        # Consecutive cycles: Begin(n+1) must be after End(n)
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX ould: <https://w3id.org/cmod/ould#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?cyclePrev ?startTime ?endTime
+                WHERE {
+                    BIND($this AS ?cycleNext)
+
+                    ?cycleNext a ocp:Cycle ;
+                        ocp:belongsToProcess ?process ;
+                        ocp:hasCycleNumber ?numNext .
+
+                    # A parent cycle is exempt. It is the chronology entry of an entity whose child, via ould:hasChild
+                    # or ould:hasParent, itself has an ocp:Cycle as ould:hasChronologyEntry. Same definition as 07_cycle_a.rq.
+                    FILTER NOT EXISTS {
+                        ?parentEntity ould:hasChronologyEntry $this .
+                        { ?parentEntity ould:hasChild ?childEntity . }
+                        UNION { ?childEntity ould:hasParent ?parentEntity . }
+                        FILTER(?childEntity != ?parentEntity)
+                        ?childEntity ould:hasChronologyEntry ?childCycle .
+                        ?childCycle a ocp:Cycle .
+                        FILTER(?childCycle != $this)
+                    }
+
+                    {
+                      ?cycleNext ocp:hasActualBeginning ?startInst .
+                    } UNION {
+                      FILTER NOT EXISTS { ?cycleNext ocp:hasActualBeginning ?cycleStartAny . }
+                      ?cycleNext ocp:hasEstimatedBeginning ?startInst .
+                    }
+                    FILTER(BOUND(?startInst))
+
+                    ?cyclePrev a ocp:Cycle ;
+                        ocp:belongsToProcess ?process ;
+                        ocp:hasCycleNumber ?numPrev .
+
+                    FILTER NOT EXISTS {
+                        ?parentEntityPrev ould:hasChronologyEntry ?cyclePrev .
+                        { ?parentEntityPrev ould:hasChild ?childEntityPrev . }
+                        UNION { ?childEntityPrev ould:hasParent ?parentEntityPrev . }
+                        FILTER(?childEntityPrev != ?parentEntityPrev)
+                        ?childEntityPrev ould:hasChronologyEntry ?childCyclePrev .
+                        ?childCyclePrev a ocp:Cycle .
+                        FILTER(?childCyclePrev != ?cyclePrev)
+                    }
+
+                    FILTER (?numNext = ?numPrev + 1)
+
+                    OPTIONAL { ?startInst ocp:hasActualTime ?startTimeAct . }
+                    OPTIONAL { ?startInst ocp:hasEstimatedTime ?startTimeEst . }
+                    BIND(COALESCE(?startTimeAct, ?startTimeEst) AS ?startTime)
+                    BIND(IF(BOUND(?startTimeAct), "actual", "estimated") AS ?startKind)
+
+                    {
+                      ?cyclePrev ocp:hasActualEnd ?endInst .
+                    } UNION {
+                      FILTER NOT EXISTS { ?cyclePrev ocp:hasActualEnd ?cycleEndAny . }
+                      ?cyclePrev ocp:hasEstimatedEnd ?endInst .
+                    }
+                    OPTIONAL { ?endInst ocp:hasActualTime ?endTimeAct . }
+                    OPTIONAL { ?endInst ocp:hasEstimatedTime ?endTimeEst . }
+                    BIND(COALESCE(?endTimeAct, ?endTimeEst) AS ?endTime)
+                    BIND(IF(BOUND(?endTimeAct), "actual", "estimated") AS ?endKind)
+
+                    FILTER(BOUND(?startTime) && BOUND(?endTime))
+                    FILTER(?startTime <= ?endTime)
+                    FILTER(?startKind = ?endKind)
+                }
+            """ ;
+            sh:message "Consecutive cycles: Begin(n+1) must be after End(n). Cycle {$this} starts at {?startTime}, but previous cycle {?cyclePrev} ends at {?endTime}."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Uniqueness: each cycle number must be unique per process
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX ould: <https://w3id.org/cmod/ould#>
+                SELECT $this ?other ?n ?p
+                WHERE {
+                    $this a ocp:Cycle ;
+                          ocp:belongsToProcess ?p ;
+                          ocp:hasCycleNumber ?n .
+                    ?other a ocp:Cycle ;
+                           ocp:belongsToProcess ?p ;
+                           ocp:hasCycleNumber ?n .
+                    FILTER(?other != $this)
+                    # Parent cycles do not take part in the uniqueness check. Same definition as 07_cycle_a.rq.
+                    FILTER NOT EXISTS {
+                        ?parentEntity ould:hasChronologyEntry $this .
+                        { ?parentEntity ould:hasChild ?childEntity . }
+                        UNION { ?childEntity ould:hasParent ?parentEntity . }
+                        FILTER(?childEntity != ?parentEntity)
+                        ?childEntity ould:hasChronologyEntry ?childCycle .
+                        ?childCycle a ocp:Cycle .
+                        FILTER(?childCycle != $this)
+                    }
+                    FILTER NOT EXISTS {
+                        ?parentEntityOther ould:hasChronologyEntry ?other .
+                        { ?parentEntityOther ould:hasChild ?childEntityOther . }
+                        UNION { ?childEntityOther ould:hasParent ?parentEntityOther . }
+                        FILTER(?childEntityOther != ?parentEntityOther)
+                        ?childEntityOther ould:hasChronologyEntry ?childCycleOther .
+                        ?childCycleOther a ocp:Cycle .
+                        FILTER(?childCycleOther != ?other)
+                    }
+                }
+            """ ;
+            sh:message "Duplicate cycle number: Cycle {$this} and cycle {?other} both have hasCycleNumber {?n} within process {?p}. Cycle numbers are unique per process. A parent cycle, which carries the highest cycle number among its children, is exempt."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    # OCP-S-04: each sh:or is its own NodeShape so the message is bound to that branch.
+    osh:CycleBeginningShape a sh:NodeShape ;
+        sh:targetClass ocp:Cycle ;
+        sh:or (
+            [ sh:property [ sh:path ocp:hasActualBeginning ; sh:minCount 1 ; sh:class time:Instant ] ]
+            [ sh:property [ sh:path ocp:hasEstimatedBeginning ; sh:minCount 1 ; sh:class time:Instant ] ]
+        ) ;
+        sh:message "Each 'ocp:Cycle' must have at least one beginning (either 'ocp:hasActualBeginning' or 'ocp:hasEstimatedBeginning') referencing a 'time:Instant'."@en ;
+        sh:severity sh:Violation .
+
+    osh:CycleEndShape a sh:NodeShape ;
+        sh:targetClass ocp:Cycle ;
+        sh:or (
+            [ sh:property [ sh:path ocp:hasActualEnd ; sh:minCount 1 ; sh:class time:Instant ] ]
+            [ sh:property [ sh:path ocp:hasEstimatedEnd ; sh:minCount 1 ; sh:class time:Instant ] ]
+        ) ;
+        sh:message "Each 'ocp:Cycle' must have at least one end (either 'ocp:hasActualEnd' or 'ocp:hasEstimatedEnd') referencing a 'time:Instant'."@en ;
+        sh:severity sh:Violation .
+
+    # OCP-S-05: beginning must not be after the end. Actual time on the actual bound wins. Estimated bound is used only when that side has no actual bound. Equality is allowed. Violation even when an estimated bound is used.
+
+    osh:CycleConsecutiveTimeOrderWarning a sh:NodeShape ;
+        sh:targetClass ocp:Cycle ;
+        sh:severity sh:Warning ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX ould: <https://w3id.org/cmod/ould#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?cyclePrev ?startTime ?endTime
+                WHERE {
+                    BIND($this AS ?cycleNext)
+
+                    ?cycleNext a ocp:Cycle ;
+                        ocp:belongsToProcess ?process ;
+                        ocp:hasCycleNumber ?numNext .
+
+                    # A parent cycle is exempt. It is the chronology entry of an entity whose child, via ould:hasChild
+                    # or ould:hasParent, itself has an ocp:Cycle as ould:hasChronologyEntry. Same definition as 07_cycle_a.rq.
+                    FILTER NOT EXISTS {
+                        ?parentEntity ould:hasChronologyEntry $this .
+                        { ?parentEntity ould:hasChild ?childEntity . }
+                        UNION { ?childEntity ould:hasParent ?parentEntity . }
+                        FILTER(?childEntity != ?parentEntity)
+                        ?childEntity ould:hasChronologyEntry ?childCycle .
+                        ?childCycle a ocp:Cycle .
+                        FILTER(?childCycle != $this)
+                    }
+
+                    {
+                      ?cycleNext ocp:hasActualBeginning ?startInst .
+                    } UNION {
+                      FILTER NOT EXISTS { ?cycleNext ocp:hasActualBeginning ?cycleStartAny . }
+                      ?cycleNext ocp:hasEstimatedBeginning ?startInst .
+                    }
+                    FILTER(BOUND(?startInst))
+
+                    ?cyclePrev a ocp:Cycle ;
+                        ocp:belongsToProcess ?process ;
+                        ocp:hasCycleNumber ?numPrev .
+
+                    FILTER NOT EXISTS {
+                        ?parentEntityPrev ould:hasChronologyEntry ?cyclePrev .
+                        { ?parentEntityPrev ould:hasChild ?childEntityPrev . }
+                        UNION { ?childEntityPrev ould:hasParent ?parentEntityPrev . }
+                        FILTER(?childEntityPrev != ?parentEntityPrev)
+                        ?childEntityPrev ould:hasChronologyEntry ?childCyclePrev .
+                        ?childCyclePrev a ocp:Cycle .
+                        FILTER(?childCyclePrev != ?cyclePrev)
+                    }
+
+                    FILTER (?numNext = ?numPrev + 1)
+
+                    OPTIONAL { ?startInst ocp:hasActualTime ?startTimeAct . }
+                    OPTIONAL { ?startInst ocp:hasEstimatedTime ?startTimeEst . }
+                    BIND(COALESCE(?startTimeAct, ?startTimeEst) AS ?startTime)
+                    BIND(IF(BOUND(?startTimeAct), "actual", "estimated") AS ?startKind)
+
+                    {
+                      ?cyclePrev ocp:hasActualEnd ?endInst .
+                    } UNION {
+                      FILTER NOT EXISTS { ?cyclePrev ocp:hasActualEnd ?cycleEndAny . }
+                      ?cyclePrev ocp:hasEstimatedEnd ?endInst .
+                    }
+                    OPTIONAL { ?endInst ocp:hasActualTime ?endTimeAct . }
+                    OPTIONAL { ?endInst ocp:hasEstimatedTime ?endTimeEst . }
+                    BIND(COALESCE(?endTimeAct, ?endTimeEst) AS ?endTime)
+                    BIND(IF(BOUND(?endTimeAct), "actual", "estimated") AS ?endKind)
+
+                    FILTER(BOUND(?startTime) && BOUND(?endTime))
+                    FILTER(?startTime <= ?endTime)
+                    FILTER(?startKind != ?endKind)
+                }
+            """ ;
+            sh:message "Consecutive cycles of mixed time kinds: Begin(n+1) must be after End(n). Cycle {$this} starts at {?startTime}, but previous cycle {?cyclePrev} ends at {?endTime}."@en
+        ] .
+
+    osh:BeginNotAfterEndShape a sh:NodeShape ;
+        sh:targetClass ocp:Cycle ;
+        sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+        sh:severity sh:Violation ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?bTime ?eTime
+WHERE {
+{
+    $this ocp:hasActualBeginning ?bInst .
+    OPTIONAL { ?bInst ocp:hasActualTime ?bAct . }
+    OPTIONAL { ?bInst ocp:hasEstimatedTime ?bEst . }
+    BIND(COALESCE(?bAct, ?bEst) AS ?bTime)
+    BIND(IF(BOUND(?bAct), "actual", "estimated") AS ?bKind)
+    FILTER(BOUND(?bTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?bAnyAct . }
+    $this ocp:hasEstimatedBeginning ?bInst .
+    OPTIONAL { ?bInst ocp:hasActualTime ?bAct . }
+    OPTIONAL { ?bInst ocp:hasEstimatedTime ?bEst . }
+    BIND(COALESCE(?bAct, ?bEst) AS ?bTime)
+    BIND(IF(BOUND(?bAct), "actual", "estimated") AS ?bKind)
+    FILTER(BOUND(?bTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?bAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?bAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?bAct .
+      BIND(?bAct AS ?bTime)
+      BIND("actual" AS ?bKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?bActOwn . }
+      $this ocp:hasEstimatedTime ?bEst .
+      BIND(?bEst AS ?bTime)
+      BIND("estimated" AS ?bKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct . }
+    $this ocp:hasEstimatedEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?eAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?eAct .
+      BIND(?eAct AS ?eTime)
+      BIND("actual" AS ?eKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?eActOwn . }
+      $this ocp:hasEstimatedTime ?eEst .
+      BIND(?eEst AS ?eTime)
+      BIND("estimated" AS ?eKind)
+    }
+  }
+  FILTER(?bTime > ?eTime)
+  FILTER(?bKind = ?eKind)
+}
+            """ ;
+            sh:message "The beginning of {$this} ({?bTime}) must not be after its end ({?eTime}). Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+    osh:BeginNotAfterEndWarning a sh:NodeShape ;
+        sh:targetClass ocp:Cycle ;
+        sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+        sh:severity sh:Warning ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?bTime ?eTime
+WHERE {
+{
+    $this ocp:hasActualBeginning ?bInst .
+    OPTIONAL { ?bInst ocp:hasActualTime ?bAct . }
+    OPTIONAL { ?bInst ocp:hasEstimatedTime ?bEst . }
+    BIND(COALESCE(?bAct, ?bEst) AS ?bTime)
+    BIND(IF(BOUND(?bAct), "actual", "estimated") AS ?bKind)
+    FILTER(BOUND(?bTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?bAnyAct . }
+    $this ocp:hasEstimatedBeginning ?bInst .
+    OPTIONAL { ?bInst ocp:hasActualTime ?bAct . }
+    OPTIONAL { ?bInst ocp:hasEstimatedTime ?bEst . }
+    BIND(COALESCE(?bAct, ?bEst) AS ?bTime)
+    BIND(IF(BOUND(?bAct), "actual", "estimated") AS ?bKind)
+    FILTER(BOUND(?bTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?bAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?bAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?bAct .
+      BIND(?bAct AS ?bTime)
+      BIND("actual" AS ?bKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?bActOwn . }
+      $this ocp:hasEstimatedTime ?bEst .
+      BIND(?bEst AS ?bTime)
+      BIND("estimated" AS ?bKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct . }
+    $this ocp:hasEstimatedEnd ?eInst .
+    OPTIONAL { ?eInst ocp:hasActualTime ?eAct . }
+    OPTIONAL { ?eInst ocp:hasEstimatedTime ?eEst . }
+    BIND(COALESCE(?eAct, ?eEst) AS ?eTime)
+    BIND(IF(BOUND(?eAct), "actual", "estimated") AS ?eKind)
+    FILTER(BOUND(?eTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?eAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?eAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?eAct .
+      BIND(?eAct AS ?eTime)
+      BIND("actual" AS ?eKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?eActOwn . }
+      $this ocp:hasEstimatedTime ?eEst .
+      BIND(?eEst AS ?eTime)
+      BIND("estimated" AS ?eKind)
+    }
+  }
+  FILTER(?bTime > ?eTime)
+  FILTER(?bKind != ?eKind)
+}
+            """ ;
+            sh:message "The beginning of {$this} ({?bTime}) is after its end ({?eTime}). The two times have different kinds."@en
+        ] .
+
+    osh:ProcessShape a sh:NodeShape ;
+        sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+        # Constraint for hasProcessID
+        sh:property [
+            sh:path ocp:hasProcessID ;
+            sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Process' must have exactly one 'ocp:hasProcessID' of type xsd:string to provide a unique identifier."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Constraint for containsPhase (process contains phases)
+        sh:property [
+            sh:path ocp:containsPhase ;
+            sh:minCount 1 ;
+            sh:message "Each 'ocp:Process' must consist of at least one instance of 'ocp:Phase' connected via 'ocp:containsPhase'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Constraint for isInPhase (process is contained in exactly one phase, if present)
+        sh:property [
+            sh:path ocp:isInPhase ;
+            sh:class ocp:Phase ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Process' must be embedded in at most one 'ocp:Phase' via 'ocp:isInPhase'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Constraint to ensure phases belong to a process
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this ?phase
+                WHERE {
+                    $this ocp:containsPhase ?phase .
+                    ?phase ocp:belongsToProcess ?otherProcess .
+                    FILTER (?otherProcess != $this)
+                }
+            """ ;
+            sh:message "For 'ocp:Process': Each phase contained via 'ocp:containsPhase' must belong to the same process via 'ocp:belongsToProcess'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Prevent inception (process cannot be in a phase it contains)
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this
+                WHERE {
+                    $this ocp:isInPhase ?phase .
+                    $this ocp:containsPhase ?phase .
+                }
+            """ ;
+            sh:message "For 'ocp:Process': A process cannot be embedded in a phase (ocp:isInPhase) that it also contains (ocp:containsPhase)."@en ;
+            sh:severity sh:Violation
+        ] .
+    
+    osh:ContainsTemporalEntityShape a sh:NodeShape ;
+        sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+        # Constraint for containsTemporalEntity
+        sh:property [
+            sh:path ocp:containsTemporalEntity ;
+            sh:or (
+                [ sh:class time:TemporalEntity ]
+                [ sh:class time:Instant ]
+                [ sh:class time:Interval ]
+            ) ;
+            sh:message "Each 'ocp:containsTemporalEntity' must reference an instance of 'time:TemporalEntity' (e.g., time:Instant or time:Interval) that is contained in a 'ocp:Process'."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:ContainsProcessShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        # Constraint for containsProcess
+        sh:property [
+            sh:path ocp:containsProcess ;
+            sh:or (
+                [ sh:class ocp:Process ]
+                [ sh:class ocp:Lifecycle ]
+            ) ;
+            sh:message "Each 'ocp:containsProcess' must reference an instance of 'ocp:Process' or 'ocp:Lifecycle' that is contained in a 'ocp:Phase'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Prevent cycles involving containsProcess (a phase cannot indirectly contain a process that contains it)
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this
+                WHERE {
+                    $this (ocp:containsProcess/ocp:containsPhase)+ $this .
+                }
+            """ ;
+            sh:message "For 'ocp:Phase': A phase must not return to itself along (ocp:containsProcess/ocp:containsPhase)+."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:IsInProcessShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        # Constraint for isInProcess
+        sh:property [
+            sh:path ocp:isInProcess ;
+            sh:or (
+                [ sh:class ocp:Process ]
+                [ sh:class ocp:Lifecycle ]
+            ) ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Phase' can be embedded in at most one 'ocp:Process' or 'ocp:Lifecycle' via 'ocp:isInProcess'."@en ;
+            sh:severity sh:Violation
+        ] ;
+        # Pair consistency: isInProcess requires inverse containsPhase on the same nodes
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this ?parent
+                WHERE {
+                    $this ocp:isInProcess ?parent .
+                    FILTER NOT EXISTS { ?parent ocp:containsPhase $this }
+                }
+            """ ;
+            sh:message "For 'ocp:Phase': If embedded in a process via 'ocp:isInProcess', the parent process or lifecycle must assert 'ocp:containsPhase' to this phase (materialise inverses via reasoning or assert explicitly before validation)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:IsInPhaseConsistencyShape a sh:NodeShape ;
+        sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this ?phase
+                WHERE {
+                    $this ocp:isInPhase ?phase .
+                    FILTER NOT EXISTS { ?phase ocp:containsProcess $this }
+                }
+            """ ;
+            sh:message "For 'ocp:Process' / 'ocp:Lifecycle': If embedded in a phase via 'ocp:isInPhase', that phase must assert 'ocp:containsProcess' to this process (materialise inverses via reasoning or assert explicitly before validation)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+    # A Transition may start or end a phase via ocp:startsPhase and ocp:endsPhase.
+    # It is never part of a phase: ocp:belongsToPhase and ocp:belongsToCycle stay forbidden.
+    # ocp:startsCycle and ocp:endsCycle stay forbidden (R-08).
+    osh:NoTransitionDomainMisuseShape
+        a sh:NodeShape ;
+        sh:targetClass ocp:Transition ;
+        sh:property [
+            sh:path ocp:belongsToPhase ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:belongsToPhase."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:belongsToCycle ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:belongsToCycle."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:endsCycle ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:endsCycle."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+        sh:property [
+            sh:path ocp:startsCycle ;
+            sh:maxCount 0 ;
+            sh:message "A Transition must not use ocp:startsCycle."@en ;
+            sh:severity sh:Violation ;
+        ] .
+
+    osh:TransitionBelongsToProcessShape a sh:NodeShape ;
+        sh:targetClass ocp:Transition ;
+        sh:property [
+            sh:path ocp:belongsToProcess ;
+            sh:or (
+                [ sh:class ocp:Process ]
+                [ sh:class ocp:Lifecycle ]
+            ) ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each 'ocp:Transition' must have exactly one 'ocp:belongsToProcess' to an 'ocp:Process' or 'ocp:Lifecycle'."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    # ocp:hasPhaseStart must be the earliest ocp:startsPhase instant of the phase.
+    # Time is COALESCE(ocp:hasActualTime, ocp:hasEstimatedTime). Equality is not a hit.
+    # The same time kind is a Violation. Mixed kinds are a Warning.
+    osh:PhaseStartNotEarliestShape a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:severity sh:Violation ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this ?early ?authTime ?startTime
+                WHERE {
+                    $this ocp:hasPhaseStart ?auth .
+                    ?early ocp:startsPhase $this .
+                    FILTER(?early != ?auth)
+                    OPTIONAL { ?auth ocp:hasActualTime ?authAct . }
+                    OPTIONAL { ?auth ocp:hasEstimatedTime ?authEst . }
+                    BIND(COALESCE(?authAct, ?authEst) AS ?authTime)
+                    BIND(IF(BOUND(?authAct), "actual", "estimated") AS ?authKind)
+                    OPTIONAL { ?early ocp:hasActualTime ?earlyAct . }
+                    OPTIONAL { ?early ocp:hasEstimatedTime ?earlyEst . }
+                    BIND(COALESCE(?earlyAct, ?earlyEst) AS ?startTime)
+                    BIND(IF(BOUND(?earlyAct), "actual", "estimated") AS ?startKind)
+                    FILTER(BOUND(?authTime) && BOUND(?startTime))
+                    FILTER(?startTime < ?authTime)
+                    FILTER(?startKind = ?authKind)
+                }
+            """ ;
+            sh:message "ocp:hasPhaseStart of phase {$this} is {?authTime}, but ocp:startsPhase instant {?early} is strictly earlier at {?startTime}. Both times are the same kind."@en
+        ] .
+
+    osh:PhaseStartNotEarliestWarning a sh:NodeShape ;
+        sh:targetClass ocp:Phase ;
+        sh:severity sh:Warning ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this ?early ?authTime ?startTime
+                WHERE {
+                    $this ocp:hasPhaseStart ?auth .
+                    ?early ocp:startsPhase $this .
+                    FILTER(?early != ?auth)
+                    OPTIONAL { ?auth ocp:hasActualTime ?authAct . }
+                    OPTIONAL { ?auth ocp:hasEstimatedTime ?authEst . }
+                    BIND(COALESCE(?authAct, ?authEst) AS ?authTime)
+                    BIND(IF(BOUND(?authAct), "actual", "estimated") AS ?authKind)
+                    OPTIONAL { ?early ocp:hasActualTime ?earlyAct . }
+                    OPTIONAL { ?early ocp:hasEstimatedTime ?earlyEst . }
+                    BIND(COALESCE(?earlyAct, ?earlyEst) AS ?startTime)
+                    BIND(IF(BOUND(?earlyAct), "actual", "estimated") AS ?startKind)
+                    FILTER(BOUND(?authTime) && BOUND(?startTime))
+                    FILTER(?startTime < ?authTime)
+                    FILTER(?startKind != ?authKind)
+                }
+            """ ;
+            sh:message "ocp:hasPhaseStart of phase {$this} is {?authTime}, but ocp:startsPhase instant {?early} is strictly earlier at {?startTime}. The two times have different kinds."@en
+        ] .
+
+
+#################################################################
+#    ADDITIONAL SPARQL Queries
+#################################################################
+
+### GENERIC TIME QUERIES
+
+    # Shape for time:after constraints
+    osh:AfterTimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this time:after ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime <= ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved start ({?lTime}) is not after the resolved end ({?rTime}) of {?other} as required by time:after. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    # Shape for time:before constraints
+    osh:BeforeTimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this time:before ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime >= ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved end ({?lTime}) is not before the resolved start ({?rTime}) of {?other} as required by time:before. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+    osh:AfterTimeOrderWarning a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:severity sh:Warning ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this time:after ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime <= ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved start ({?lTime}) is not after the resolved end ({?rTime}) of {?other} as required by time:after. The two times have different kinds."@en
+        ] .
+
+
+    osh:BeforeTimeOrderWarning a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:severity sh:Warning ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this time:before ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime >= ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved end ({?lTime}) is not before the resolved start ({?rTime}) of {?other} as required by time:before. The two times have different kinds."@en
+        ] .
+
+    # Shape for ocp:beginsWith constraints
+    osh:BeginsWithTimeShape a sh:NodeShape ;
+        sh:targetClass time:Interval ;
+        sh:property [
+            sh:path ocp:beginsWith ;
+            sh:or (
+                [ sh:class time:TemporalEntity ]
+                [ sh:class time:Instant ]
+                [ sh:class time:Interval ]
+            ) ;
+            sh:minCount 0 ;
+            sh:maxCount 1 ;
+            sh:message "The object of 'ocp:beginsWith' must be a 'time:TemporalEntity' (e.g., time:Instant or time:Interval)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    # Shape for ocp:endsWith constraints
+    osh:EndsWithTimeShape a sh:NodeShape ;
+        sh:targetClass time:Interval ;
+        sh:property [
+            sh:path ocp:endsWith ;
+            sh:or (
+                [ sh:class time:TemporalEntity ]
+                [ sh:class time:Instant ]
+                [ sh:class time:Interval ]
+            ) ;
+            sh:minCount 0 ;
+            sh:maxCount 1 ;
+            sh:message "The object of 'ocp:endsWith' must be a 'time:TemporalEntity' (e.g., time:Instant or time:Interval)."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+	### Shape for ocp:beginsBefore constraints (start(this) < start(other))
+    osh:BeginsBefore_ActualOnly_TimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:beginsBefore ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime >= ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved start ({?lTime}) is not before the resolved start ({?rTime}) of {?other} as required by ocp:beginsBefore. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+	### Shape for ocp:beginsAfter constraints (start(this) > start(other))
+    osh:BeginsAfter_ActualOnly_TimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:beginsAfter ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime <= ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved start ({?lTime}) is not after the resolved start ({?rTime}) of {?other} as required by ocp:beginsAfter. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+	### Shape for ocp:endsBefore constraints (end(this) < end(other))
+    osh:EndsBefore_ActualOnly_TimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:endsBefore ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime >= ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved end ({?lTime}) is not before the resolved end ({?rTime}) of {?other} as required by ocp:endsBefore. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+
+	### Shape for ocp:endsAfter constraints (end(this) > end(other))
+    osh:EndsAfter_ActualOnly_TimeShape a sh:NodeShape ;
+        sh:targetClass time:TemporalEntity ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:endsAfter ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime <= ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved end ({?lTime}) is not after the resolved end ({?rTime}) of {?other} as required by ocp:endsAfter. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:BeginsWith_ActualOnly_TimeShape a sh:NodeShape ;
+        sh:targetClass time:Interval ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?value ?lTime ?rTime
+WHERE {
+  $this ocp:beginsWith ?value .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?value ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?value ocp:hasActualBeginning ?rAnyAct . }
+    ?value ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?value ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?value ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?value ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?value ocp:hasActualTime ?rActOwn . }
+      ?value ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime != ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For time:Interval {$this}: resolved start ({?lTime}) does not match the resolved start ({?rTime}) of {$value} referenced by ocp:beginsWith. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    osh:EndsWith_ActualOnly_TimeShape a sh:NodeShape ;
+        sh:targetClass time:Interval ;
+        sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?value ?lTime ?rTime
+WHERE {
+  $this ocp:endsWith ?value .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?value ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?value ocp:hasActualEnd ?rAnyAct . }
+    ?value ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?value ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?value ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?value ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?value ocp:hasActualTime ?rActOwn . }
+      ?value ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime != ?rTime)
+  FILTER(?lKind = ?rKind)
+}
+            """ ;
+            sh:message "For time:Interval {$this}: resolved end ({?lTime}) does not match the resolved end ({?rTime}) of {$value} referenced by ocp:endsWith. Both times are the same kind."@en ;
+            sh:severity sh:Violation
+        ] .
+
+	### PhaseWithinProcess – Phase interval must lie within its process interval
+	osh:PhaseWithinProcess_ActualOnly_TimeContainment a sh:NodeShape ;
+		sh:targetClass ocp:Phase ;
+		sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?p ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:isInProcess ?p .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?p ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?bsAnyAct . }
+    ?p ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?bsActOwn . }
+      ?p ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?p ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?beAnyAct . }
+    ?p ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?beActOwn . }
+      ?p ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?asTime < ?aeTime)
+  FILTER( !( ?bsTime <= ?asTime && ?aeTime <= ?beTime ) )
+  FILTER(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind)
+}
+            """ ;
+			sh:message "Phase {$this} is linked to process {?p} via ocp:isInProcess, but its resolved interval does not lie completely within the process interval. Every resolved bound has the same time kind."@en ;
+			sh:severity sh:Violation
+		] .
+
+	### ProcessWithinPhase – Process interval must lie within its phase interval
+	osh:ProcessWithinPhase_ActualOnly_TimeContainment a sh:NodeShape ;
+		sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+		sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?ph ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:isInPhase ?ph .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct . }
+    ?ph ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?bsActOwn . }
+      ?ph ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct . }
+    ?ph ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?beActOwn . }
+      ?ph ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?asTime < ?aeTime)
+  FILTER( !( ?bsTime <= ?asTime && ?aeTime <= ?beTime ) )
+  FILTER(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind)
+}
+            """ ;
+			sh:message "Process {$this} is linked to phase {?ph} via ocp:isInPhase, but its resolved interval does not lie completely within the phase interval. Every resolved bound has the same time kind."@en ;
+			sh:severity sh:Violation
+		] .
+
+	### ProcessContainsPhase – contained phases must lie within process interval
+	osh:ProcessContainsPhase_ActualOnly_TimeContainment a sh:NodeShape ;
+		sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+		sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?ph ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:containsPhase ?ph .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct . }
+    ?ph ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?bsActOwn . }
+      ?ph ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct . }
+    ?ph ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?beActOwn . }
+      ?ph ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?bsTime < ?beTime)
+  FILTER( !( ?asTime <= ?bsTime && ?beTime <= ?aeTime ) )
+  FILTER(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind)
+}
+            """ ;
+			sh:message "Process {$this}: contained phase {?ph} does not lie completely within the resolved process interval. Every resolved bound has the same time kind."@en ;
+			sh:severity sh:Violation
+		] .
+
+	### PhaseContainsProcess – contained processes must lie within phase interval
+	osh:PhaseContainsProcess_ActualOnly_TimeContainment a sh:NodeShape ;
+		sh:targetClass ocp:Phase ;
+		sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?pr ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:containsProcess ?pr .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?pr ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualBeginning ?bsAnyAct . }
+    ?pr ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?pr ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?pr ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?pr ocp:hasActualTime ?bsActOwn . }
+      ?pr ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?pr ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualEnd ?beAnyAct . }
+    ?pr ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?pr ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?pr ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?pr ocp:hasActualTime ?beActOwn . }
+      ?pr ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?bsTime < ?beTime)
+  FILTER( !( ?asTime <= ?bsTime && ?beTime <= ?aeTime ) )
+  FILTER(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind)
+}
+            """ ;
+			sh:message "Phase {$this}: contained process {?pr} does not lie completely within the resolved phase interval. Every resolved bound has the same time kind."@en ;
+			sh:severity sh:Violation
+		] .
+
+	### LifecycleBinding – each lifecycle must have exactly one lifecycleOf target
+	osh:LifecycleBinding a sh:NodeShape ;
+		sh:targetClass ocp:Lifecycle ;
+		sh:property [
+			sh:path ocp:lifecycleOf ;
+			sh:minCount 1 ;
+			sh:maxCount 1 ;
+			sh:message "Each ocp:Lifecycle must have exactly one ocp:lifecycleOf target entity."@en ;
+			sh:severity sh:Violation
+		] .
+
+	### Parthood_TimeConsistency – validDuring must lie within lifecycles of member and whole
+	osh:Parthood_ActualOnly_TimeConsistency a sh:NodeShape ;
+		sh:targetClass ocp:ParthoodAssertion ;
+		sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?m ?w ?p ?psTime ?peTime
+WHERE {
+  $this ocp:member ?m ;
+         ocp:whole ?w ;
+         ocp:validDuring ?p .
+  ?m ocp:hasLifecycle ?Lm .
+  ?w ocp:hasLifecycle ?Lw .
+{
+    ?p ocp:hasActualBeginning ?psInst .
+    OPTIONAL { ?psInst ocp:hasActualTime ?psAct . }
+    OPTIONAL { ?psInst ocp:hasEstimatedTime ?psEst . }
+    BIND(COALESCE(?psAct, ?psEst) AS ?psTime)
+    BIND(IF(BOUND(?psAct), "actual", "estimated") AS ?psKind)
+    FILTER(BOUND(?psTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?psAnyAct . }
+    ?p ocp:hasEstimatedBeginning ?psInst .
+    OPTIONAL { ?psInst ocp:hasActualTime ?psAct . }
+    OPTIONAL { ?psInst ocp:hasEstimatedTime ?psEst . }
+    BIND(COALESCE(?psAct, ?psEst) AS ?psTime)
+    BIND(IF(BOUND(?psAct), "actual", "estimated") AS ?psKind)
+    FILTER(BOUND(?psTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?psAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedBeginning ?psAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?psAct .
+      BIND(?psAct AS ?psTime)
+      BIND("actual" AS ?psKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?psActOwn . }
+      ?p ocp:hasEstimatedTime ?psEst .
+      BIND(?psEst AS ?psTime)
+      BIND("estimated" AS ?psKind)
+    }
+  }
+  {
+    ?p ocp:hasActualEnd ?peInst .
+    OPTIONAL { ?peInst ocp:hasActualTime ?peAct . }
+    OPTIONAL { ?peInst ocp:hasEstimatedTime ?peEst . }
+    BIND(COALESCE(?peAct, ?peEst) AS ?peTime)
+    BIND(IF(BOUND(?peAct), "actual", "estimated") AS ?peKind)
+    FILTER(BOUND(?peTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?peAnyAct . }
+    ?p ocp:hasEstimatedEnd ?peInst .
+    OPTIONAL { ?peInst ocp:hasActualTime ?peAct . }
+    OPTIONAL { ?peInst ocp:hasEstimatedTime ?peEst . }
+    BIND(COALESCE(?peAct, ?peEst) AS ?peTime)
+    BIND(IF(BOUND(?peAct), "actual", "estimated") AS ?peKind)
+    FILTER(BOUND(?peTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?peAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedEnd ?peAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?peAct .
+      BIND(?peAct AS ?peTime)
+      BIND("actual" AS ?peKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?peActOwn . }
+      ?p ocp:hasEstimatedTime ?peEst .
+      BIND(?peEst AS ?peTime)
+      BIND("estimated" AS ?peKind)
+    }
+  }
+  {
+    ?Lm ocp:hasActualBeginning ?msInst .
+    OPTIONAL { ?msInst ocp:hasActualTime ?msAct . }
+    OPTIONAL { ?msInst ocp:hasEstimatedTime ?msEst . }
+    BIND(COALESCE(?msAct, ?msEst) AS ?msTime)
+    BIND(IF(BOUND(?msAct), "actual", "estimated") AS ?msKind)
+    FILTER(BOUND(?msTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualBeginning ?msAnyAct . }
+    ?Lm ocp:hasEstimatedBeginning ?msInst .
+    OPTIONAL { ?msInst ocp:hasActualTime ?msAct . }
+    OPTIONAL { ?msInst ocp:hasEstimatedTime ?msEst . }
+    BIND(COALESCE(?msAct, ?msEst) AS ?msTime)
+    BIND(IF(BOUND(?msAct), "actual", "estimated") AS ?msKind)
+    FILTER(BOUND(?msTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualBeginning ?msAnyAct2 . }
+    FILTER NOT EXISTS { ?Lm ocp:hasEstimatedBeginning ?msAnyEst2 . }
+    {
+      ?Lm ocp:hasActualTime ?msAct .
+      BIND(?msAct AS ?msTime)
+      BIND("actual" AS ?msKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lm ocp:hasActualTime ?msActOwn . }
+      ?Lm ocp:hasEstimatedTime ?msEst .
+      BIND(?msEst AS ?msTime)
+      BIND("estimated" AS ?msKind)
+    }
+  }
+  {
+    ?Lm ocp:hasActualEnd ?meInst .
+    OPTIONAL { ?meInst ocp:hasActualTime ?meAct . }
+    OPTIONAL { ?meInst ocp:hasEstimatedTime ?meEst . }
+    BIND(COALESCE(?meAct, ?meEst) AS ?meTime)
+    BIND(IF(BOUND(?meAct), "actual", "estimated") AS ?meKind)
+    FILTER(BOUND(?meTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualEnd ?meAnyAct . }
+    ?Lm ocp:hasEstimatedEnd ?meInst .
+    OPTIONAL { ?meInst ocp:hasActualTime ?meAct . }
+    OPTIONAL { ?meInst ocp:hasEstimatedTime ?meEst . }
+    BIND(COALESCE(?meAct, ?meEst) AS ?meTime)
+    BIND(IF(BOUND(?meAct), "actual", "estimated") AS ?meKind)
+    FILTER(BOUND(?meTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualEnd ?meAnyAct2 . }
+    FILTER NOT EXISTS { ?Lm ocp:hasEstimatedEnd ?meAnyEst2 . }
+    {
+      ?Lm ocp:hasActualTime ?meAct .
+      BIND(?meAct AS ?meTime)
+      BIND("actual" AS ?meKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lm ocp:hasActualTime ?meActOwn . }
+      ?Lm ocp:hasEstimatedTime ?meEst .
+      BIND(?meEst AS ?meTime)
+      BIND("estimated" AS ?meKind)
+    }
+  }
+  {
+    ?Lw ocp:hasActualBeginning ?wsInst .
+    OPTIONAL { ?wsInst ocp:hasActualTime ?wsAct . }
+    OPTIONAL { ?wsInst ocp:hasEstimatedTime ?wsEst . }
+    BIND(COALESCE(?wsAct, ?wsEst) AS ?wsTime)
+    BIND(IF(BOUND(?wsAct), "actual", "estimated") AS ?wsKind)
+    FILTER(BOUND(?wsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualBeginning ?wsAnyAct . }
+    ?Lw ocp:hasEstimatedBeginning ?wsInst .
+    OPTIONAL { ?wsInst ocp:hasActualTime ?wsAct . }
+    OPTIONAL { ?wsInst ocp:hasEstimatedTime ?wsEst . }
+    BIND(COALESCE(?wsAct, ?wsEst) AS ?wsTime)
+    BIND(IF(BOUND(?wsAct), "actual", "estimated") AS ?wsKind)
+    FILTER(BOUND(?wsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualBeginning ?wsAnyAct2 . }
+    FILTER NOT EXISTS { ?Lw ocp:hasEstimatedBeginning ?wsAnyEst2 . }
+    {
+      ?Lw ocp:hasActualTime ?wsAct .
+      BIND(?wsAct AS ?wsTime)
+      BIND("actual" AS ?wsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lw ocp:hasActualTime ?wsActOwn . }
+      ?Lw ocp:hasEstimatedTime ?wsEst .
+      BIND(?wsEst AS ?wsTime)
+      BIND("estimated" AS ?wsKind)
+    }
+  }
+  {
+    ?Lw ocp:hasActualEnd ?weInst .
+    OPTIONAL { ?weInst ocp:hasActualTime ?weAct . }
+    OPTIONAL { ?weInst ocp:hasEstimatedTime ?weEst . }
+    BIND(COALESCE(?weAct, ?weEst) AS ?weTime)
+    BIND(IF(BOUND(?weAct), "actual", "estimated") AS ?weKind)
+    FILTER(BOUND(?weTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualEnd ?weAnyAct . }
+    ?Lw ocp:hasEstimatedEnd ?weInst .
+    OPTIONAL { ?weInst ocp:hasActualTime ?weAct . }
+    OPTIONAL { ?weInst ocp:hasEstimatedTime ?weEst . }
+    BIND(COALESCE(?weAct, ?weEst) AS ?weTime)
+    BIND(IF(BOUND(?weAct), "actual", "estimated") AS ?weKind)
+    FILTER(BOUND(?weTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualEnd ?weAnyAct2 . }
+    FILTER NOT EXISTS { ?Lw ocp:hasEstimatedEnd ?weAnyEst2 . }
+    {
+      ?Lw ocp:hasActualTime ?weAct .
+      BIND(?weAct AS ?weTime)
+      BIND("actual" AS ?weKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lw ocp:hasActualTime ?weActOwn . }
+      ?Lw ocp:hasEstimatedTime ?weEst .
+      BIND(?weEst AS ?weTime)
+      BIND("estimated" AS ?weKind)
+    }
+  }
+  FILTER(BOUND(?psTime) && BOUND(?peTime) && BOUND(?msTime) && BOUND(?meTime) && BOUND(?wsTime) && BOUND(?weTime))
+  FILTER(?psTime < ?peTime)
+  FILTER( !( ?msTime <= ?psTime && ?peTime <= ?meTime ) || !( ?wsTime <= ?psTime && ?peTime <= ?weTime ) )
+  FILTER(?psKind = ?peKind && ?peKind = ?msKind && ?msKind = ?meKind && ?meKind = ?wsKind && ?wsKind = ?weKind)
+}
+            """ ;
+			sh:message "ParthoodAssertion {$this}: validDuring interval {?p} does not lie completely within the resolved lifecycles of member {?m} and whole {?w}. Every resolved bound has the same time kind."@en ;
+			sh:severity sh:Violation
+		] .
+
+    ### Parthood_Structure – cardinalities and basic structure
+    osh:Parthood_StructureShape a sh:NodeShape ;
+        sh:targetClass ocp:ParthoodAssertion ;
+
+        # Exactly one member (the part)
+        sh:property [
+            sh:path ocp:member ;
+            sh:nodeKind sh:IRI ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each ocp:ParthoodAssertion must have exactly one ocp:member (the part entity)."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+
+        # Exactly one whole
+        sh:property [
+            sh:path ocp:whole ;
+            sh:nodeKind sh:IRI ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each ocp:ParthoodAssertion must have exactly one ocp:whole (the whole entity)."@en ;
+            sh:severity sh:Violation ;
+        ] ;
+
+        # Exactly one validDuring
+        sh:property [
+            sh:path ocp:validDuring ;
+            sh:nodeKind sh:IRI ;
+            sh:minCount 1 ;
+            sh:maxCount 1 ;
+            sh:message "Each ocp:ParthoodAssertion must have exactly one ocp:validDuring interval."@en ;
+            sh:severity sh:Violation ;
+        ] .
+
+    ### Parthood_Distinct – member and whole must differ
+    osh:Parthood_DistinctShape a sh:NodeShape ;
+        sh:targetClass ocp:ParthoodAssertion ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                SELECT $this ?m ?w
+                WHERE {
+                    $this ocp:member ?m ;
+                        ocp:whole  ?w .
+                    FILTER(?m = ?w)
+                }
+            """ ;
+            sh:message "ParthoodAssertion {$this}: ocp:member {?m} and ocp:whole {?w} must be different individuals."@en ;
+            sh:severity sh:Violation
+        ] .
+
+    ### Parthood_ValidDuringType – validDuring must be an interval/phase/process/lifecycle
+    osh:Parthood_ValidDuringTypeShape a sh:NodeShape ;
+        sh:targetClass ocp:ParthoodAssertion ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp:  <https://w3id.org/cmod/ocp#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                SELECT $this ?p
+                WHERE {
+                    $this ocp:validDuring ?p .
+
+                    # collect all rdf:types of ?p
+                    OPTIONAL { ?p a ?ptype . }
+
+                    # invalid if NOT typed as any of the allowed classes
+                    FILTER NOT EXISTS { ?p a time:Interval . }
+                    FILTER NOT EXISTS { ?p a ocp:Phase . }
+                    FILTER NOT EXISTS { ?p a ocp:Process . }
+                    FILTER NOT EXISTS { ?p a ocp:Lifecycle . }
+                }
+            """ ;
+            sh:message "ParthoodAssertion {$this}: ocp:validDuring must be typed as time:Interval, ocp:Phase, ocp:Process or ocp:Lifecycle."@en ;
+            sh:severity sh:Violation
+        ] .
+
+	### ProcessSelfContainment – alternating closed chain back to the same process
+	osh:ProcessSelfContainment a sh:NodeShape ;
+		sh:targetClass ocp:Process ;
+        sh:targetClass ocp:Lifecycle ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE {
+					$this (ocp:containsPhase/ocp:containsProcess)+ $this .
+				}
+			""" ;
+			sh:message "Process {$this} must not return to itself along (ocp:containsPhase/ocp:containsProcess)+."@en ;
+			sh:severity sh:Violation
+		] .
+
+#################################################################
+#    Class disjointness (SHACL mirror of T-Box)
+#################################################################
+# These NodeShapes mirror owl:disjointWith from the T-Box so instances violating
+# disjointness are reported under SHACL validation without OWL-DL reasoning.
+# Pairwise disjoint: ocp:Process, ocp:Phase, ocp:Cycle. ocp:Lifecycle is handled like ocp:Process.
+# Phase versus Cycle does not mention Process. Those two shapes stay as they are.
+
+	osh:ClassDisjoint_Process_vs_Phase_OnProcess a sh:NodeShape ;
+		sh:targetClass ocp:Process ;
+		sh:targetClass ocp:Lifecycle ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE { $this a ocp:Phase . }
+			""" ;
+			sh:message "Individual {$this} must not be both a process (ocp:Process or ocp:Lifecycle) and ocp:Phase (classes are disjoint)."@en ;
+			sh:severity sh:Violation
+		] .
+
+	osh:ClassDisjoint_Process_vs_Phase_OnPhase a sh:NodeShape ;
+		sh:targetClass ocp:Phase ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE {
+					FILTER ( EXISTS { $this a ocp:Process } || EXISTS { $this a ocp:Lifecycle } )
+				}
+			""" ;
+			sh:message "Individual {$this} must not be both ocp:Phase and a process (ocp:Process or ocp:Lifecycle) (classes are disjoint)."@en ;
+			sh:severity sh:Violation
+		] .
+
+	osh:ClassDisjoint_Process_vs_Cycle_OnProcess a sh:NodeShape ;
+		sh:targetClass ocp:Process ;
+		sh:targetClass ocp:Lifecycle ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE { $this a ocp:Cycle . }
+			""" ;
+			sh:message "Individual {$this} must not be both a process (ocp:Process or ocp:Lifecycle) and ocp:Cycle (classes are disjoint)."@en ;
+			sh:severity sh:Violation
+		] .
+
+	osh:ClassDisjoint_Process_vs_Cycle_OnCycle a sh:NodeShape ;
+		sh:targetClass ocp:Cycle ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE {
+					FILTER ( EXISTS { $this a ocp:Process } || EXISTS { $this a ocp:Lifecycle } )
+				}
+			""" ;
+			sh:message "Individual {$this} must not be both ocp:Cycle and a process (ocp:Process or ocp:Lifecycle) (classes are disjoint)."@en ;
+			sh:severity sh:Violation
+		] .
+
+	osh:ClassDisjoint_Phase_vs_Cycle_OnPhase a sh:NodeShape ;
+		sh:targetClass ocp:Phase ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE { $this a ocp:Cycle . }
+			""" ;
+			sh:message "Individual {$this} must not be both ocp:Phase and ocp:Cycle (classes are disjoint)."@en ;
+			sh:severity sh:Violation
+		] .
+
+	osh:ClassDisjoint_Phase_vs_Cycle_OnCycle a sh:NodeShape ;
+		sh:targetClass ocp:Cycle ;
+		sh:sparql [
+			sh:select """
+				PREFIX ocp: <https://w3id.org/cmod/ocp#>
+				SELECT $this
+				WHERE { $this a ocp:Phase . }
+			""" ;
+			sh:message "Individual {$this} must not be both ocp:Cycle and ocp:Phase (classes are disjoint)."@en ;
+			sh:severity sh:Violation
+		] .
+
+#################################################################
+# Warnings as separate NodeShapes (r3). pyshacl takes severity from the shape.
+# An sh:severity inside sh:sparql is ignored.
+#################################################################
+
+osh:BeginsBeforeTimeOrderWarning a sh:NodeShape ;
+    sh:targetClass time:TemporalEntity ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:beginsBefore ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime >= ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved start ({?lTime}) is not before the resolved start ({?rTime}) of {?other} as required by ocp:beginsBefore. The two times have different kinds."@en ;] .
+
+osh:BeginsAfterTimeOrderWarning a sh:NodeShape ;
+    sh:targetClass time:TemporalEntity ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:beginsAfter ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime <= ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved start ({?lTime}) is not after the resolved start ({?rTime}) of {?other} as required by ocp:beginsAfter. The two times have different kinds."@en ;] .
+
+osh:BeginsWithEqualStartWarning a sh:NodeShape ;
+    sh:targetClass time:Interval ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:beginsWith ?other .
+  {
+    $this ocp:hasActualBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct . }
+    $this ocp:hasEstimatedBeginning ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct . }
+    ?other ocp:hasEstimatedBeginning ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualBeginning ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedBeginning ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime != ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+			sh:message "The interval {$this} begins with {?other}, but the resolved starts ({?lTime} and {?rTime}) differ. The two times have different kinds."@en ;] .
+
+osh:EndsBeforeTimeOrderWarning a sh:NodeShape ;
+    sh:targetClass time:TemporalEntity ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:endsBefore ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime >= ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved end ({?lTime}) is not before the resolved end ({?rTime}) of {?other} as required by ocp:endsBefore. The two times have different kinds."@en ;] .
+
+osh:EndsAfterTimeOrderWarning a sh:NodeShape ;
+    sh:targetClass time:TemporalEntity ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+            sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:endsAfter ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime <= ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+            sh:message "For temporal entity {$this}: resolved end ({?lTime}) is not after the resolved end ({?rTime}) of {?other} as required by ocp:endsAfter. The two times have different kinds."@en ;] .
+
+osh:EndsWithEqualEndWarning a sh:NodeShape ;
+    sh:targetClass time:Interval ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?other ?lTime ?rTime
+WHERE {
+  $this ocp:endsWith ?other .
+  {
+    $this ocp:hasActualEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct . }
+    $this ocp:hasEstimatedEnd ?lInst .
+    OPTIONAL { ?lInst ocp:hasActualTime ?lAct . }
+    OPTIONAL { ?lInst ocp:hasEstimatedTime ?lEst . }
+    BIND(COALESCE(?lAct, ?lEst) AS ?lTime)
+    BIND(IF(BOUND(?lAct), "actual", "estimated") AS ?lKind)
+    FILTER(BOUND(?lTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?lAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?lAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?lAct .
+      BIND(?lAct AS ?lTime)
+      BIND("actual" AS ?lKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?lActOwn . }
+      $this ocp:hasEstimatedTime ?lEst .
+      BIND(?lEst AS ?lTime)
+      BIND("estimated" AS ?lKind)
+    }
+  }
+  {
+    ?other ocp:hasActualEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct . }
+    ?other ocp:hasEstimatedEnd ?rInst .
+    OPTIONAL { ?rInst ocp:hasActualTime ?rAct . }
+    OPTIONAL { ?rInst ocp:hasEstimatedTime ?rEst . }
+    BIND(COALESCE(?rAct, ?rEst) AS ?rTime)
+    BIND(IF(BOUND(?rAct), "actual", "estimated") AS ?rKind)
+    FILTER(BOUND(?rTime))
+  } UNION {
+    FILTER NOT EXISTS { ?other ocp:hasActualEnd ?rAnyAct2 . }
+    FILTER NOT EXISTS { ?other ocp:hasEstimatedEnd ?rAnyEst2 . }
+    {
+      ?other ocp:hasActualTime ?rAct .
+      BIND(?rAct AS ?rTime)
+      BIND("actual" AS ?rKind)
+    } UNION {
+      FILTER NOT EXISTS { ?other ocp:hasActualTime ?rActOwn . }
+      ?other ocp:hasEstimatedTime ?rEst .
+      BIND(?rEst AS ?rTime)
+      BIND("estimated" AS ?rKind)
+    }
+  }
+  FILTER(?lTime != ?rTime)
+  FILTER(?lKind != ?rKind)
+}
+            """ ;
+			sh:message "The interval {$this} ends with {?other}, but the resolved ends ({?lTime} and {?rTime}) differ. The two times have different kinds."@en ;] .
+
+osh:PhaseWithinProcessIntervalWarning a sh:NodeShape ;
+    sh:targetClass ocp:Phase ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?p ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:isInProcess ?p .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?p ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?bsAnyAct . }
+    ?p ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?bsActOwn . }
+      ?p ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?p ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?beAnyAct . }
+    ?p ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?beActOwn . }
+      ?p ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?asTime < ?aeTime)
+  FILTER( !( ?bsTime <= ?asTime && ?aeTime <= ?beTime ) )
+  FILTER(!(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind))
+}
+            """ ;
+			sh:message "Phase {$this} is linked to process {?p} via ocp:isInProcess, but its resolved interval does not lie completely within the process interval. The resolved bounds are not all the same time kind."@en ;] .
+
+osh:ProcessWithinPhaseIntervalWarning a sh:NodeShape ;
+    sh:targetClass ocp:Process ;
+    sh:targetClass ocp:Lifecycle ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?ph ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:isInPhase ?ph .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct . }
+    ?ph ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?bsActOwn . }
+      ?ph ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct . }
+    ?ph ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?beActOwn . }
+      ?ph ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?asTime < ?aeTime)
+  FILTER( !( ?bsTime <= ?asTime && ?aeTime <= ?beTime ) )
+  FILTER(!(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind))
+}
+            """ ;
+			sh:message "Process {$this} is linked to phase {?ph} via ocp:isInPhase, but its resolved interval does not lie completely within the phase interval. The resolved bounds are not all the same time kind."@en ;] .
+
+osh:ProcessContainsPhaseWithinIntervalWarning a sh:NodeShape ;
+    sh:targetClass ocp:Process ;
+    sh:targetClass ocp:Lifecycle ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?ph ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:containsPhase ?ph .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct . }
+    ?ph ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?bsActOwn . }
+      ?ph ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?ph ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct . }
+    ?ph ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?ph ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?ph ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?ph ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?ph ocp:hasActualTime ?beActOwn . }
+      ?ph ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?bsTime < ?beTime)
+  FILTER( !( ?asTime <= ?bsTime && ?beTime <= ?aeTime ) )
+  FILTER(!(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind))
+}
+            """ ;
+			sh:message "Process {$this}: contained phase {?ph} does not lie completely within the resolved process interval. The resolved bounds are not all the same time kind."@en ;] .
+
+osh:PhaseContainsProcessWithinIntervalWarning a sh:NodeShape ;
+    sh:targetClass ocp:Phase ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?pr ?asTime ?aeTime ?bsTime ?beTime
+WHERE {
+  $this ocp:containsProcess ?pr .
+  {
+    $this ocp:hasActualBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct . }
+    $this ocp:hasEstimatedBeginning ?asInst .
+    OPTIONAL { ?asInst ocp:hasActualTime ?asAct . }
+    OPTIONAL { ?asInst ocp:hasEstimatedTime ?asEst . }
+    BIND(COALESCE(?asAct, ?asEst) AS ?asTime)
+    BIND(IF(BOUND(?asAct), "actual", "estimated") AS ?asKind)
+    FILTER(BOUND(?asTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualBeginning ?asAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedBeginning ?asAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?asAct .
+      BIND(?asAct AS ?asTime)
+      BIND("actual" AS ?asKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?asActOwn . }
+      $this ocp:hasEstimatedTime ?asEst .
+      BIND(?asEst AS ?asTime)
+      BIND("estimated" AS ?asKind)
+    }
+  }
+  {
+    $this ocp:hasActualEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct . }
+    $this ocp:hasEstimatedEnd ?aeInst .
+    OPTIONAL { ?aeInst ocp:hasActualTime ?aeAct . }
+    OPTIONAL { ?aeInst ocp:hasEstimatedTime ?aeEst . }
+    BIND(COALESCE(?aeAct, ?aeEst) AS ?aeTime)
+    BIND(IF(BOUND(?aeAct), "actual", "estimated") AS ?aeKind)
+    FILTER(BOUND(?aeTime))
+  } UNION {
+    FILTER NOT EXISTS { $this ocp:hasActualEnd ?aeAnyAct2 . }
+    FILTER NOT EXISTS { $this ocp:hasEstimatedEnd ?aeAnyEst2 . }
+    {
+      $this ocp:hasActualTime ?aeAct .
+      BIND(?aeAct AS ?aeTime)
+      BIND("actual" AS ?aeKind)
+    } UNION {
+      FILTER NOT EXISTS { $this ocp:hasActualTime ?aeActOwn . }
+      $this ocp:hasEstimatedTime ?aeEst .
+      BIND(?aeEst AS ?aeTime)
+      BIND("estimated" AS ?aeKind)
+    }
+  }
+  {
+    ?pr ocp:hasActualBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualBeginning ?bsAnyAct . }
+    ?pr ocp:hasEstimatedBeginning ?bsInst .
+    OPTIONAL { ?bsInst ocp:hasActualTime ?bsAct . }
+    OPTIONAL { ?bsInst ocp:hasEstimatedTime ?bsEst . }
+    BIND(COALESCE(?bsAct, ?bsEst) AS ?bsTime)
+    BIND(IF(BOUND(?bsAct), "actual", "estimated") AS ?bsKind)
+    FILTER(BOUND(?bsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualBeginning ?bsAnyAct2 . }
+    FILTER NOT EXISTS { ?pr ocp:hasEstimatedBeginning ?bsAnyEst2 . }
+    {
+      ?pr ocp:hasActualTime ?bsAct .
+      BIND(?bsAct AS ?bsTime)
+      BIND("actual" AS ?bsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?pr ocp:hasActualTime ?bsActOwn . }
+      ?pr ocp:hasEstimatedTime ?bsEst .
+      BIND(?bsEst AS ?bsTime)
+      BIND("estimated" AS ?bsKind)
+    }
+  }
+  {
+    ?pr ocp:hasActualEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualEnd ?beAnyAct . }
+    ?pr ocp:hasEstimatedEnd ?beInst .
+    OPTIONAL { ?beInst ocp:hasActualTime ?beAct . }
+    OPTIONAL { ?beInst ocp:hasEstimatedTime ?beEst . }
+    BIND(COALESCE(?beAct, ?beEst) AS ?beTime)
+    BIND(IF(BOUND(?beAct), "actual", "estimated") AS ?beKind)
+    FILTER(BOUND(?beTime))
+  } UNION {
+    FILTER NOT EXISTS { ?pr ocp:hasActualEnd ?beAnyAct2 . }
+    FILTER NOT EXISTS { ?pr ocp:hasEstimatedEnd ?beAnyEst2 . }
+    {
+      ?pr ocp:hasActualTime ?beAct .
+      BIND(?beAct AS ?beTime)
+      BIND("actual" AS ?beKind)
+    } UNION {
+      FILTER NOT EXISTS { ?pr ocp:hasActualTime ?beActOwn . }
+      ?pr ocp:hasEstimatedTime ?beEst .
+      BIND(?beEst AS ?beTime)
+      BIND("estimated" AS ?beKind)
+    }
+  }
+  FILTER(BOUND(?asTime) && BOUND(?aeTime) && BOUND(?bsTime) && BOUND(?beTime))
+  FILTER(?bsTime < ?beTime)
+  FILTER( !( ?asTime <= ?bsTime && ?beTime <= ?aeTime ) )
+  FILTER(!(?asKind = ?aeKind && ?aeKind = ?bsKind && ?bsKind = ?beKind))
+}
+            """ ;
+			sh:message "Phase {$this}: contained process {?pr} does not lie completely within the resolved phase interval. The resolved bounds are not all the same time kind."@en ;] .
+
+osh:ParthoodWithinLifecyclesWarning a sh:NodeShape ;
+    sh:targetClass ocp:ParthoodAssertion ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+			sh:select """
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+SELECT $this ?m ?w ?p ?psTime ?peTime
+WHERE {
+  $this ocp:member ?m ;
+         ocp:whole ?w ;
+         ocp:validDuring ?p .
+  ?m ocp:hasLifecycle ?Lm .
+  ?w ocp:hasLifecycle ?Lw .
+{
+    ?p ocp:hasActualBeginning ?psInst .
+    OPTIONAL { ?psInst ocp:hasActualTime ?psAct . }
+    OPTIONAL { ?psInst ocp:hasEstimatedTime ?psEst . }
+    BIND(COALESCE(?psAct, ?psEst) AS ?psTime)
+    BIND(IF(BOUND(?psAct), "actual", "estimated") AS ?psKind)
+    FILTER(BOUND(?psTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?psAnyAct . }
+    ?p ocp:hasEstimatedBeginning ?psInst .
+    OPTIONAL { ?psInst ocp:hasActualTime ?psAct . }
+    OPTIONAL { ?psInst ocp:hasEstimatedTime ?psEst . }
+    BIND(COALESCE(?psAct, ?psEst) AS ?psTime)
+    BIND(IF(BOUND(?psAct), "actual", "estimated") AS ?psKind)
+    FILTER(BOUND(?psTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualBeginning ?psAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedBeginning ?psAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?psAct .
+      BIND(?psAct AS ?psTime)
+      BIND("actual" AS ?psKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?psActOwn . }
+      ?p ocp:hasEstimatedTime ?psEst .
+      BIND(?psEst AS ?psTime)
+      BIND("estimated" AS ?psKind)
+    }
+  }
+  {
+    ?p ocp:hasActualEnd ?peInst .
+    OPTIONAL { ?peInst ocp:hasActualTime ?peAct . }
+    OPTIONAL { ?peInst ocp:hasEstimatedTime ?peEst . }
+    BIND(COALESCE(?peAct, ?peEst) AS ?peTime)
+    BIND(IF(BOUND(?peAct), "actual", "estimated") AS ?peKind)
+    FILTER(BOUND(?peTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?peAnyAct . }
+    ?p ocp:hasEstimatedEnd ?peInst .
+    OPTIONAL { ?peInst ocp:hasActualTime ?peAct . }
+    OPTIONAL { ?peInst ocp:hasEstimatedTime ?peEst . }
+    BIND(COALESCE(?peAct, ?peEst) AS ?peTime)
+    BIND(IF(BOUND(?peAct), "actual", "estimated") AS ?peKind)
+    FILTER(BOUND(?peTime))
+  } UNION {
+    FILTER NOT EXISTS { ?p ocp:hasActualEnd ?peAnyAct2 . }
+    FILTER NOT EXISTS { ?p ocp:hasEstimatedEnd ?peAnyEst2 . }
+    {
+      ?p ocp:hasActualTime ?peAct .
+      BIND(?peAct AS ?peTime)
+      BIND("actual" AS ?peKind)
+    } UNION {
+      FILTER NOT EXISTS { ?p ocp:hasActualTime ?peActOwn . }
+      ?p ocp:hasEstimatedTime ?peEst .
+      BIND(?peEst AS ?peTime)
+      BIND("estimated" AS ?peKind)
+    }
+  }
+  {
+    ?Lm ocp:hasActualBeginning ?msInst .
+    OPTIONAL { ?msInst ocp:hasActualTime ?msAct . }
+    OPTIONAL { ?msInst ocp:hasEstimatedTime ?msEst . }
+    BIND(COALESCE(?msAct, ?msEst) AS ?msTime)
+    BIND(IF(BOUND(?msAct), "actual", "estimated") AS ?msKind)
+    FILTER(BOUND(?msTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualBeginning ?msAnyAct . }
+    ?Lm ocp:hasEstimatedBeginning ?msInst .
+    OPTIONAL { ?msInst ocp:hasActualTime ?msAct . }
+    OPTIONAL { ?msInst ocp:hasEstimatedTime ?msEst . }
+    BIND(COALESCE(?msAct, ?msEst) AS ?msTime)
+    BIND(IF(BOUND(?msAct), "actual", "estimated") AS ?msKind)
+    FILTER(BOUND(?msTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualBeginning ?msAnyAct2 . }
+    FILTER NOT EXISTS { ?Lm ocp:hasEstimatedBeginning ?msAnyEst2 . }
+    {
+      ?Lm ocp:hasActualTime ?msAct .
+      BIND(?msAct AS ?msTime)
+      BIND("actual" AS ?msKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lm ocp:hasActualTime ?msActOwn . }
+      ?Lm ocp:hasEstimatedTime ?msEst .
+      BIND(?msEst AS ?msTime)
+      BIND("estimated" AS ?msKind)
+    }
+  }
+  {
+    ?Lm ocp:hasActualEnd ?meInst .
+    OPTIONAL { ?meInst ocp:hasActualTime ?meAct . }
+    OPTIONAL { ?meInst ocp:hasEstimatedTime ?meEst . }
+    BIND(COALESCE(?meAct, ?meEst) AS ?meTime)
+    BIND(IF(BOUND(?meAct), "actual", "estimated") AS ?meKind)
+    FILTER(BOUND(?meTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualEnd ?meAnyAct . }
+    ?Lm ocp:hasEstimatedEnd ?meInst .
+    OPTIONAL { ?meInst ocp:hasActualTime ?meAct . }
+    OPTIONAL { ?meInst ocp:hasEstimatedTime ?meEst . }
+    BIND(COALESCE(?meAct, ?meEst) AS ?meTime)
+    BIND(IF(BOUND(?meAct), "actual", "estimated") AS ?meKind)
+    FILTER(BOUND(?meTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lm ocp:hasActualEnd ?meAnyAct2 . }
+    FILTER NOT EXISTS { ?Lm ocp:hasEstimatedEnd ?meAnyEst2 . }
+    {
+      ?Lm ocp:hasActualTime ?meAct .
+      BIND(?meAct AS ?meTime)
+      BIND("actual" AS ?meKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lm ocp:hasActualTime ?meActOwn . }
+      ?Lm ocp:hasEstimatedTime ?meEst .
+      BIND(?meEst AS ?meTime)
+      BIND("estimated" AS ?meKind)
+    }
+  }
+  {
+    ?Lw ocp:hasActualBeginning ?wsInst .
+    OPTIONAL { ?wsInst ocp:hasActualTime ?wsAct . }
+    OPTIONAL { ?wsInst ocp:hasEstimatedTime ?wsEst . }
+    BIND(COALESCE(?wsAct, ?wsEst) AS ?wsTime)
+    BIND(IF(BOUND(?wsAct), "actual", "estimated") AS ?wsKind)
+    FILTER(BOUND(?wsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualBeginning ?wsAnyAct . }
+    ?Lw ocp:hasEstimatedBeginning ?wsInst .
+    OPTIONAL { ?wsInst ocp:hasActualTime ?wsAct . }
+    OPTIONAL { ?wsInst ocp:hasEstimatedTime ?wsEst . }
+    BIND(COALESCE(?wsAct, ?wsEst) AS ?wsTime)
+    BIND(IF(BOUND(?wsAct), "actual", "estimated") AS ?wsKind)
+    FILTER(BOUND(?wsTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualBeginning ?wsAnyAct2 . }
+    FILTER NOT EXISTS { ?Lw ocp:hasEstimatedBeginning ?wsAnyEst2 . }
+    {
+      ?Lw ocp:hasActualTime ?wsAct .
+      BIND(?wsAct AS ?wsTime)
+      BIND("actual" AS ?wsKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lw ocp:hasActualTime ?wsActOwn . }
+      ?Lw ocp:hasEstimatedTime ?wsEst .
+      BIND(?wsEst AS ?wsTime)
+      BIND("estimated" AS ?wsKind)
+    }
+  }
+  {
+    ?Lw ocp:hasActualEnd ?weInst .
+    OPTIONAL { ?weInst ocp:hasActualTime ?weAct . }
+    OPTIONAL { ?weInst ocp:hasEstimatedTime ?weEst . }
+    BIND(COALESCE(?weAct, ?weEst) AS ?weTime)
+    BIND(IF(BOUND(?weAct), "actual", "estimated") AS ?weKind)
+    FILTER(BOUND(?weTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualEnd ?weAnyAct . }
+    ?Lw ocp:hasEstimatedEnd ?weInst .
+    OPTIONAL { ?weInst ocp:hasActualTime ?weAct . }
+    OPTIONAL { ?weInst ocp:hasEstimatedTime ?weEst . }
+    BIND(COALESCE(?weAct, ?weEst) AS ?weTime)
+    BIND(IF(BOUND(?weAct), "actual", "estimated") AS ?weKind)
+    FILTER(BOUND(?weTime))
+  } UNION {
+    FILTER NOT EXISTS { ?Lw ocp:hasActualEnd ?weAnyAct2 . }
+    FILTER NOT EXISTS { ?Lw ocp:hasEstimatedEnd ?weAnyEst2 . }
+    {
+      ?Lw ocp:hasActualTime ?weAct .
+      BIND(?weAct AS ?weTime)
+      BIND("actual" AS ?weKind)
+    } UNION {
+      FILTER NOT EXISTS { ?Lw ocp:hasActualTime ?weActOwn . }
+      ?Lw ocp:hasEstimatedTime ?weEst .
+      BIND(?weEst AS ?weTime)
+      BIND("estimated" AS ?weKind)
+    }
+  }
+  FILTER(BOUND(?psTime) && BOUND(?peTime) && BOUND(?msTime) && BOUND(?meTime) && BOUND(?wsTime) && BOUND(?weTime))
+  FILTER(?psTime < ?peTime)
+  FILTER( !( ?msTime <= ?psTime && ?peTime <= ?meTime ) || !( ?wsTime <= ?psTime && ?peTime <= ?weTime ) )
+  FILTER(!(?psKind = ?peKind && ?peKind = ?msKind && ?msKind = ?meKind && ?meKind = ?wsKind && ?wsKind = ?weKind))
+}
+            """ ;
+			sh:message "ParthoodAssertion {$this}: validDuring interval {?p} does not lie completely within the resolved lifecycles of member {?m} and whole {?w}. The resolved bounds are not all the same time kind."@en ;] .
+
+    # One time-format shape for OCP and for the update and PROV timestamps that used to be checked in OULD.
+    # Each value of ocp:hasActualTime, ocp:hasEstimatedTime, time:inXSDDateTime and prov:generatedAtTime
+    # must be xsd:dateTime in UTC with a trailing Z.
+    # rdflib 7.6.0 rewrites Z to +00:00 before SHACL sees the literal, so +00:00 and -00:00 are accepted
+    # as that normalisation. A missing zone and every other offset are Violations.
+    # ould:entryTime, prov:startedAtTime and prov:endedAtTime are not in this shape.
+    osh:TimeFormatShape a sh:NodeShape ;
+        sh:targetSubjectsOf ocp:hasActualTime , ocp:hasEstimatedTime , time:inXSDDateTime , prov:generatedAtTime ;
+        sh:severity sh:Violation ;
+        sh:sparql [
+            sh:select """
+                PREFIX ocp: <https://w3id.org/cmod/ocp#>
+                PREFIX time: <http://www.w3.org/2006/time#>
+                PREFIX prov: <http://www.w3.org/ns/prov#>
+                PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+                SELECT $this ?value
+                WHERE {
+                    {
+                        $this ocp:hasActualTime ?value .
+                    } UNION {
+                        $this ocp:hasEstimatedTime ?value .
+                    } UNION {
+                        $this time:inXSDDateTime ?value .
+                    } UNION {
+                        $this prov:generatedAtTime ?value .
+                    }
+                    BIND(STR(?value) AS ?lex)
+                    FILTER(
+                        datatype(?value) != xsd:dateTime
+                        || !REGEX(?lex, "(Z|[+]00:00|-00:00)$")
+                    )
+                }
+            """ ;
+            sh:message "Time literal {?value} must be xsd:dateTime in UTC with a trailing Z."@en ;
+            sh:severity sh:Violation
+        ] .

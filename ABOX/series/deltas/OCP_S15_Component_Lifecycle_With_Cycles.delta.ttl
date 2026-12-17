@@ -1,0 +1,123 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S15_Component_Lifecycle_With_Cycles
+# Goal:
+#   - Enrich the nested lifecycle of ComponentY with recurring maintenance cycles.
+#   - Demonstrates:
+#       * ocp:Cycle within a lifecycle process (ComponentY_Lifecycle)
+#       * ocp:hasCycleNumber
+#       * ocp:belongsToProcess (Cycle → ComponentY_Lifecycle)
+#       * ocp:hasActualBeginning / ocp:hasActualEnd on cycles
+#       * ocp:startsCycle / ocp:endsCycle / ocp:belongsToCycle
+#       * Integration of maintenance instants into ComponentY_OperationPhase
+#   - All timestamps are within:
+#       * ComponentY_OperationPhase  (2026-02-16 → 2027-11-30)
+#       * ComponentY_Lifecycle       (2026-02-01 → 2027-11-30)
+#       * ProductX_ActiveUsePhase    (2025-12-10 → 2028-12-31)
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Maintenance instants for ComponentY
+# ------------------------------------------------------------------------------
+
+# First maintenance cycle (in 2026)
+ex:ComponentY_MaintenanceStart1 a time:Instant ;
+    ocp:hasActualTime "2026-06-01T08:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceMid1 a time:Instant ;
+    ocp:hasActualTime "2026-06-01T10:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceEnd1 a time:Instant ;
+    ocp:hasActualTime "2026-06-01T12:00:00Z"^^xsd:dateTime .
+
+# Second maintenance cycle (in 2027)
+ex:ComponentY_MaintenanceStart2 a time:Instant ;
+    ocp:hasActualTime "2027-03-10T08:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceEnd2 a time:Instant ;
+    ocp:hasActualTime "2027-03-10T12:00:00Z"^^xsd:dateTime .
+
+
+# ------------------------------------------------------------------------------
+# 2) Maintenance cycles as ocp:Cycle instances within ComponentY_Lifecycle
+# ------------------------------------------------------------------------------
+
+# Maintenance cycle 1
+ex:ComponentY_MaintenanceCycle1 a ocp:Cycle ;
+    ocp:hasCycleNumber        1 ;
+    ocp:belongsToProcess      ex:ComponentY_Lifecycle ;
+    ocp:hasActualBeginning    ex:ComponentY_MaintenanceStart1 ;
+    ocp:hasActualEnd          ex:ComponentY_MaintenanceEnd1 .
+
+# Maintenance cycle 2
+ex:ComponentY_MaintenanceCycle2 a ocp:Cycle ;
+    ocp:hasCycleNumber        2 ;
+    ocp:belongsToProcess      ex:ComponentY_Lifecycle ;
+    ocp:hasActualBeginning    ex:ComponentY_MaintenanceStart2 ;
+    ocp:hasActualEnd          ex:ComponentY_MaintenanceEnd2 .
+
+
+# ------------------------------------------------------------------------------
+# 3) Link instants to cycles (startsCycle / endsCycle / belongsToCycle)
+# ------------------------------------------------------------------------------
+
+# Cycle 1 membership and boundaries
+ex:ComponentY_MaintenanceStart1
+    ocp:startsCycle    ex:ComponentY_MaintenanceCycle1 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle1 .
+
+ex:ComponentY_MaintenanceMid1
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle1 .
+
+ex:ComponentY_MaintenanceEnd1
+    ocp:endsCycle      ex:ComponentY_MaintenanceCycle1 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle1 .
+
+# Cycle 2 membership and boundaries
+ex:ComponentY_MaintenanceStart2
+    ocp:startsCycle    ex:ComponentY_MaintenanceCycle2 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle2 .
+
+ex:ComponentY_MaintenanceEnd2
+    ocp:endsCycle      ex:ComponentY_MaintenanceCycle2 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle2 .
+
+
+# ------------------------------------------------------------------------------
+# 4) Integration into ComponentY_OperationPhase
+# ------------------------------------------------------------------------------
+
+# All maintenance instants occur during the operation phase of ComponentY:
+#   ComponentY_OperationPhase:
+#       start: ex:ComponentY_OperationStart (2026-02-16T00:00Z)
+#       end:   ex:ComponentY_LifecycleEnd   (2027-11-30T23:59:00Z)
+
+ex:ComponentY_OperationPhase
+    ocp:containsInstant ex:ComponentY_MaintenanceStart1 ,
+                        ex:ComponentY_MaintenanceMid1 ,
+                        ex:ComponentY_MaintenanceEnd1 ,
+                        ex:ComponentY_MaintenanceStart2 ,
+                        ex:ComponentY_MaintenanceEnd2 .
+
+ex:ComponentY_MaintenanceStart1 ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceMid1   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceEnd1   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceStart2 ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceEnd2   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+
+
+# ------------------------------------------------------------------------------
+# 5) Optional ordering between maintenance cycles
+# ------------------------------------------------------------------------------
+
+# Maintenance cycle 1 clearly happens before cycle 2
+ex:ComponentY_MaintenanceCycle1 ocp:beginsBefore ex:ComponentY_MaintenanceCycle2 .
+ex:ComponentY_MaintenanceCycle1 ocp:endsBefore   ex:ComponentY_MaintenanceCycle2 .
+
+ex:ComponentY_MaintenanceCycle2 ocp:beginsAfter  ex:ComponentY_MaintenanceCycle1 .
+ex:ComponentY_MaintenanceCycle2 ocp:endsAfter    ex:ComponentY_MaintenanceCycle1 .

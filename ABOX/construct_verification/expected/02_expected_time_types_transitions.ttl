@@ -1,0 +1,4 @@
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:MyTransition a time:Instant , time:TemporalEntity .

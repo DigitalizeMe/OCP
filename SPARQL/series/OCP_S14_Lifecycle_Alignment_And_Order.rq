@@ -1,0 +1,31 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+
+SELECT ?a ?b ?rel WHERE {
+  {
+    ?a ocp:beginsWith ?b .
+    BIND("beginsWith" AS ?rel)
+  }
+  UNION {
+    ?a ocp:endsWith ?b .
+    BIND("endsWith" AS ?rel)
+  }
+  UNION {
+    ?a ocp:beginsBefore ?b .
+    BIND("beginsBefore" AS ?rel)
+  }
+  UNION {
+    ?a ocp:beginsAfter ?b .
+    BIND("beginsAfter" AS ?rel)
+  }
+  UNION {
+    ?a ocp:endsBefore ?b .
+    BIND("endsBefore" AS ?rel)
+  }
+  UNION {
+    ?a ocp:endsAfter ?b .
+    BIND("endsAfter" AS ?rel)
+  }
+}
+ORDER BY ?a ?b ?rel
+
+

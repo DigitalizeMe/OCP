@@ -1,0 +1,4 @@
+@prefix ex: <http://example.org/ocp_nachweis#> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+
+ex:Plain ocp:belongsToPhase ex:PhB .

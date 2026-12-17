@@ -1,0 +1,8 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:MyProcess a ocp:Process ;
+    ocp:hasProcessID "P-002" .
+ex:MyPhase a ocp:Phase ;
+    ocp:isInProcess ex:MyProcess .
+ex:MyInstant ocp:belongsToPhase ex:MyPhase .

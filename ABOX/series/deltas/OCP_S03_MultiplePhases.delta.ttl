@@ -1,0 +1,70 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S03_MultiplePhases
+# Goal:
+#   - Introduce multiple ocp:Phase instances as consecutive time intervals.
+#   - Reuse existing instants from S01 where meaningful.
+#   - Demonstrates:
+#       * Multiple phases with realistic, chronologically ordered timestamps.
+#       * Mixed use of actual and estimated beginnings/ends.
+#   - ex:ProductDevelopmentProcess from S02, extended across the phases.
+#   - The actual process end is the actual end of market introduction.
+#   - ocp:containsPhase and ocp:belongsToProcess on each phase.
+# ====================================================================================
+
+ex:AcquisitionEnd a time:Instant ;
+    ocp:hasEstimatedTime "2025-03-10T17:00:00Z"^^xsd:dateTime .
+
+ex:AcquisitionEnd_Act a time:Instant ;
+    ocp:hasActualTime "2025-03-15T17:15:00Z"^^xsd:dateTime .
+
+ex:AcquisitionPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    ocp:hasActualBeginning ex:AcquisitionStart_Act ;
+    ocp:hasActualEnd ex:AcquisitionEnd_Act ;
+    ocp:hasEstimatedBeginning ex:AcquisitionStart ;
+    ocp:hasEstimatedEnd ex:AcquisitionEnd .
+
+ex:AcquisitionStart a time:Instant ;
+    ocp:hasEstimatedTime "2025-02-10T09:00:00Z"^^xsd:dateTime .
+
+ex:AcquisitionStart_Act a time:Instant ;
+    ocp:hasActualTime "2025-02-10T09:30:00Z"^^xsd:dateTime .
+
+ex:GoLive_Act a time:Instant ;
+    ocp:hasActualTime "2025-12-10T08:00:00Z"^^xsd:dateTime .
+
+ex:MarketIntroductionPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    ocp:hasActualBeginning ex:GoLive_Act ;
+    ocp:hasActualEnd ex:MarketIntroductionEnd_Act ;
+    ocp:hasEstimatedBeginning ex:GoLive ;
+    ocp:hasEstimatedEnd ex:MarketIntroductionEnd .
+
+ex:ProductionEnd a time:Instant ;
+    ocp:hasEstimatedTime "2025-08-25T16:00:00Z"^^xsd:dateTime .
+
+ex:ProductionEnd_Act a time:Instant ;
+    ocp:hasActualTime "2025-08-30T16:30:00Z"^^xsd:dateTime .
+
+ex:ProductionPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    ocp:hasActualBeginning ex:ProductionStartActual ;
+    ocp:hasActualEnd ex:ProductionEnd_Act ;
+    ocp:hasEstimatedBeginning ex:ProductionStartPlanned ;
+    ocp:hasEstimatedEnd ex:ProductionEnd .
+
+ex:ProductionStartActual a time:Instant ;
+    ocp:hasActualTime "2025-06-03T08:30:00Z"^^xsd:dateTime .
+
+ex:MarketIntroductionEnd_Act a time:Instant ;
+    ocp:hasActualTime "2026-03-05T12:00:00Z"^^xsd:dateTime .
+
+ex:ProductDevelopmentProcess ocp:containsPhase ex:AcquisitionPhase,
+        ex:MarketIntroductionPhase,
+        ex:ProductionPhase ;
+    ocp:hasActualEnd ex:MarketIntroductionEnd_Act .

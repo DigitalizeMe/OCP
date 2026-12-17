@@ -1,0 +1,42 @@
+[
+  {
+    "instant": "http://example.org/AcquisitionEnd_Act",
+    "phase": "http://example.org/AcquisitionPhase",
+    "time": "2025-03-15T17:15:00+00:00"
+  },
+  {
+    "instant": "http://example.org/AcquisitionStart_Act",
+    "phase": "http://example.org/AcquisitionPhase",
+    "time": "2025-02-10T09:30:00+00:00"
+  },
+  {
+    "instant": "http://example.org/GoLive_Act",
+    "phase": "http://example.org/MarketIntroductionPhase",
+    "time": "2025-12-10T08:00:00+00:00"
+  },
+  {
+    "instant": "http://example.org/MarketIntroductionEnd_Act",
+    "phase": "http://example.org/MarketIntroductionPhase",
+    "time": "2026-03-05T12:00:00+00:00"
+  },
+  {
+    "instant": "http://example.org/PlanningApproval_Act",
+    "phase": "http://example.org/PlanningPhase",
+    "time": "2025-02-03T15:00:00+00:00"
+  },
+  {
+    "instant": "http://example.org/ProductionEnd_Act",
+    "phase": "http://example.org/ProductionPhase",
+    "time": "2025-08-30T16:30:00+00:00"
+  },
+  {
+    "instant": "http://example.org/ProductionStartActual",
+    "phase": "http://example.org/ProductionPhase",
+    "time": "2025-06-03T08:30:00+00:00"
+  },
+  {
+    "instant": "http://example.org/ProjectKickoff_Act",
+    "phase": "http://example.org/PlanningPhase",
+    "time": "2025-01-12T09:30:00+00:00"
+  }
+]

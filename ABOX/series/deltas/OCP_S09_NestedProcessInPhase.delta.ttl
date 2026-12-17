@@ -1,0 +1,100 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S09_NestedProcessInPhase
+# Goal:
+#   - Introduce a nested ocp:Process inside an existing phase (AcquisitionPhase).
+#   - Demonstrates:
+#       * ocp:Process with its own phases
+#       * ocp:containsPhase    (Process → Phase)
+#       * ocp:belongsToProcess (Phase → Process)
+#       * ocp:isInPhase        (Process → Phase)
+#       * ocp:containsProcess  (Phase → Process)
+#   - All intervals are chosen to lie completely within AcquisitionPhase.
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Instants for the nested market analysis process
+# ------------------------------------------------------------------------------
+
+# Start and end of the problem identification sub-phase
+# AcquisitionPhase runs (actual) from 2025-02-10T09:30Z to 2025-03-15T17:15Z
+# We place this sub-phase well inside that window.
+ex:ProblemIdentificationStart a time:Instant ;
+    ocp:hasActualTime "2025-02-11T09:00:00Z"^^xsd:dateTime .
+
+ex:ProblemIdentificationEnd a time:Instant ;
+    ocp:hasActualTime "2025-02-20T17:00:00Z"^^xsd:dateTime .
+
+# Start and end of the product design sub-phase
+ex:ProductDesignStart a time:Instant ;
+    ocp:hasActualTime "2025-02-21T09:30:00Z"^^xsd:dateTime .
+
+ex:ProductDesignEnd a time:Instant ;
+    ocp:hasActualTime "2025-03-05T16:30:00Z"^^xsd:dateTime .
+
+
+# ------------------------------------------------------------------------------
+# 2) Phases of the nested market analysis process
+# ------------------------------------------------------------------------------
+
+# ProblemIdentificationPhase:
+#   - represents the early analysis of customer needs and market problems
+ex:ProblemIdentificationPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProblemIdentificationStart ;
+    ocp:hasActualEnd       ex:ProblemIdentificationEnd .
+
+# ProductDesignPhase:
+#   - represents the conceptual design of the product based on the identified problems
+ex:ProductDesignPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProductDesignStart ;
+    ocp:hasActualEnd       ex:ProductDesignEnd .
+
+
+# ------------------------------------------------------------------------------
+# 3) MarketAnalysisProcess nested inside AcquisitionPhase
+# ------------------------------------------------------------------------------
+
+# The MarketAnalysisProcess:
+#   - is a dedicated process for market and customer analysis
+#   - is nested inside AcquisitionPhase (isInPhase / containsProcess)
+#   - contains two phases:
+#       * ProblemIdentificationPhase
+#       * ProductDesignPhase
+#   - its interval is defined to fully cover both phases
+ex:MarketAnalysisProcess a ocp:Process ;
+    ocp:hasProcessID "MAP-001" ;
+    ocp:isInPhase    ex:AcquisitionPhase ;
+    ocp:containsPhase ex:ProblemIdentificationPhase ,
+                      ex:ProductDesignPhase ;
+    ocp:hasActualBeginning ex:ProblemIdentificationStart ;
+    ocp:hasActualEnd       ex:ProductDesignEnd .
+
+# Link the nested process back to the AcquisitionPhase
+ex:AcquisitionPhase ocp:containsProcess ex:MarketAnalysisProcess .
+
+# Link the phases back to their owning process
+ex:ProblemIdentificationPhase ocp:belongsToProcess ex:MarketAnalysisProcess .
+ex:ProductDesignPhase         ocp:belongsToProcess ex:MarketAnalysisProcess .
+
+
+# ------------------------------------------------------------------------------
+# 4) Optional: link instants to their phases for completeness
+# ------------------------------------------------------------------------------
+
+ex:ProblemIdentificationPhase
+    ocp:containsInstant ex:ProblemIdentificationStart ,
+                        ex:ProblemIdentificationEnd .
+
+ex:ProblemIdentificationStart ocp:belongsToPhase ex:ProblemIdentificationPhase .
+ex:ProblemIdentificationEnd   ocp:belongsToPhase ex:ProblemIdentificationPhase .
+
+ex:ProductDesignPhase
+    ocp:containsInstant ex:ProductDesignStart ,
+                        ex:ProductDesignEnd .
+
+ex:ProductDesignStart ocp:belongsToPhase ex:ProductDesignPhase .
+ex:ProductDesignEnd   ocp:belongsToPhase ex:ProductDesignPhase .

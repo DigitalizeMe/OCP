@@ -1,0 +1,16 @@
+@prefix ex: <http://example.org/ocp_failcases#> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# A Transition must not use ocp:belongsToPhase. startsPhase and endsPhase stay allowed.
+
+ex:P a ocp:Process ; ocp:hasProcessID "transition-phase" ; ocp:containsPhase ex:Ph .
+ex:Ph a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:Begin ; ocp:hasActualEnd ex:End .
+ex:Begin a time:Instant ; ocp:startsPhase ex:Ph ;
+    ocp:hasActualTime "2025-01-01T08:00:00Z"^^xsd:dateTime .
+ex:End a time:Instant ;
+    ocp:hasActualTime "2025-06-01T17:00:00Z"^^xsd:dateTime .
+ex:Bad a ocp:Transition ; ocp:belongsToProcess ex:P ; ocp:belongsToPhase ex:Ph ;
+    ocp:hasActualTime "2025-03-01T12:00:00Z"^^xsd:dateTime .

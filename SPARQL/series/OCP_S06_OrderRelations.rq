@@ -1,0 +1,16 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?interval ?beginsWith ?start1 ?start2 ?endsAfter ?end1 ?end2 WHERE {
+  ?interval ocp:hasActualBeginning/ocp:hasActualTime ?start1 .
+  OPTIONAL {
+    ?interval ocp:beginsWith ?beginsWith .
+    ?beginsWith ocp:hasActualBeginning/ocp:hasActualTime ?start2 .
+  }
+  OPTIONAL {
+    ?interval ocp:endsAfter ?endsAfter .
+    ?interval ocp:hasActualEnd/ocp:hasActualTime ?end1 .
+    ?endsAfter ocp:hasActualEnd/ocp:hasActualTime ?end2 .
+  }
+}
+ORDER BY ?interval

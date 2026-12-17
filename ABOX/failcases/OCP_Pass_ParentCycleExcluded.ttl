@@ -1,0 +1,56 @@
+@prefix ex: <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix ould: <https://w3id.org/cmod/ould#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Parent cycle number 11 is exempt from uniqueness and from the n, n+1 order.
+# Seven child cycles numbered 1 to 7 stay in the same process and stay ordered.
+# The highest child cycle number among 1 through 7 would be 7. ocp:hasCycleNumber stays 11.
+# The TBox comment on ocp:hasCycleNumber describes a parent cycle as the maximum among its children.
+# SHACL does not check that maximum. This ABox keeps the marker 11.
+ex:Proc a ocp:Process ; ocp:hasProcessID "P2-PARENT-CYCLE" ; ocp:containsPhase ex:Ph .
+ex:Ph a ocp:Phase ; ocp:belongsToProcess ex:Proc ;
+    ocp:hasActualBeginning ex:T0 ; ocp:hasActualEnd ex:T8 .
+ex:ParentEnt a ould:UpdatableEntity ; ould:hasChronologyEntry ex:CParent .
+ex:CParent a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 11 ;
+    ocp:hasActualBeginning ex:PS ; ocp:hasActualEnd ex:PE .
+ex:PS a time:Instant ; ocp:hasActualTime "2025-09-01T08:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:PE a time:Instant ; ocp:hasActualTime "2025-09-01T12:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:T0 a time:Instant ; ocp:hasActualTime "2025-09-01T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:T8 a time:Instant ; ocp:hasActualTime "2025-09-07T18:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child1 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C1 .
+ex:C1 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 1 ;
+    ocp:hasActualBeginning ex:S1 ; ocp:hasActualEnd ex:E1 .
+ex:S1 a time:Instant ; ocp:hasActualTime "2025-09-01T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E1 a time:Instant ; ocp:hasActualTime "2025-09-01T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child2 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C2 .
+ex:C2 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 2 ;
+    ocp:hasActualBeginning ex:S2 ; ocp:hasActualEnd ex:E2 .
+ex:S2 a time:Instant ; ocp:hasActualTime "2025-09-02T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E2 a time:Instant ; ocp:hasActualTime "2025-09-02T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child3 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C3 .
+ex:C3 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 3 ;
+    ocp:hasActualBeginning ex:S3 ; ocp:hasActualEnd ex:E3 .
+ex:S3 a time:Instant ; ocp:hasActualTime "2025-09-03T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E3 a time:Instant ; ocp:hasActualTime "2025-09-03T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child4 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C4 .
+ex:C4 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 4 ;
+    ocp:hasActualBeginning ex:S4 ; ocp:hasActualEnd ex:E4 .
+ex:S4 a time:Instant ; ocp:hasActualTime "2025-09-04T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E4 a time:Instant ; ocp:hasActualTime "2025-09-04T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child5 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C5 .
+ex:C5 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 5 ;
+    ocp:hasActualBeginning ex:S5 ; ocp:hasActualEnd ex:E5 .
+ex:S5 a time:Instant ; ocp:hasActualTime "2025-09-05T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E5 a time:Instant ; ocp:hasActualTime "2025-09-05T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child6 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C6 .
+ex:C6 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 6 ;
+    ocp:hasActualBeginning ex:S6 ; ocp:hasActualEnd ex:E6 .
+ex:S6 a time:Instant ; ocp:hasActualTime "2025-09-06T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E6 a time:Instant ; ocp:hasActualTime "2025-09-06T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:Child7 a ould:UpdatableEntity ; ould:hasParent ex:ParentEnt ; ould:hasChronologyEntry ex:C7 .
+ex:C7 a ocp:Cycle ; ocp:belongsToProcess ex:Proc ; ocp:hasCycleNumber 7 ;
+    ocp:hasActualBeginning ex:S7 ; ocp:hasActualEnd ex:E7 .
+ex:S7 a time:Instant ; ocp:hasActualTime "2025-09-07T09:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .
+ex:E7 a time:Instant ; ocp:hasActualTime "2025-09-07T16:00:00Z"^^xsd:dateTime ; ocp:belongsToPhase ex:Ph .

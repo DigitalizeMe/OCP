@@ -1,0 +1,16 @@
+[
+  {
+    "component": "http://example.org/ComponentY",
+    "cycle": "http://example.org/ComponentY_MaintenanceCycle1",
+    "endTime": "2026-06-01T12:00:00+00:00",
+    "num": "1",
+    "startTime": "2026-06-01T08:00:00+00:00"
+  },
+  {
+    "component": "http://example.org/ComponentY",
+    "cycle": "http://example.org/ComponentY_MaintenanceCycle2",
+    "endTime": "2027-03-10T12:00:00+00:00",
+    "num": "2",
+    "startTime": "2027-03-10T08:00:00+00:00"
+  }
+]

@@ -1,0 +1,36 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+
+SELECT ?process ?a ?b ?rel WHERE {
+  ?process a ocp:Process .
+  {
+    ?a ocp:beginsBefore ?b .
+    BIND("beginsBefore" AS ?rel)
+  }
+  UNION
+  {
+    ?a ocp:beginsAfter ?b .
+    BIND("beginsAfter" AS ?rel)
+  }
+  UNION
+  {
+    ?a ocp:endsBefore ?b .
+    BIND("endsBefore" AS ?rel)
+  }
+  UNION
+  {
+    ?a ocp:endsAfter ?b .
+    BIND("endsAfter" AS ?rel)
+  }
+  # tie the relation to its process, so that each relation appears once
+  {
+    ?process ocp:containsPhase ?a .
+  }
+  UNION
+  {
+    ?a ocp:isInPhase ?outerPhase .
+    ?process ocp:containsPhase ?outerPhase .
+  }
+}
+ORDER BY ?process ?a ?b ?rel
+
+

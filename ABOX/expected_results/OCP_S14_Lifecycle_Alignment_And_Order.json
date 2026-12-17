@@ -1,0 +1,192 @@
+[
+  {
+    "a": "http://example.org/AcquisitionPhase",
+    "b": "http://example.org/MarketAnalysisProcess",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/AcquisitionPhase",
+    "b": "http://example.org/MarketAnalysisProcess",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/AcquisitionPhase",
+    "b": "http://example.org/PlanningPhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/AcquisitionPhase",
+    "b": "http://example.org/PlanningPhase",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/AcquisitionPhase",
+    "b": "http://example.org/ProductionPhase",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/AcquisitionPhase",
+    "b": "http://example.org/ProductionPhase",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/ComponentY_Lifecycle",
+    "b": "http://example.org/ProductX_ActiveUsePhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/ComponentY_Lifecycle",
+    "b": "http://example.org/ProductX_ActiveUsePhase",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/ComponentY_Lifecycle",
+    "b": "http://example.org/ProductX_Lifecycle",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/ComponentY_Lifecycle",
+    "b": "http://example.org/ProductX_Lifecycle",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/MarketAnalysisProcess",
+    "b": "http://example.org/AcquisitionPhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/MarketAnalysisProcess",
+    "b": "http://example.org/AcquisitionPhase",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/MarketAnalysisProcess",
+    "b": "http://example.org/ProblemIdentificationPhase",
+    "rel": "beginsWith"
+  },
+  {
+    "a": "http://example.org/MarketAnalysisProcess",
+    "b": "http://example.org/ProductDesignPhase",
+    "rel": "endsWith"
+  },
+  {
+    "a": "http://example.org/MarketIntroductionPhase",
+    "b": "http://example.org/ProductionPhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/MarketIntroductionPhase",
+    "b": "http://example.org/ProductionPhase",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/PlanningPhase",
+    "b": "http://example.org/AcquisitionPhase",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/PlanningPhase",
+    "b": "http://example.org/AcquisitionPhase",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/ProblemIdentificationPhase",
+    "b": "http://example.org/ProductDesignPhase",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/ProblemIdentificationPhase",
+    "b": "http://example.org/ProductDesignPhase",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/ProductDesignPhase",
+    "b": "http://example.org/ProblemIdentificationPhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/ProductDesignPhase",
+    "b": "http://example.org/ProblemIdentificationPhase",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/ProductDevelopmentProcess",
+    "b": "http://example.org/MarketIntroductionPhase",
+    "rel": "endsWith"
+  },
+  {
+    "a": "http://example.org/ProductDevelopmentProcess",
+    "b": "http://example.org/PlanningPhase",
+    "rel": "beginsWith"
+  },
+  {
+    "a": "http://example.org/ProductDevelopmentProcess",
+    "b": "http://example.org/ProductX_ConceptPhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/ProductDevelopmentProcess",
+    "b": "http://example.org/ProductX_Lifecycle",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/ProductDevelopmentProcess",
+    "b": "http://example.org/ProductX_Lifecycle",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/ProductX_ActiveUsePhase",
+    "b": "http://example.org/ComponentY_Lifecycle",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/ProductX_ActiveUsePhase",
+    "b": "http://example.org/ComponentY_Lifecycle",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/ProductX_ConceptPhase",
+    "b": "http://example.org/ProductDevelopmentProcess",
+    "rel": "endsBefore"
+  },
+  {
+    "a": "http://example.org/ProductX_Lifecycle",
+    "b": "http://example.org/ProductDevelopmentProcess",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/ProductX_Lifecycle",
+    "b": "http://example.org/ProductDevelopmentProcess",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/ProductX_Lifecycle",
+    "b": "http://example.org/ProductX_ActiveUsePhase",
+    "rel": "endsWith"
+  },
+  {
+    "a": "http://example.org/ProductX_Lifecycle",
+    "b": "http://example.org/ProductX_ConceptPhase",
+    "rel": "beginsWith"
+  },
+  {
+    "a": "http://example.org/ProductionPhase",
+    "b": "http://example.org/AcquisitionPhase",
+    "rel": "beginsAfter"
+  },
+  {
+    "a": "http://example.org/ProductionPhase",
+    "b": "http://example.org/AcquisitionPhase",
+    "rel": "endsAfter"
+  },
+  {
+    "a": "http://example.org/ProductionPhase",
+    "b": "http://example.org/MarketIntroductionPhase",
+    "rel": "beginsBefore"
+  },
+  {
+    "a": "http://example.org/ProductionPhase",
+    "b": "http://example.org/MarketIntroductionPhase",
+    "rel": "endsBefore"
+  }
+]

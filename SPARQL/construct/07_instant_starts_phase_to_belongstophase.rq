@@ -1,0 +1,25 @@
+# OCP CONSTRUCT: startsPhase -> belongsToPhase
+# Documented derivation rule.
+# A Transition, including every subclass, is never part of a phase and is skipped.
+# The subclass path is visible only when the OCP and OCCP TBoxes are in the query graph.
+# The runner adds those TBoxes for this query. The constructed graph does not contain them.
+# Skip the instant only when it already belongs to a phase of the same specific class.
+# ocp:Phase, time:Interval and time:TemporalEntity do not count as that class.
+# An instant that ends one phase class and starts another therefore receives both belongsToPhase triples.
+# The result does not depend on whether 08 has already run.
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX time: <http://www.w3.org/2006/time#>
+CONSTRUCT {
+  ?instant ocp:belongsToPhase ?phase .
+}
+WHERE {
+  ?instant ocp:startsPhase ?phase .
+  FILTER NOT EXISTS { ?instant a/rdfs:subClassOf* ocp:Transition }
+  FILTER NOT EXISTS {
+    ?instant ocp:belongsToPhase ?anyPhase .
+    ?phase a ?phaseClass .
+    ?anyPhase a ?phaseClass .
+    FILTER(?phaseClass != ocp:Phase && ?phaseClass != time:Interval && ?phaseClass != time:TemporalEntity)
+  }
+}

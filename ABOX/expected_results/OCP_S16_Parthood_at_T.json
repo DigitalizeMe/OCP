@@ -1,0 +1,29 @@
+[
+  {
+    "assertion": "http://example.org/Parthood_ProductX_ComponentY",
+    "endTime": "2026-08-31T23:59:00+00:00",
+    "member": "http://example.org/ComponentY",
+    "startTime": "2026-02-01T00:00:00+00:00",
+    "t": "2026-06-01T12:00:00+00:00",
+    "validDuring": "http://example.org/ComponentY_InProductX",
+    "whole": "http://example.org/ProductX"
+  },
+  {
+    "assertion": "http://example.org/Parthood_ProductX_ComponentY",
+    "endTime": "2026-08-31T23:59:00+00:00",
+    "member": "http://example.org/ComponentY",
+    "startTime": "2026-02-01T00:00:00+00:00",
+    "t": "2026-08-31T23:59:00+00:00",
+    "validDuring": "http://example.org/ComponentY_InProductX",
+    "whole": "http://example.org/ProductX"
+  },
+  {
+    "assertion": "http://example.org/Parthood_ProductZ_ComponentY",
+    "endTime": "2027-11-30T23:59:00+00:00",
+    "member": "http://example.org/ComponentY",
+    "startTime": "2026-10-01T00:00:00+00:00",
+    "t": "2027-01-15T12:00:00+00:00",
+    "validDuring": "http://example.org/ComponentY_InProductZ",
+    "whole": "http://example.org/ProductZ"
+  }
+]

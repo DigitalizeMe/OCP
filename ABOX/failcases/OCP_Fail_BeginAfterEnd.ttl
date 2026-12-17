@@ -1,0 +1,58 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Fail_BeginAfterEnd
+# Goal: A cycle and a process whose beginning is after the end (OCP-S-05).
+# Severity is Violation. Equality would be allowed. The phase has no bounds, so containment stays silent.
+# Control: ex:OkProc and ex:OkCycle are ordered and must not be reported.
+# ex:OkCycle has an estimated beginning and an estimated end.
+# Those targets carry only ocp:hasEstimatedTime.
+# The actual bounds of ex:OrderProc and ex:OrderCycle use separate instants and keep their hit pattern.
+# ====================================================================================
+
+ex:Early a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:Early_Act a time:Instant ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:Late a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:Late_Act a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:OrderProc a ocp:Process ;
+    ocp:hasProcessID "order-reversed" ;
+    ocp:containsPhase ex:OrderPhase ;
+    ocp:hasActualBeginning ex:Late_Act ;
+    ocp:hasActualEnd ex:Early_Act .
+
+ex:OrderPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:OrderProc .
+
+ex:OrderCycle a ocp:Cycle ;
+    ocp:belongsToProcess ex:OrderProc ;
+    ocp:hasCycleNumber 1 ;
+    ocp:hasActualBeginning ex:Late_Act ;
+    ocp:hasActualEnd ex:Early_Act .
+
+ex:OkProc a ocp:Process ;
+    ocp:hasProcessID "order-ok" ;
+    ocp:containsPhase ex:OkPhase ;
+    ocp:hasActualBeginning ex:Early_Act ;
+    ocp:hasActualEnd ex:Late_Act .
+
+ex:OkPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:OkProc ;
+    ocp:hasActualBeginning ex:Early_Act ;
+    ocp:hasActualEnd ex:Late_Act .
+
+ex:OkCycle a ocp:Cycle ;
+    ocp:belongsToProcess ex:OkProc ;
+    ocp:hasCycleNumber 1 ;
+    ocp:hasEstimatedBeginning ex:Early ;
+    ocp:hasEstimatedEnd ex:Late .

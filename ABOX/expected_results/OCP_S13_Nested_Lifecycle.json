@@ -1,0 +1,22 @@
+[
+  {
+    "childLifecycle": "http://example.org/ComponentY_Lifecycle",
+    "childPhase": "http://example.org/ComponentY_InstallationPhase",
+    "childPhaseEnd": "2026-02-15T17:00:00+00:00",
+    "childPhaseStart": "2026-02-01T08:00:00+00:00",
+    "parentLifecycle": "http://example.org/ProductX_Lifecycle",
+    "parentPhase": "http://example.org/ProductX_ActiveUsePhase",
+    "parentPhaseEnd": "2028-12-31T23:59:59+00:00",
+    "parentPhaseStart": "2025-12-10T08:00:00+00:00"
+  },
+  {
+    "childLifecycle": "http://example.org/ComponentY_Lifecycle",
+    "childPhase": "http://example.org/ComponentY_OperationPhase",
+    "childPhaseEnd": "2027-11-30T23:59:00+00:00",
+    "childPhaseStart": "2026-02-16T00:00:00+00:00",
+    "parentLifecycle": "http://example.org/ProductX_Lifecycle",
+    "parentPhase": "http://example.org/ProductX_ActiveUsePhase",
+    "parentPhaseEnd": "2028-12-31T23:59:59+00:00",
+    "parentPhaseStart": "2025-12-10T08:00:00+00:00"
+  }
+]

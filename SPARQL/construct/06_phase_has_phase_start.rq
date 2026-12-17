@@ -1,0 +1,45 @@
+# OCP CONSTRUCT: authoritative earliest ocp:hasPhaseStart.
+# Closes gaps using documented derivation rules.
+# ocp:hasPhaseStart is not the inverse of ocp:startsPhase.
+# Derivation rule: among instants with ocp:startsPhase, choose the earliest ocp:hasActualTime.
+# If no starter has an actual time, choose the earliest ocp:hasEstimatedTime.
+# If several instants share that time, choose the lexicographically smallest IRI.
+# This lexicographically smallest IRI tie rule is the confirmed derivation rule.
+# An asserted ocp:hasPhaseStart is left unchanged.
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+CONSTRUCT {
+  ?phase ocp:hasPhaseStart ?instant .
+}
+WHERE {
+  {
+    ?instant ocp:startsPhase ?phase ;
+             ocp:hasActualTime ?thisTime .
+    FILTER NOT EXISTS {
+      ?other ocp:startsPhase ?phase ;
+             ocp:hasActualTime ?otherTime .
+      FILTER(
+        ?otherTime < ?thisTime
+        || (?otherTime = ?thisTime && STR(?other) < STR(?instant))
+      )
+    }
+  }
+  UNION
+  {
+    ?instant ocp:startsPhase ?phase ;
+             ocp:hasEstimatedTime ?thisTime .
+    FILTER NOT EXISTS {
+      ?anyActual ocp:startsPhase ?phase ;
+                 ocp:hasActualTime ?ignored .
+    }
+    FILTER NOT EXISTS {
+      ?other ocp:startsPhase ?phase ;
+             ocp:hasEstimatedTime ?otherTime .
+      FILTER(
+        ?otherTime < ?thisTime
+        || (?otherTime = ?thisTime && STR(?other) < STR(?instant))
+      )
+    }
+  }
+  FILTER NOT EXISTS { ?phase ocp:hasPhaseStart ?existing }
+}

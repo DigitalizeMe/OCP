@@ -1,0 +1,142 @@
+# OCP CONSTRUCT: OCCP instants -> time:Instant and time:TemporalEntity (optional; requires OCCP TBox).
+# Closes gaps using documented derivation rules.
+# Each missing type is written on its own, even when the other type is already present.
+PREFIX occp: <https://w3id.org/cmod/occp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+CONSTRUCT {
+  ?x a ?missingType .
+}
+WHERE {
+  {
+    ?x a ?occpInstantClass .
+    # Note: This query requires the OCCP ontology. Skip when using OCP only.
+    # Complete list of all occp classes under time:Instant (derived from OCCP_TBOX)
+    FILTER(?occpInstantClass IN (
+      occp:BeginOfTenderingProcess,
+      occp:BeginningOfPlanning,
+      occp:CompletionOfConstruction,
+      occp:CompletionOfDeconstruction,
+      occp:CompletionOfPlanning,
+      occp:ConstructionAcceptance,
+      occp:ConstructionCompletion,
+      occp:ConstructionStart,
+      occp:DamageDetection,
+      occp:DamageObservation,
+      occp:DamageRepair,
+      occp:DataProcurement,
+      occp:DeconstructionCompletion,
+      occp:DeconstructionStart,
+      occp:DefectElimCompletion,
+      occp:DefectElimStart,
+      occp:DesignLifeEnd,
+      occp:DesignLifeStart,
+      occp:EditAfterSubmissionToReview,
+      occp:EditBeforeSubmissionToReview,
+      occp:ExistenceEnd,
+      occp:ExistenceStart,
+      occp:GeologicalEvent,
+      occp:InspectionExecution,
+      occp:IrregularInspection,
+      occp:LoadEvent,
+      occp:MaintenanceCompletion,
+      occp:MaintenanceFail,
+      occp:MaintenanceStart,
+      occp:NewComponent,
+      occp:NextMaintenance,
+      occp:NextRegularInspection,
+      occp:PhaseA_Planning_Instant,
+      occp:PhaseB_Review_Instant,
+      occp:PhaseC_Construction_Instant,
+      occp:PhaseD_Usage_Instant,
+      occp:PhaseE_Warranty_Instant,
+      occp:PhaseF_DesignLife_Instant,
+      occp:PhaseG_Inspection_Instant,
+      occp:PhaseH_SpecialEvents_Instant,
+      occp:PhaseJ_Maintenance_Instant,
+      occp:PhaseK_Damage_Instant,
+      occp:PhaseL_Repair_Instant,
+      occp:PhaseM_Deconstruction_Instant,
+      occp:PhaseX_Existence_Instant,
+      occp:RepairCompletion,
+      occp:RepairStart,
+      occp:ReviewApproval,
+      occp:ReviewRejection,
+      occp:ReviewStart,
+      occp:Submission,
+      occp:SubmissionToReview,
+      occp:UsageEnd,
+      occp:UsageStart,
+      occp:WarrantyEnd,
+      occp:WarrantyStart,
+      occp:WeatherEvent
+    ))
+    BIND(time:Instant AS ?missingType)
+    FILTER NOT EXISTS { ?x a time:Instant }
+  }
+  UNION
+  {
+    ?x a ?occpInstantClass .
+    # Note: This query requires the OCCP ontology. Skip when using OCP only.
+    FILTER(?occpInstantClass IN (
+      occp:BeginOfTenderingProcess,
+      occp:BeginningOfPlanning,
+      occp:CompletionOfConstruction,
+      occp:CompletionOfDeconstruction,
+      occp:CompletionOfPlanning,
+      occp:ConstructionAcceptance,
+      occp:ConstructionCompletion,
+      occp:ConstructionStart,
+      occp:DamageDetection,
+      occp:DamageObservation,
+      occp:DamageRepair,
+      occp:DataProcurement,
+      occp:DeconstructionCompletion,
+      occp:DeconstructionStart,
+      occp:DefectElimCompletion,
+      occp:DefectElimStart,
+      occp:DesignLifeEnd,
+      occp:DesignLifeStart,
+      occp:EditAfterSubmissionToReview,
+      occp:EditBeforeSubmissionToReview,
+      occp:ExistenceEnd,
+      occp:ExistenceStart,
+      occp:GeologicalEvent,
+      occp:InspectionExecution,
+      occp:IrregularInspection,
+      occp:LoadEvent,
+      occp:MaintenanceCompletion,
+      occp:MaintenanceFail,
+      occp:MaintenanceStart,
+      occp:NewComponent,
+      occp:NextMaintenance,
+      occp:NextRegularInspection,
+      occp:PhaseA_Planning_Instant,
+      occp:PhaseB_Review_Instant,
+      occp:PhaseC_Construction_Instant,
+      occp:PhaseD_Usage_Instant,
+      occp:PhaseE_Warranty_Instant,
+      occp:PhaseF_DesignLife_Instant,
+      occp:PhaseG_Inspection_Instant,
+      occp:PhaseH_SpecialEvents_Instant,
+      occp:PhaseJ_Maintenance_Instant,
+      occp:PhaseK_Damage_Instant,
+      occp:PhaseL_Repair_Instant,
+      occp:PhaseM_Deconstruction_Instant,
+      occp:PhaseX_Existence_Instant,
+      occp:RepairCompletion,
+      occp:RepairStart,
+      occp:ReviewApproval,
+      occp:ReviewRejection,
+      occp:ReviewStart,
+      occp:Submission,
+      occp:SubmissionToReview,
+      occp:UsageEnd,
+      occp:UsageStart,
+      occp:WarrantyEnd,
+      occp:WarrantyStart,
+      occp:WeatherEvent
+    ))
+    BIND(time:TemporalEntity AS ?missingType)
+    FILTER NOT EXISTS { ?x a time:TemporalEntity }
+  }
+}

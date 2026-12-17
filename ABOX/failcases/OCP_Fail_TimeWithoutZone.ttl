@@ -1,0 +1,35 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Fail_TimeWithoutZone
+# Goal: osh:TimeFormatShape requires xsd:dateTime in UTC with a trailing Z.
+# Covered properties: ocp:hasActualTime, ocp:hasEstimatedTime, time:inXSDDateTime, prov:generatedAtTime.
+# A non-UTC offset is a Violation. rdflib rewrites Z to +00:00, so the Z control must stay silent.
+# ====================================================================================
+
+ex:FailNoZoneActual a time:Instant ;
+    ocp:hasActualTime "2025-03-01T08:00:00"^^xsd:dateTime .
+
+ex:FailNoZoneEstimated a time:Instant ;
+    ocp:hasEstimatedTime "2025-03-02T08:00:00"^^xsd:dateTime .
+
+ex:FailOffset a time:Instant ;
+    ocp:hasActualTime "2025-03-01T09:00:00+01:00"^^xsd:dateTime .
+
+ex:FailUpdateTime a time:Instant ;
+    ocp:hasActualTime "2025-03-05T07:00:00Z"^^xsd:dateTime ;
+    time:inXSDDateTime "2025-03-05T08:00:00"^^xsd:dateTime .
+
+ex:FailGenerated prov:generatedAtTime "2025-03-06T08:00:00"^^xsd:dateTime .
+
+ex:FailBadDatatype prov:generatedAtTime "2025-03-07"^^xsd:date .
+
+ex:FailZoneOk a time:Instant ;
+    ocp:hasActualTime "2025-03-03T08:00:00Z"^^xsd:dateTime ;
+    ocp:hasEstimatedTime "2025-03-04T08:00:00Z"^^xsd:dateTime ;
+    time:inXSDDateTime "2025-03-08T08:00:00Z"^^xsd:dateTime ;
+    prov:generatedAtTime "2025-03-09T08:00:00Z"^^xsd:dateTime .

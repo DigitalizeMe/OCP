@@ -1,0 +1,10 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?process ?estStart ?actStart ?estEnd ?actEnd WHERE {
+  ?process a ocp:Process .
+  OPTIONAL { ?process ocp:hasEstimatedBeginning/ocp:hasEstimatedTime ?estStart }
+  OPTIONAL { ?process ocp:hasActualBeginning/ocp:hasActualTime ?actStart }
+  OPTIONAL { ?process ocp:hasEstimatedEnd/ocp:hasEstimatedTime ?estEnd }
+  OPTIONAL { ?process ocp:hasActualEnd/ocp:hasActualTime ?actEnd }
+}

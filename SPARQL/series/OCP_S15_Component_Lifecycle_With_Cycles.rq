@@ -1,0 +1,21 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?component ?cycle ?num ?startTime ?endTime WHERE {
+  ?component ocp:hasLifecycle ?lifecycle .
+  ?lifecycle a ocp:Lifecycle , ocp:Process .
+  ?cycle a ocp:Cycle ;
+         ocp:belongsToProcess ?lifecycle ;
+         ocp:hasCycleNumber ?num .
+  OPTIONAL {
+    ?startInst ocp:startsCycle ?cycle .
+    ?startInst ocp:hasActualTime ?startTime .
+  }
+  OPTIONAL {
+    ?endInst ocp:endsCycle ?cycle .
+    ?endInst ocp:hasActualTime ?endTime .
+  }
+}
+ORDER BY ?component ?cycle
+
+

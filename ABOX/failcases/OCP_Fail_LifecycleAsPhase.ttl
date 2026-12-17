@@ -1,0 +1,38 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Fail_LifecycleAsPhase
+# Goal: A resource typed only as ocp:Lifecycle and ocp:Phase, not as ocp:Process (OCP-S-06).
+# The disjoint shapes must report it. The series used to hide this by adding ocp:Process by hand.
+# ====================================================================================
+
+ex:LifeStart a time:Instant ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:LifeEnd a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:FailEntity a ocp:Phase ;
+    ocp:belongsToProcess ex:FailHull .
+
+ex:FailHull a ocp:Process ;
+    ocp:hasProcessID "life-hull" ;
+    ocp:containsPhase ex:FailLifecyclePhase , ex:FailEntity ;
+    ocp:hasActualBeginning ex:LifeStart ;
+    ocp:hasActualEnd ex:LifeEnd .
+
+ex:FailLifecyclePhase a ocp:Lifecycle , ocp:Phase ;
+    ocp:hasProcessID "life-as-phase" ;
+    ocp:lifecycleOf ex:FailEntity ;
+    ocp:containsPhase ex:FailInnerPhase ;
+    ocp:belongsToProcess ex:FailHull ;
+    ocp:hasActualBeginning ex:LifeStart ;
+    ocp:hasActualEnd ex:LifeEnd .
+
+ex:FailInnerPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:FailLifecyclePhase ;
+    ocp:hasActualBeginning ex:LifeStart ;
+    ocp:hasActualEnd ex:LifeEnd .

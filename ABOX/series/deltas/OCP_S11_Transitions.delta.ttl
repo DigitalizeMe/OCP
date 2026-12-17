@@ -1,0 +1,78 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S11_Transitions
+# Goal:
+#   - Introduce ocp:Transition as milestone-like events between phases.
+#   - Demonstrates:
+#       * ocp:Transition (subclass of time:Instant)
+#       * ocp:hasActualTime on transitions
+#       * ocp:belongsToProcess (Transition → Process)
+#       * time:after between transitions and relevant phase-end instants
+#   - All timestamps are consistent with the existing phase and process timeline.
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Transition from PlanningPhase to AcquisitionPhase
+# ------------------------------------------------------------------------------
+
+# PlanningPhase:
+#   - ends at ex:PlanningApproval (actual: 2025-02-03T15:00Z)
+# AcquisitionPhase:
+#   - starts at ex:AcquisitionStart (actual: 2025-02-10T09:30Z)
+#
+# The transition marks the formal handover from planning to acquisition.
+ex:PlanningToAcquisitionTransition a ocp:Transition ;
+    ocp:hasActualTime "2025-02-04T09:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:PlanningApproval_Act .
+
+
+# ------------------------------------------------------------------------------
+# 2) Transition from ProductionPhase to QualityManagementPhase
+# ------------------------------------------------------------------------------
+
+# ProductionPhase:
+#   - ends at ex:ProductionEnd (actual: 2025-08-30T16:30Z)
+# QualityManagementPhase:
+#   - begins at ex:QualityCheckStart1 (actual: 2025-09-02T09:00Z)
+#
+# The transition represents the handover of produced items into the QA pipeline.
+ex:ProductionToQualityTransition a ocp:Transition ;
+    ocp:hasActualTime "2025-09-01T08:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:ProductionEnd_Act .
+
+
+# ------------------------------------------------------------------------------
+# 3) Transition from QualityManagementPhase to MarketIntroductionPhase
+# ------------------------------------------------------------------------------
+
+# QualityManagementPhase:
+#   - ends at ex:QualityCheckApproval (actual: 2025-10-10T16:30Z)
+# MarketIntroductionPhase:
+#   - begins at ex:GoLive (actual: 2025-12-10T08:00Z)
+#
+# The transition symbolizes the internal release decision before Go-Live preparation.
+ex:QualityToMarketIntroTransition a ocp:Transition ;
+    ocp:hasActualTime "2025-11-15T10:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:QualityCheckApproval_Act .
+
+
+# ------------------------------------------------------------------------------
+# 4) Transition from MarketIntroductionPhase to the post-introduction phase
+# ------------------------------------------------------------------------------
+
+# MarketIntroductionPhase:
+#   - ends at ex:MarketIntroductionEnd (actual: 2026-03-05T12:00Z)
+#
+# The transition marks the end of the initial market introduction window and the
+# beginning of the subsequent long-term lifecycle (e.g., regular operations).
+ex:MarketIntroToProjectEndTransition a ocp:Transition ;
+    ocp:hasActualTime "2026-03-06T09:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:MarketIntroductionEnd_Act .

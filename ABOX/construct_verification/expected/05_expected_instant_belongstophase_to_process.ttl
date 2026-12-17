@@ -1,0 +1,4 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:MyInstant ocp:belongsToProcess ex:MyProcess .

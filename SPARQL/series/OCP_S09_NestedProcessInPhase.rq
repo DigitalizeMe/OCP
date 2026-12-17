@@ -1,0 +1,10 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+
+SELECT ?outerPhase ?process ?innerPhase WHERE {
+  ?process a ocp:Process ;
+           ocp:isInPhase ?outerPhase ;
+           ocp:containsPhase ?innerPhase .
+}
+ORDER BY ?outerPhase ?process ?innerPhase
+
+

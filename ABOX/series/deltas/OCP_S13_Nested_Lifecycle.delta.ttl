@@ -1,0 +1,125 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S13_Nested_Lifecycle
+# Goal:
+#   - Introduce a nested lifecycle for a component of ProductX.
+#   - Demonstrates:
+#       * Another ocp:Lifecycle as full ocp:Process (ComponentY_Lifecycle)
+#       * ocp:hasProcessID for the component lifecycle
+#       * Lifecycle-specific phases for the component
+#       * Nested lifecycle process embedded in a phase of another lifecycle
+#         via ocp:isInPhase / ocp:containsProcess
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Instants defining the lifecycle bounds of ComponentY
+# ------------------------------------------------------------------------------
+
+# ComponentY lifecycle:
+#   - starts after GoLive of ProductX (2025-12-10T08:00Z)
+#   - ends before the end of ProductX_Lifecycle (2028-12-31T23:59:59Z)
+#   - and fully inside ProductX_ActiveUsePhase (GoLive → ProductX_LifecycleEnd)
+
+ex:ComponentY_LifecycleStart a time:Instant ;
+    ocp:hasActualTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_LifecycleEnd a time:Instant ;
+    ocp:hasActualTime "2027-11-30T23:59:00Z"^^xsd:dateTime .
+
+
+# ------------------------------------------------------------------------------
+# 2) Component individual and its lifecycle as a process
+# ------------------------------------------------------------------------------
+
+ex:ComponentY a owl:Thing ;
+    ocp:hasLifecycle ex:ComponentY_Lifecycle .
+
+ex:ComponentY_Lifecycle a ocp:Lifecycle , ocp:Process ;
+    ocp:lifecycleOf        ex:ComponentY ;
+    ocp:hasProcessID       "LC-ComponentY-01" ;
+    ocp:hasActualBeginning ex:ComponentY_LifecycleStart ;
+    ocp:hasActualEnd       ex:ComponentY_LifecycleEnd .
+
+
+# ------------------------------------------------------------------------------
+# 3) Lifecycle-specific phases for ComponentY
+# ------------------------------------------------------------------------------
+
+# Installation phase of ComponentY:
+#   - starts with installation work shortly after lifecycle start
+#   - ends when installation is completed
+ex:ComponentY_InstallationPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ComponentY_InstallationStart ;
+    ocp:hasActualEnd       ex:ComponentY_InstallationEnd ;
+    ocp:belongsToProcess   ex:ComponentY_Lifecycle .
+
+# Operational / active use phase of ComponentY:
+#   - starts after installation
+#   - ends with the end of the component lifecycle
+ex:ComponentY_OperationPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ComponentY_OperationStart ;
+    ocp:hasActualEnd       ex:ComponentY_LifecycleEnd ;
+    ocp:belongsToProcess   ex:ComponentY_Lifecycle .
+
+
+# The component lifecycle process contains its own phases
+ex:ComponentY_Lifecycle
+    ocp:containsPhase ex:ComponentY_InstallationPhase ,
+                      ex:ComponentY_OperationPhase .
+
+
+# ------------------------------------------------------------------------------
+# 4) Instants for the component phases
+# ------------------------------------------------------------------------------
+
+# Installation phase instants
+ex:ComponentY_InstallationStart a time:Instant ;
+    ocp:hasActualTime "2026-02-01T08:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InstallationEnd a time:Instant ;
+    ocp:hasActualTime "2026-02-15T17:00:00Z"^^xsd:dateTime .
+
+# Operation phase start
+ex:ComponentY_OperationStart a time:Instant ;
+    ocp:hasActualTime "2026-02-16T00:00:00Z"^^xsd:dateTime .
+
+
+# Link instants to their phases (containment)
+ex:ComponentY_InstallationPhase
+    ocp:containsInstant ex:ComponentY_InstallationStart ,
+                        ex:ComponentY_InstallationEnd .
+
+ex:ComponentY_InstallationStart ocp:belongsToPhase ex:ComponentY_InstallationPhase .
+ex:ComponentY_InstallationEnd   ocp:belongsToPhase ex:ComponentY_InstallationPhase .
+
+ex:ComponentY_OperationPhase
+    ocp:containsInstant ex:ComponentY_OperationStart ,
+                        ex:ComponentY_LifecycleEnd .
+
+ex:ComponentY_OperationStart ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_LifecycleEnd   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+
+
+# ------------------------------------------------------------------------------
+# 5) Nested lifecycle embedding: ComponentY_Lifecycle inside ProductX_ActiveUsePhase
+# ------------------------------------------------------------------------------
+
+# ProductX_ActiveUsePhase (from S12) spans:
+#   - beginning: ex:GoLive                (2025-12-10T08:00Z)
+#   - end:       ex:ProductX_LifecycleEnd (2028-12-31T23:59:59Z)
+#
+# ComponentY_Lifecycle:
+#   - beginning: 2026-02-01T00:00Z
+#   - end:       2027-11-30T23:59:00Z
+#
+# Thus, the nested lifecycle lies completely inside ProductX_ActiveUsePhase.
+# We model this embedding with ocp:isInPhase / ocp:containsProcess.
+
+ex:ComponentY_Lifecycle ocp:isInPhase ex:ProductX_ActiveUsePhase .
+
+ex:ProductX_ActiveUsePhase ocp:containsProcess ex:ComponentY_Lifecycle .

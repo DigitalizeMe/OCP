@@ -1,0 +1,23 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# A second actual beginning via ocp:beginsWith, and a second actual end via ocp:endsWith.
+# The extra instants carry the same time as the direct bound, so the equality check stays silent.
+
+ex:P a ocp:Process ; ocp:hasProcessID "second-bound" ; ocp:containsPhase ex:PhStart, ex:PhEnd .
+ex:T0 a time:Instant ; ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:T0b a time:Instant ; ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+ex:T1 a time:Instant ; ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+ex:T1b a time:Instant ; ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PhStart a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:T0 ;
+    ocp:beginsWith ex:T0b ;
+    ocp:hasActualEnd ex:T1 .
+
+ex:PhEnd a ocp:Phase ; ocp:belongsToProcess ex:P ;
+    ocp:hasActualBeginning ex:T0 ;
+    ocp:hasActualEnd ex:T1 ;
+    ocp:endsWith ex:T1b .

@@ -1,0 +1,43 @@
+# OCP-Paketrunner. Keine CMA-Suiten. Pfade relativ zu --tree (Elternordner von OCP/).
+version: 1
+package_id: OCP
+
+ontologies:
+  OCP:
+    ns: "https://w3id.org/cmod/ocp#"
+    tbox: OCP/TBOX/OCP_TBOX.ttl
+    shapes: OCP/SHACL/OCP_SHACL-Shapes.ttl
+    imports: []
+  OCCP:
+    ns: "https://w3id.org/cmod/occp#"
+    tbox: OCCP/TBOX/OCCP_TBOX.ttl
+    shapes: OCCP/SHACL/OCCP_SHACL-Shapes.ttl
+    imports: [OCP]
+
+external_imports:
+  "http://www.w3.org/2006/time#": _runner/imports/time.ttl
+  "http://www.w3.org/ns/prov-o#": _runner/imports/prov-o.ttl
+  "http://purl.org/dc/terms/": _runner/imports/dcterms.ttl
+  "http://www.opengis.net/ont/geosparql": _runner/imports/geosparql.ttl
+
+validation_suites:
+  - id: OCP
+    folder: OCP/ABOX
+    include: [series/*.ttl, failcases/*.ttl, construct_verification/*.ttl]
+    pipeline: ocp
+    expectations: OCP/ABOX/expected_validation.csv
+    series: ABOX/series/SERIES.csv
+
+construct_verification:
+  - {id: OCP_construct, dir: OCP/ABOX/construct_verification, rq_dir: OCP/SPARQL/construct}
+
+query_suites:
+  - id: OCP_queries
+    per_abox: [OCP/ABOX/series/OCP_S*.ttl]
+    pair_by_prefix: "^OCP_S\\d+"
+    graph: {tboxes: [OCP], pipeline: ocp}
+    queries: [OCP/SPARQL/series/*.rq]
+    expected: {type: rowlist_json, dir: OCP/ABOX/expected_results, name: "{stem}.json"}
+
+pipeline_order_suites:
+  - {id: OCP_order, dir: OCP/SPARQL/construct, stems: [OCP_CMA_STEMS]}

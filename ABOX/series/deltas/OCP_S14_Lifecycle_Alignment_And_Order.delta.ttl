@@ -1,0 +1,112 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S14_Lifecycle_Alignment_And_Order
+# Goal:
+#   - Make the temporal relationships between lifecycles and processes explicit.
+#   - Demonstrates:
+#       * beginsBefore / beginsAfter / endsBefore / endsAfter
+#         between:
+#           - ProductX_Lifecycle and ProductDevelopmentProcess
+#           - ProductX_Lifecycle and ComponentY_Lifecycle
+#           - ComponentY_Lifecycle and ProductX_ActiveUsePhase
+#       * beginsWith / endsWith between ProductX_Lifecycle and its own phases
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Alignment: ProductX_Lifecycle with its own phases
+# ------------------------------------------------------------------------------
+
+# ProductX_Lifecycle:
+#   - actual beginning: ex:ProductX_LifecycleStart  (2024-12-15T00:00:00Z)
+#   - actual end:       ex:ProductX_LifecycleEnd    (2028-12-31T23:59:59Z)
+#
+# ProductX_ConceptPhase:
+#   - actual beginning: ex:ProductX_LifecycleStart
+#   - actual end:       ex:ProjectKickoff
+#
+# ProductX_ActiveUsePhase:
+#   - actual beginning: ex:GoLive
+#   - actual end:       ex:ProductX_LifecycleEnd
+#
+# For this to be precise, the Lifecycle can be aligned with its phases.
+
+# The lifecycle begins with its Concept phase
+ex:ProductX_Lifecycle ocp:beginsWith ex:ProductX_ConceptPhase .
+
+# The lifecycle ends with its ActiveUse phase
+ex:ProductX_Lifecycle ocp:endsWith ex:ProductX_ActiveUsePhase .
+
+
+# ------------------------------------------------------------------------------
+# 2) Order: ProductX_Lifecycle vs. ProductDevelopmentProcess
+# ------------------------------------------------------------------------------
+
+# ProductDevelopmentProcess:
+#   - actual beginning: ex:ProjectKickoff          (2025-01-12T09:30Z)
+#   - actual end:       ex:MarketIntroductionEnd   (2026-03-05T12:00Z)
+#
+# ProductX_Lifecycle:
+#   - begins before ProductDevelopmentProcess (LifecycleStart < ProjectKickoff)
+#   - ends after ProductDevelopmentProcess   (LifecycleEnd   > MarketIntroductionEnd)
+
+# Lifecycle starts before the product development process
+ex:ProductX_Lifecycle     ocp:beginsBefore ex:ProductDevelopmentProcess .
+ex:ProductDevelopmentProcess  ocp:beginsAfter  ex:ProductX_Lifecycle .
+
+# Lifecycle ends after the product development process
+ex:ProductX_Lifecycle     ocp:endsAfter   ex:ProductDevelopmentProcess .
+ex:ProductDevelopmentProcess  ocp:endsBefore  ex:ProductX_Lifecycle .
+
+
+# Additionally, we can make the transition phase between ConceptPhase and ProductDevelopmentProcess explicit:
+ex:ProductX_ConceptPhase  ocp:endsBefore  ex:ProductDevelopmentProcess .
+ex:ProductDevelopmentProcess  ocp:beginsAfter ex:ProductX_ConceptPhase .
+
+
+# ------------------------------------------------------------------------------
+# 3) Order: ComponentY_Lifecycle vs. ProductX_Lifecycle
+# ------------------------------------------------------------------------------
+
+# ComponentY_Lifecycle:
+#   - actual beginning: 2026-02-01T00:00Z
+#   - actual end:       2027-11-30T23:59Z
+#
+# ProductX_Lifecycle:
+#   - actual beginning: 2024-12-15T00:00Z
+#   - actual end:       2028-12-31T23:59:59Z
+#
+# ComponentY_Lifecycle is completely inside ProductX_Lifecycle.
+
+# ComponentY_Lifecycle begins after ProductX_Lifecycle
+ex:ComponentY_Lifecycle ocp:beginsAfter ex:ProductX_Lifecycle .
+
+# ComponentY_Lifecycle ends before ProductX_Lifecycle
+ex:ComponentY_Lifecycle ocp:endsBefore ex:ProductX_Lifecycle .
+
+
+# ------------------------------------------------------------------------------
+# 4) Order: ComponentY_Lifecycle vs. ProductX_ActiveUsePhase
+# ------------------------------------------------------------------------------
+
+# ProductX_ActiveUsePhase:
+#   - beginning: ex:GoLive                (2025-12-10T08:00Z)
+#   - end:       ex:ProductX_LifecycleEnd (2028-12-31T23:59:59Z)
+#
+# ComponentY_Lifecycle:
+#   - beginning: 2026-02-01T00:00Z
+#   - end:       2027-11-30T23:59:00Z
+#
+# ComponentY_Lifecycle is completely inside the ActiveUsePhase.
+
+# ComponentY_Lifecycle starts after the ActiveUsePhase begins
+ex:ComponentY_Lifecycle      ocp:beginsAfter ex:ProductX_ActiveUsePhase .
+ex:ProductX_ActiveUsePhase   ocp:beginsBefore ex:ComponentY_Lifecycle .
+
+# ComponentY_Lifecycle ends before the ActiveUsePhase ends
+ex:ComponentY_Lifecycle      ocp:endsBefore ex:ProductX_ActiveUsePhase .
+ex:ProductX_ActiveUsePhase   ocp:endsAfter  ex:ComponentY_Lifecycle .

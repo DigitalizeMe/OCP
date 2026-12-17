@@ -1,0 +1,11 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+
+SELECT ?assertion ?whole ?member ?validDuring WHERE {
+  ?assertion a ocp:ParthoodAssertion ;
+             ocp:whole ?whole ;
+             ocp:member ?member ;
+             ocp:validDuring ?validDuring .
+}
+ORDER BY ?assertion
+
+

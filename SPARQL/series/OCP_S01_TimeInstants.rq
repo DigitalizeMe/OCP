@@ -1,0 +1,11 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?instant ?estimated ?actual WHERE {
+  ?instant a time:Instant .
+  OPTIONAL { ?instant ocp:hasEstimatedTime ?estimated }
+  OPTIONAL { ?instant ocp:hasActualTime ?actual }
+}
+ORDER BY ?instant
+
+

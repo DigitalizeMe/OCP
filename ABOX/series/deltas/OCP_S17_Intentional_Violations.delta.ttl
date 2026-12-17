@@ -1,0 +1,85 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S17_Intentional_Violations
+# Goal:
+#   - Demonstrate how OCP + SHACL detects incorrect data.
+#   - All examples below are INTENTIONALLY INVALID and should produce violations.
+#   - Demonstrated violations:
+#       * Instant without any timestamp (InstantTimeShape)
+#       * Cycle without an end (osh:CycleEndShape)
+#       * Process with wrong/ambiguous phase affiliation (ProcessShape)
+#       * Phase with a beginning but without any end (PhaseTimeExistenceShape)
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Broken instant: no actual/estimated timestamp
+#    -> Violates: InstantTimeShape (must have at least one timestamp)
+# ------------------------------------------------------------------------------
+
+ex:BrokenInstant a time:Instant .
+    # INTENTIONAL ERROR:
+    #   No ocp:hasActualTime or ocp:hasEstimatedTime.
+    #   InstantTimeShape requires at least one xsd:dateTime timestamp.
+
+
+# ------------------------------------------------------------------------------
+# 2) Broken cycle: no end defined
+#    -> Violates: osh:CycleEndShape (must have at least one end: actual OR estimated)
+# ------------------------------------------------------------------------------
+
+# Reuse an existing instant as beginning (from S15), but omit any end.
+ex:BrokenCycle a ocp:Cycle ;
+    ocp:hasCycleNumber     99 ;
+    ocp:belongsToProcess   ex:ComponentY_Lifecycle ;
+    ocp:hasActualBeginning ex:ComponentY_MaintenanceStart1 .
+    # INTENTIONAL ERROR:
+    #   - No ocp:hasActualEnd
+    #   - No ocp:hasEstimatedEnd
+    #   osh:CycleEndShape requires at least one end instant.
+
+
+# ------------------------------------------------------------------------------
+# 3) Broken process: contains a phase that belongs to another process
+#    -> Violates: ProcessShape
+#         - missing hasProcessID
+#         - contained phase belongsToProcess a different process
+# ------------------------------------------------------------------------------
+
+# This process "steals" a phase that already belongs to ProductX_Lifecycle.
+ex:BrokenProcess a ocp:Process ;
+    ocp:containsPhase ex:ProductX_ConceptPhase .
+    # INTENTIONAL ERRORS:
+    #   1) No ocp:hasProcessID (ProcessShape: minCount = 1, maxCount = 1).
+    #   2) ex:ProductX_ConceptPhase already has:
+    #        ocp:belongsToProcess ex:ProductX_Lifecycle .
+    #      Therefore, the SPARQL constraint in ProcessShape complains that a
+    #      contained phase belongs to a different process.
+
+
+# ------------------------------------------------------------------------------
+# 4) Broken phase: has a beginning but no end
+#    -> Violates: PhaseTimeExistenceShape
+#       (Phase with actual beginning must have some kind of end)
+# ------------------------------------------------------------------------------
+
+# Instant for the start of the broken phase (this one is itself valid).
+ex:BrokenPhaseStart a time:Instant ;
+    ocp:hasActualTime "2026-01-01T08:00:00Z"^^xsd:dateTime .
+
+# Phase with an actual beginning, but no actual/estimated end and no endsWith.
+ex:BrokenPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    ocp:hasActualBeginning ex:BrokenPhaseStart .
+    # Process binding added (gold standard P04) so that only PhaseTimeExistenceShape fires
+    # (without it, osh:PhaseBelongsToProcessShape fired as a side violation).
+    # INTENTIONAL ERROR:
+    #   - No ocp:hasActualEnd
+    #   - No ocp:hasEstimatedEnd
+    #   - No ocp:endsWith
+    #   The PhaseTimeExistenceShape requires that a phase with an actual beginning
+    #   must also have some form of end (actual, estimated, or via endsWith).

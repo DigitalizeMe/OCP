@@ -1,0 +1,682 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S01_TimeInstants (carried over from previous series)
+# ====================================================================================
+
+ex:ProjectKickoff a time:Instant ;
+    ocp:hasEstimatedTime "2025-01-10T09:00:00Z"^^xsd:dateTime .
+
+ex:ProjectKickoff_Act a time:Instant ;
+    ocp:hasActualTime "2025-01-12T09:30:00Z"^^xsd:dateTime .
+
+ex:PlanningApproval a time:Instant ;
+    ocp:hasEstimatedTime "2025-02-01T00:00:00Z"^^xsd:dateTime .
+
+ex:PlanningApproval_Act a time:Instant ;
+    ocp:hasActualTime "2025-02-03T15:00:00Z"^^xsd:dateTime .
+
+ex:ProductionStartPlanned a time:Instant ;
+    ocp:hasEstimatedTime "2025-06-01T08:00:00Z"^^xsd:dateTime .
+
+ex:GoLive a time:Instant ;
+    ocp:hasEstimatedTime "2025-12-01T00:00:00Z"^^xsd:dateTime .
+
+
+# ====================================================================================
+# OCP_S02_FirstPhase (carried over from previous series)
+# ====================================================================================
+
+ex:PlanningPhase a ocp:Phase ;
+    ocp:hasEstimatedBeginning ex:ProjectKickoff ;
+    ocp:hasActualBeginning    ex:ProjectKickoff_Act ;
+    ocp:hasEstimatedEnd       ex:PlanningApproval ;
+    ocp:hasActualEnd          ex:PlanningApproval_Act .
+
+# ====================================================================================
+# OCP_S03_MultiplePhases (carried over from previous series)
+# ====================================================================================
+
+# GoLive_Act is new in S03. It is not part of the carried S01 block.
+ex:GoLive_Act a time:Instant ;
+    ocp:hasActualTime "2025-12-10T08:00:00Z"^^xsd:dateTime .
+
+ex:AcquisitionStart a time:Instant ;
+    ocp:hasEstimatedTime "2025-02-10T09:00:00Z"^^xsd:dateTime .
+
+ex:AcquisitionStart_Act a time:Instant ;
+    ocp:hasActualTime "2025-02-10T09:30:00Z"^^xsd:dateTime .
+
+ex:AcquisitionEnd a time:Instant ;
+    ocp:hasEstimatedTime "2025-03-10T17:00:00Z"^^xsd:dateTime .
+
+ex:AcquisitionEnd_Act a time:Instant ;
+    ocp:hasActualTime "2025-03-15T17:15:00Z"^^xsd:dateTime .
+
+ex:ProductionStartActual a time:Instant ;
+    ocp:hasActualTime "2025-06-03T08:30:00Z"^^xsd:dateTime .
+
+ex:ProductionEnd a time:Instant ;
+    ocp:hasEstimatedTime "2025-08-25T16:00:00Z"^^xsd:dateTime .
+
+ex:ProductionEnd_Act a time:Instant ;
+    ocp:hasActualTime "2025-08-30T16:30:00Z"^^xsd:dateTime .
+
+ex:MarketIntroductionEnd a time:Instant ;
+    ocp:hasEstimatedTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+ex:MarketIntroductionEnd_Act a time:Instant ;
+    ocp:hasActualTime "2026-03-05T12:00:00Z"^^xsd:dateTime .
+
+ex:AcquisitionPhase a ocp:Phase ;
+    ocp:hasEstimatedBeginning ex:AcquisitionStart ;
+    ocp:hasActualBeginning    ex:AcquisitionStart_Act ;
+    ocp:hasEstimatedEnd       ex:AcquisitionEnd ;
+    ocp:hasActualEnd          ex:AcquisitionEnd_Act .
+
+ex:ProductionPhase a ocp:Phase ;
+    ocp:hasEstimatedBeginning ex:ProductionStartPlanned ;
+    ocp:hasActualBeginning    ex:ProductionStartActual ;
+    ocp:hasEstimatedEnd       ex:ProductionEnd ;
+    ocp:hasActualEnd          ex:ProductionEnd_Act .
+
+ex:MarketIntroductionPhase a ocp:Phase ;
+    ocp:hasEstimatedBeginning ex:GoLive ;
+    ocp:hasActualBeginning    ex:GoLive_Act ;
+    ocp:hasEstimatedEnd       ex:MarketIntroductionEnd ;
+    ocp:hasActualEnd          ex:MarketIntroductionEnd_Act .
+
+
+# ====================================================================================
+# OCP_S04_FirstProcess (carried over from previous series)
+# ====================================================================================
+
+ex:ProductDevelopmentProcess a ocp:Process ;
+    ocp:hasProcessID "PDP-001" ;
+    ocp:hasEstimatedBeginning ex:ProjectKickoff ;
+    ocp:hasActualBeginning ex:ProjectKickoff_Act ;
+    ocp:hasEstimatedEnd ex:MarketIntroductionEnd ;
+    ocp:hasActualEnd ex:MarketIntroductionEnd_Act ;
+    ocp:containsPhase ex:PlanningPhase ,
+                      ex:AcquisitionPhase ,
+                      ex:ProductionPhase ,
+                      ex:MarketIntroductionPhase .
+
+ex:PlanningPhase            ocp:belongsToProcess ex:ProductDevelopmentProcess .
+ex:AcquisitionPhase         ocp:belongsToProcess ex:ProductDevelopmentProcess .
+ex:ProductionPhase          ocp:belongsToProcess ex:ProductDevelopmentProcess .
+ex:MarketIntroductionPhase  ocp:belongsToProcess ex:ProductDevelopmentProcess .
+
+
+# ====================================================================================
+# OCP_S05_ProcessInterval (carried over from previous series)
+# ====================================================================================
+
+ex:ProductDevelopmentProcess
+    ocp:hasEstimatedBeginning ex:ProjectKickoff ;
+    ocp:hasActualBeginning    ex:ProjectKickoff_Act ;
+    ocp:hasEstimatedEnd       ex:MarketIntroductionEnd ;
+    ocp:hasActualEnd          ex:MarketIntroductionEnd_Act .
+
+# ====================================================================================
+# OCP_S06_OrderRelations (carried over from previous series)
+# ====================================================================================
+
+ex:PlanningPhase ocp:beginsBefore ex:AcquisitionPhase .
+ex:AcquisitionPhase ocp:beginsAfter ex:PlanningPhase .
+ex:AcquisitionPhase ocp:beginsBefore ex:ProductionPhase .
+ex:ProductionPhase  ocp:beginsAfter  ex:AcquisitionPhase .
+ex:ProductionPhase ocp:beginsBefore ex:MarketIntroductionPhase .
+ex:MarketIntroductionPhase ocp:beginsAfter  ex:ProductionPhase .
+ex:PlanningPhase ocp:endsBefore ex:AcquisitionPhase .
+ex:AcquisitionPhase ocp:endsAfter ex:PlanningPhase .
+ex:AcquisitionPhase ocp:endsBefore ex:ProductionPhase .
+ex:ProductionPhase ocp:endsAfter ex:AcquisitionPhase .
+ex:ProductionPhase ocp:endsBefore ex:MarketIntroductionPhase .
+ex:MarketIntroductionPhase ocp:endsAfter ex:ProductionPhase .
+ex:ProductDevelopmentProcess ocp:beginsWith ex:PlanningPhase .
+ex:ProductDevelopmentProcess ocp:endsWith ex:MarketIntroductionPhase .
+
+
+# ====================================================================================
+# OCP_S07_InstantsInPhases (carried over from previous series)
+# ====================================================================================
+ex:PlanningPhase
+    ocp:containsInstant ex:ProjectKickoff_Act ,
+                        ex:PlanningApproval_Act .
+
+ex:ProjectKickoff_Act   ocp:belongsToPhase ex:PlanningPhase .
+ex:PlanningApproval_Act ocp:belongsToPhase ex:PlanningPhase .
+
+ex:AcquisitionPhase
+    ocp:containsInstant ex:AcquisitionStart_Act ,
+                        ex:AcquisitionEnd_Act .
+
+ex:AcquisitionStart_Act ocp:belongsToPhase ex:AcquisitionPhase .
+ex:AcquisitionEnd_Act   ocp:belongsToPhase ex:AcquisitionPhase .
+
+ex:ProductionPhase
+    ocp:containsInstant ex:ProductionStartPlanned ,
+                        ex:ProductionStartActual ,
+                        ex:ProductionEnd_Act .
+
+ex:ProductionStartPlanned ocp:belongsToPhase ex:ProductionPhase .
+ex:ProductionStartActual  ocp:belongsToPhase ex:ProductionPhase .
+ex:ProductionEnd_Act          ocp:belongsToPhase ex:ProductionPhase .
+
+ex:MarketIntroductionPhase
+    ocp:containsInstant ex:GoLive_Act ,
+                        ex:MarketIntroductionEnd_Act .
+
+ex:GoLive_Act               ocp:belongsToPhase ex:MarketIntroductionPhase .
+ex:MarketIntroductionEnd_Act ocp:belongsToPhase ex:MarketIntroductionPhase .
+
+
+# ====================================================================================
+# OCP_S08_CyclesAndQualityManagement (carried over from previous series)
+# ====================================================================================
+
+ex:QualityCheckStart1 a time:Instant ;
+    ocp:hasEstimatedTime "2025-09-01T09:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckStart1_Act a time:Instant ;
+    ocp:hasActualTime "2025-09-02T09:00:00Z"^^xsd:dateTime .
+
+ex:VisualQualityCheck1 a time:Instant ;
+    ocp:hasActualTime "2025-09-05T10:00:00Z"^^xsd:dateTime .
+
+ex:FunctionalQualityCheck1 a time:Instant ;
+    ocp:hasActualTime "2025-09-06T14:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckRejection1 a time:Instant ;
+    ocp:hasEstimatedTime "2025-09-08T16:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckRejection1_Act a time:Instant ;
+    ocp:hasActualTime "2025-09-07T16:30:00Z"^^xsd:dateTime .
+
+ex:QualityCheckStart2 a time:Instant ;
+    ocp:hasEstimatedTime "2025-10-01T09:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckStart2_Act a time:Instant ;
+    ocp:hasActualTime "2025-10-05T09:15:00Z"^^xsd:dateTime .
+
+ex:VisualQualityCheck2 a time:Instant ;
+    ocp:hasActualTime "2025-10-08T11:00:00Z"^^xsd:dateTime .
+
+ex:FunctionalQualityCheck2 a time:Instant ;
+    ocp:hasActualTime "2025-10-09T13:30:00Z"^^xsd:dateTime .
+
+ex:QualityCheckApproval a time:Instant ;
+    ocp:hasEstimatedTime "2025-10-15T16:00:00Z"^^xsd:dateTime .
+
+ex:QualityCheckApproval_Act a time:Instant ;
+    ocp:hasActualTime "2025-10-10T16:30:00Z"^^xsd:dateTime .
+
+
+ex:QualityManagementPhase a ocp:Phase ;
+    ocp:hasEstimatedBeginning ex:QualityCheckStart1 ;
+    ocp:hasActualBeginning    ex:QualityCheckStart1_Act ;
+    ocp:hasEstimatedEnd       ex:QualityCheckApproval ;
+    ocp:hasActualEnd          ex:QualityCheckApproval_Act ;
+    ocp:containsInstant       ex:QualityCheckStart1_Act ,
+                              ex:VisualQualityCheck1 ,
+                              ex:FunctionalQualityCheck1 ,
+                              ex:QualityCheckRejection1_Act ,
+                              ex:QualityCheckStart2_Act ,
+                              ex:VisualQualityCheck2 ,
+                              ex:FunctionalQualityCheck2 ,
+                              ex:QualityCheckApproval_Act .
+
+ex:QualityCheckStart1_Act       ocp:belongsToPhase ex:QualityManagementPhase .
+ex:VisualQualityCheck1      ocp:belongsToPhase ex:QualityManagementPhase .
+ex:FunctionalQualityCheck1  ocp:belongsToPhase ex:QualityManagementPhase .
+ex:QualityCheckRejection1_Act   ocp:belongsToPhase ex:QualityManagementPhase .
+ex:QualityCheckStart2_Act       ocp:belongsToPhase ex:QualityManagementPhase .
+ex:VisualQualityCheck2      ocp:belongsToPhase ex:QualityManagementPhase .
+ex:FunctionalQualityCheck2  ocp:belongsToPhase ex:QualityManagementPhase .
+ex:QualityCheckApproval_Act     ocp:belongsToPhase ex:QualityManagementPhase .
+
+
+ex:QualityCheckCycle1 a ocp:Cycle ;
+    ocp:hasCycleNumber        1 ;
+    ocp:belongsToProcess      ex:ProductDevelopmentProcess ;
+    ocp:hasEstimatedBeginning ex:QualityCheckStart1 ;
+    ocp:hasActualBeginning    ex:QualityCheckStart1_Act ;
+    ocp:hasEstimatedEnd       ex:QualityCheckRejection1 ;
+    ocp:hasActualEnd          ex:QualityCheckRejection1_Act .
+
+ex:QualityCheckCycle2 a ocp:Cycle ;
+    ocp:hasCycleNumber        2 ;
+    ocp:belongsToProcess      ex:ProductDevelopmentProcess ;
+    ocp:hasEstimatedBeginning ex:QualityCheckStart2 ;
+    ocp:hasActualBeginning    ex:QualityCheckStart2_Act ;
+    ocp:hasEstimatedEnd       ex:QualityCheckApproval ;
+    ocp:hasActualEnd          ex:QualityCheckApproval_Act .
+
+ex:QualityCheckStart1_Act      ocp:startsCycle    ex:QualityCheckCycle1 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle1 .
+
+ex:VisualQualityCheck1     ocp:belongsToCycle ex:QualityCheckCycle1 .
+ex:FunctionalQualityCheck1 ocp:belongsToCycle ex:QualityCheckCycle1 .
+
+ex:QualityCheckRejection1_Act  ocp:endsCycle      ex:QualityCheckCycle1 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle1 .
+
+ex:QualityCheckStart2_Act      ocp:startsCycle    ex:QualityCheckCycle2 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle2 .
+
+ex:VisualQualityCheck2     ocp:belongsToCycle ex:QualityCheckCycle2 .
+ex:FunctionalQualityCheck2 ocp:belongsToCycle ex:QualityCheckCycle2 .
+
+ex:QualityCheckApproval_Act    ocp:endsCycle      ex:QualityCheckCycle2 ;
+                           ocp:belongsToCycle ex:QualityCheckCycle2 .
+
+
+ex:ProductDevelopmentProcess ocp:containsPhase ex:QualityManagementPhase .
+ex:QualityManagementPhase ocp:belongsToProcess ex:ProductDevelopmentProcess .
+
+
+# ====================================================================================
+# OCP_S09_NestedProcessInPhase (carried over from previous series)
+# ====================================================================================
+
+ex:ProblemIdentificationStart a time:Instant ;
+    ocp:hasActualTime "2025-02-11T09:00:00Z"^^xsd:dateTime .
+
+ex:ProblemIdentificationEnd a time:Instant ;
+    ocp:hasActualTime "2025-02-20T17:00:00Z"^^xsd:dateTime .
+
+# Start and end of the product design sub-phase
+ex:ProductDesignStart a time:Instant ;
+    ocp:hasActualTime "2025-02-21T09:30:00Z"^^xsd:dateTime .
+
+ex:ProductDesignEnd a time:Instant ;
+    ocp:hasActualTime "2025-03-05T16:30:00Z"^^xsd:dateTime .
+
+
+ex:ProblemIdentificationPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProblemIdentificationStart ;
+    ocp:hasActualEnd       ex:ProblemIdentificationEnd .
+
+ex:ProductDesignPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProductDesignStart ;
+    ocp:hasActualEnd       ex:ProductDesignEnd .
+
+
+ex:MarketAnalysisProcess a ocp:Process ;
+    ocp:hasProcessID "MAP-001" ;
+    ocp:isInPhase    ex:AcquisitionPhase ;
+    ocp:containsPhase ex:ProblemIdentificationPhase ,
+                      ex:ProductDesignPhase ;
+    ocp:hasActualBeginning ex:ProblemIdentificationStart ;
+    ocp:hasActualEnd       ex:ProductDesignEnd .
+
+ex:AcquisitionPhase ocp:containsProcess ex:MarketAnalysisProcess .
+
+ex:ProblemIdentificationPhase ocp:belongsToProcess ex:MarketAnalysisProcess .
+ex:ProductDesignPhase         ocp:belongsToProcess ex:MarketAnalysisProcess .
+
+
+ex:ProblemIdentificationPhase
+    ocp:containsInstant ex:ProblemIdentificationStart ,
+                        ex:ProblemIdentificationEnd .
+
+ex:ProblemIdentificationStart ocp:belongsToPhase ex:ProblemIdentificationPhase .
+ex:ProblemIdentificationEnd   ocp:belongsToPhase ex:ProblemIdentificationPhase .
+
+ex:ProductDesignPhase
+    ocp:containsInstant ex:ProductDesignStart ,
+                        ex:ProductDesignEnd .
+
+ex:ProductDesignStart ocp:belongsToPhase ex:ProductDesignPhase .
+ex:ProductDesignEnd   ocp:belongsToPhase ex:ProductDesignPhase .
+
+
+# ====================================================================================
+# OCP_S10_OrderWithinNestedProcess (carried over from previous series)
+# ====================================================================================
+
+ex:ProblemIdentificationPhase ocp:beginsBefore ex:ProductDesignPhase .
+ex:ProblemIdentificationPhase ocp:endsBefore   ex:ProductDesignPhase .
+
+ex:ProductDesignPhase ocp:beginsAfter ex:ProblemIdentificationPhase .
+ex:ProductDesignPhase ocp:endsAfter   ex:ProblemIdentificationPhase .
+
+
+ex:MarketAnalysisProcess ocp:beginsWith ex:ProblemIdentificationPhase .
+ex:MarketAnalysisProcess ocp:endsWith ex:ProductDesignPhase .
+
+
+ex:AcquisitionPhase    ocp:beginsBefore ex:MarketAnalysisProcess .
+ex:MarketAnalysisProcess ocp:beginsAfter  ex:AcquisitionPhase .
+
+ex:AcquisitionPhase    ocp:endsAfter   ex:MarketAnalysisProcess .
+ex:MarketAnalysisProcess ocp:endsBefore  ex:AcquisitionPhase .
+
+
+# ====================================================================================
+# OCP_S11_Transitions (carried over from previous series)
+# ====================================================================================
+
+ex:PlanningToAcquisitionTransition a ocp:Transition ;
+    ocp:hasActualTime "2025-02-04T09:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:PlanningApproval_Act .
+
+ex:ProductionToQualityTransition a ocp:Transition ;
+    ocp:hasActualTime "2025-09-01T08:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:ProductionEnd_Act .
+
+ex:QualityToMarketIntroTransition a ocp:Transition ;
+    ocp:hasActualTime "2025-11-15T10:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:QualityCheckApproval_Act .
+
+
+ex:MarketIntroToProjectEndTransition a ocp:Transition ;
+    ocp:hasActualTime "2026-03-06T09:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToProcess ex:ProductDevelopmentProcess ;
+    time:after ex:MarketIntroductionEnd_Act .
+
+# ====================================================================================
+# OCP_S12_Lifecycle_As_Process (carried over from previous series)
+# ====================================================================================
+
+ex:ProductX_LifecycleStart a time:Instant ;
+    ocp:hasActualTime "2024-12-15T00:00:00Z"^^xsd:dateTime .
+
+ex:ProductX_LifecycleEnd a time:Instant ;
+    ocp:hasActualTime "2028-12-31T23:59:59Z"^^xsd:dateTime .
+
+ex:ProductX a owl:Thing ;
+    ocp:hasLifecycle ex:ProductX_Lifecycle .
+
+ex:ProductX_Lifecycle a ocp:Lifecycle , ocp:Process ;
+    ocp:lifecycleOf        ex:ProductX ;
+    ocp:hasProcessID       "LC-ProductX-01" ;
+    ocp:hasActualBeginning ex:ProductX_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProductX_LifecycleEnd .
+
+ex:ProductX_ConceptPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProductX_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProjectKickoff_Act ;
+    ocp:belongsToProcess   ex:ProductX_Lifecycle .
+
+ex:ProductX_ActiveUsePhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:GoLive_Act ;
+    ocp:hasActualEnd       ex:ProductX_LifecycleEnd ;
+    ocp:belongsToProcess   ex:ProductX_Lifecycle .
+
+ex:ProductX_Lifecycle
+    ocp:containsPhase ex:ProductX_ConceptPhase ,
+                      ex:ProductX_ActiveUsePhase .
+
+ex:ProductX_ConceptPhase
+    ocp:containsInstant ex:ProductX_LifecycleStart ,
+                        ex:ProjectKickoff_Act .
+
+ex:ProductX_LifecycleStart ocp:belongsToPhase ex:ProductX_ConceptPhase .
+ex:ProjectKickoff_Act          ocp:belongsToPhase ex:ProductX_ConceptPhase .
+
+ex:ProductX_ActiveUsePhase
+    ocp:containsInstant ex:GoLive_Act ,
+                        ex:ProductX_LifecycleEnd .
+
+ex:GoLive_Act                ocp:belongsToPhase ex:ProductX_ActiveUsePhase .
+ex:ProductX_LifecycleEnd ocp:belongsToPhase ex:ProductX_ActiveUsePhase .
+
+
+# ====================================================================================
+# OCP_S13_Nested_Lifecycle (carried over from previous series)
+# ====================================================================================
+
+ex:ComponentY_LifecycleStart a time:Instant ;
+    ocp:hasActualTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_LifecycleEnd a time:Instant ;
+    ocp:hasActualTime "2027-11-30T23:59:00Z"^^xsd:dateTime .
+
+ex:ComponentY a owl:Thing ;
+    ocp:hasLifecycle ex:ComponentY_Lifecycle .
+
+ex:ComponentY_Lifecycle a ocp:Lifecycle , ocp:Process ;
+    ocp:lifecycleOf        ex:ComponentY ;
+    ocp:hasProcessID       "LC-ComponentY-01" ;
+    ocp:hasActualBeginning ex:ComponentY_LifecycleStart ;
+    ocp:hasActualEnd       ex:ComponentY_LifecycleEnd .
+
+ex:ComponentY_InstallationPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ComponentY_InstallationStart ;
+    ocp:hasActualEnd       ex:ComponentY_InstallationEnd ;
+    ocp:belongsToProcess   ex:ComponentY_Lifecycle .
+
+ex:ComponentY_OperationPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ComponentY_OperationStart ;
+    ocp:hasActualEnd       ex:ComponentY_LifecycleEnd ;
+    ocp:belongsToProcess   ex:ComponentY_Lifecycle .
+
+ex:ComponentY_Lifecycle
+    ocp:containsPhase ex:ComponentY_InstallationPhase ,
+                      ex:ComponentY_OperationPhase .
+
+ex:ComponentY_InstallationStart a time:Instant ;
+    ocp:hasActualTime "2026-02-01T08:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InstallationEnd a time:Instant ;
+    ocp:hasActualTime "2026-02-15T17:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_OperationStart a time:Instant ;
+    ocp:hasActualTime "2026-02-16T00:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InstallationPhase
+    ocp:containsInstant ex:ComponentY_InstallationStart ,
+                        ex:ComponentY_InstallationEnd .
+
+ex:ComponentY_InstallationStart ocp:belongsToPhase ex:ComponentY_InstallationPhase .
+ex:ComponentY_InstallationEnd   ocp:belongsToPhase ex:ComponentY_InstallationPhase .
+
+ex:ComponentY_OperationPhase
+    ocp:containsInstant ex:ComponentY_OperationStart ,
+                        ex:ComponentY_LifecycleEnd .
+
+ex:ComponentY_OperationStart ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_LifecycleEnd   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+
+ex:ComponentY_Lifecycle ocp:isInPhase ex:ProductX_ActiveUsePhase .
+
+ex:ProductX_ActiveUsePhase ocp:containsProcess ex:ComponentY_Lifecycle .
+
+
+# ====================================================================================
+# OCP_S14_Lifecycle_Alignment_And_Order (carried over from previous series)
+# ====================================================================================
+
+ex:ProductX_Lifecycle ocp:beginsWith ex:ProductX_ConceptPhase .
+ex:ProductX_Lifecycle ocp:endsWith ex:ProductX_ActiveUsePhase .
+
+ex:ProductX_Lifecycle     ocp:beginsBefore ex:ProductDevelopmentProcess .
+ex:ProductDevelopmentProcess  ocp:beginsAfter  ex:ProductX_Lifecycle .
+
+ex:ProductX_Lifecycle     ocp:endsAfter   ex:ProductDevelopmentProcess .
+ex:ProductDevelopmentProcess  ocp:endsBefore  ex:ProductX_Lifecycle .
+
+ex:ProductX_ConceptPhase  ocp:endsBefore  ex:ProductDevelopmentProcess .
+ex:ProductDevelopmentProcess  ocp:beginsAfter ex:ProductX_ConceptPhase .
+
+ex:ComponentY_Lifecycle ocp:beginsAfter ex:ProductX_Lifecycle .
+
+ex:ComponentY_Lifecycle ocp:endsBefore ex:ProductX_Lifecycle .
+
+
+ex:ComponentY_Lifecycle      ocp:beginsAfter ex:ProductX_ActiveUsePhase .
+ex:ProductX_ActiveUsePhase   ocp:beginsBefore ex:ComponentY_Lifecycle .
+
+ex:ComponentY_Lifecycle      ocp:endsBefore ex:ProductX_ActiveUsePhase .
+ex:ProductX_ActiveUsePhase   ocp:endsAfter  ex:ComponentY_Lifecycle .
+
+
+# ====================================================================================
+# OCP_S15_Component_Lifecycle_With_Cycles (carried over from previous series)
+# ====================================================================================
+
+ex:ComponentY_MaintenanceStart1 a time:Instant ;
+    ocp:hasActualTime "2026-06-01T08:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceMid1 a time:Instant ;
+    ocp:hasActualTime "2026-06-01T10:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceEnd1 a time:Instant ;
+    ocp:hasActualTime "2026-06-01T12:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceStart2 a time:Instant ;
+    ocp:hasActualTime "2027-03-10T08:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceEnd2 a time:Instant ;
+    ocp:hasActualTime "2027-03-10T12:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_MaintenanceCycle1 a ocp:Cycle ;
+    ocp:hasCycleNumber        1 ;
+    ocp:belongsToProcess      ex:ComponentY_Lifecycle ;
+    ocp:hasActualBeginning    ex:ComponentY_MaintenanceStart1 ;
+    ocp:hasActualEnd          ex:ComponentY_MaintenanceEnd1 .
+
+ex:ComponentY_MaintenanceCycle2 a ocp:Cycle ;
+    ocp:hasCycleNumber        2 ;
+    ocp:belongsToProcess      ex:ComponentY_Lifecycle ;
+    ocp:hasActualBeginning    ex:ComponentY_MaintenanceStart2 ;
+    ocp:hasActualEnd          ex:ComponentY_MaintenanceEnd2 .
+
+ex:ComponentY_MaintenanceStart1
+    ocp:startsCycle    ex:ComponentY_MaintenanceCycle1 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle1 .
+
+ex:ComponentY_MaintenanceMid1
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle1 .
+
+ex:ComponentY_MaintenanceEnd1
+    ocp:endsCycle      ex:ComponentY_MaintenanceCycle1 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle1 .
+
+ex:ComponentY_MaintenanceStart2
+    ocp:startsCycle    ex:ComponentY_MaintenanceCycle2 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle2 .
+
+ex:ComponentY_MaintenanceEnd2
+    ocp:endsCycle      ex:ComponentY_MaintenanceCycle2 ;
+    ocp:belongsToCycle ex:ComponentY_MaintenanceCycle2 .
+
+ex:ComponentY_OperationPhase
+    ocp:containsInstant ex:ComponentY_MaintenanceStart1 ,
+                        ex:ComponentY_MaintenanceMid1 ,
+                        ex:ComponentY_MaintenanceEnd1 ,
+                        ex:ComponentY_MaintenanceStart2 ,
+                        ex:ComponentY_MaintenanceEnd2 .
+
+ex:ComponentY_MaintenanceStart1 ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceMid1   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceEnd1   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceStart2 ocp:belongsToPhase ex:ComponentY_OperationPhase .
+ex:ComponentY_MaintenanceEnd2   ocp:belongsToPhase ex:ComponentY_OperationPhase .
+
+ex:ComponentY_MaintenanceCycle1 ocp:beginsBefore ex:ComponentY_MaintenanceCycle2 .
+ex:ComponentY_MaintenanceCycle1 ocp:endsBefore   ex:ComponentY_MaintenanceCycle2 .
+
+ex:ComponentY_MaintenanceCycle2 ocp:beginsAfter  ex:ComponentY_MaintenanceCycle1 .
+ex:ComponentY_MaintenanceCycle2 ocp:endsAfter    ex:ComponentY_MaintenanceCycle1 .
+
+
+# ====================================================================================
+# OCP_S16_Parthood_Valid
+# Goal:
+#   - Demonstrate time-indexed parthood as a sequence of ocp:ParthoodAssertion.
+#   - Several assertions for the same member form a sequence. Their intervals
+#     do not overlap (CH05).
+#   - ComponentY is first a part of ProductX, then after removal a part of ProductZ.
+#   - Bounds use only ocp:hasActualTime. Each validDuring interval lies inside the
+#     lifecycles of the member and of the respective whole
+#     (osh:Parthood_ActualOnly_TimeConsistency, osh:ParthoodWithinLifecyclesWarning).
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# ProductZ and its lifecycle (new whole after removal from ProductX)
+# ------------------------------------------------------------------------------
+# ProductZ exists from 2026-09-01T00:00:00Z to 2028-06-30T23:59:59Z.
+# That interval covers the later parthood of ComponentY
+# (2026-10-01T00:00:00Z to 2027-11-30T23:59:00Z) and ends after ComponentY.
+
+ex:ProductZ_LifecycleStart a time:Instant ;
+    ocp:hasActualTime "2026-09-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ProductZ_LifecycleEnd a time:Instant ;
+    ocp:hasActualTime "2028-06-30T23:59:59Z"^^xsd:dateTime .
+
+ex:ProductZ a owl:Thing ;
+    ocp:hasLifecycle ex:ProductZ_Lifecycle .
+
+ex:ProductZ_Lifecycle a ocp:Lifecycle , ocp:Process ;
+    ocp:lifecycleOf        ex:ProductZ ;
+    ocp:hasProcessID       "LC-ProductZ-01" ;
+    ocp:hasActualBeginning ex:ProductZ_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProductZ_LifecycleEnd .
+
+ex:ProductZ_UsePhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProductZ_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProductZ_LifecycleEnd ;
+    ocp:belongsToProcess   ex:ProductZ_Lifecycle .
+
+ex:ProductZ_Lifecycle
+    ocp:containsPhase ex:ProductZ_UsePhase .
+
+ex:ProductZ_UsePhase
+    ocp:containsInstant ex:ProductZ_LifecycleStart ,
+                        ex:ProductZ_LifecycleEnd .
+
+ex:ProductZ_LifecycleStart ocp:belongsToPhase ex:ProductZ_UsePhase .
+ex:ProductZ_LifecycleEnd   ocp:belongsToPhase ex:ProductZ_UsePhase .
+
+
+# ------------------------------------------------------------------------------
+# 1) ComponentY is part of ProductX, then removed
+# ------------------------------------------------------------------------------
+# Interval: 2026-02-01T00:00:00Z to 2026-08-31T23:59:00Z.
+# Inside ComponentY_Lifecycle (2026-02-01T00:00:00Z to 2027-11-30T23:59:00Z)
+# and ProductX_Lifecycle (2024-12-15T00:00:00Z to 2028-12-31T23:59:59Z).
+# Beginning reuses ex:ComponentY_LifecycleStart from S13.
+
+ex:ComponentY_RemovedFromProductX a time:Instant ;
+    ocp:hasActualTime "2026-08-31T23:59:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InProductX a time:Interval ;
+    ocp:hasActualBeginning ex:ComponentY_LifecycleStart ;
+    ocp:hasActualEnd       ex:ComponentY_RemovedFromProductX .
+
+ex:Parthood_ProductX_ComponentY a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductX ;
+    ocp:member      ex:ComponentY ;
+    ocp:validDuring ex:ComponentY_InProductX .
+
+
+# ------------------------------------------------------------------------------
+# 2) After a transfer gap, ComponentY is part of ProductZ
+# ------------------------------------------------------------------------------
+# Interval: 2026-10-01T00:00:00Z to 2027-11-30T23:59:00Z.
+# Does not overlap the ProductX interval (gap 2026-09-01 to 2026-09-30).
+# Inside ComponentY_Lifecycle and ProductZ_Lifecycle.
+# End reuses ex:ComponentY_LifecycleEnd from S13.
+
+ex:ComponentY_InstalledInProductZ a time:Instant ;
+    ocp:hasActualTime "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InProductZ a time:Interval ;
+    ocp:hasActualBeginning ex:ComponentY_InstalledInProductZ ;
+    ocp:hasActualEnd       ex:ComponentY_LifecycleEnd .
+
+ex:Parthood_ProductZ_ComponentY a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductZ ;
+    ocp:member      ex:ComponentY ;
+    ocp:validDuring ex:ComponentY_InProductZ .

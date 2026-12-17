@@ -1,0 +1,22 @@
+[
+  {
+    "phase": "http://example.org/AcquisitionPhase",
+    "process": "http://example.org/ProductDevelopmentProcess",
+    "processID": "PDP-001"
+  },
+  {
+    "phase": "http://example.org/MarketIntroductionPhase",
+    "process": "http://example.org/ProductDevelopmentProcess",
+    "processID": "PDP-001"
+  },
+  {
+    "phase": "http://example.org/PlanningPhase",
+    "process": "http://example.org/ProductDevelopmentProcess",
+    "processID": "PDP-001"
+  },
+  {
+    "phase": "http://example.org/ProductionPhase",
+    "process": "http://example.org/ProductDevelopmentProcess",
+    "processID": "PDP-001"
+  }
+]

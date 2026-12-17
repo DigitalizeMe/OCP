@@ -1,0 +1,71 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S10_OrderWithinNestedProcess
+# Goal:
+#   - Refine the temporal ordering inside the nested MarketAnalysisProcess.
+#   - Demonstrates:
+#       * beginsBefore / endsBefore between phases of the same process
+#       * beginsWith / endsWith between a process and its contained phases
+#       * ordering between a containing phase (AcquisitionPhase) and the nested process
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Ordering between the phases of MarketAnalysisProcess
+# ------------------------------------------------------------------------------
+
+# ProblemIdentificationPhase clearly happens before ProductDesignPhase:
+#   ProblemIdentificationPhase:
+#       start: 2025-02-11T09:00Z
+#       end:   2025-02-20T17:00Z
+#   ProductDesignPhase:
+#       start: 2025-02-21T09:30Z
+#       end:   2025-03-05T16:30Z
+
+ex:ProblemIdentificationPhase ocp:beginsBefore ex:ProductDesignPhase .
+ex:ProblemIdentificationPhase ocp:endsBefore   ex:ProductDesignPhase .
+
+ex:ProductDesignPhase ocp:beginsAfter ex:ProblemIdentificationPhase .
+ex:ProductDesignPhase ocp:endsAfter   ex:ProblemIdentificationPhase .
+
+
+# ------------------------------------------------------------------------------
+# 2) Alignment between MarketAnalysisProcess and its phases
+# ------------------------------------------------------------------------------
+
+# MarketAnalysisProcess has:
+#   - actual beginning at ex:ProblemIdentificationStart  (2025-02-11T09:00Z)
+#   - actual end       at ex:ProductDesignEnd           (2025-03-05T16:30Z)
+#
+# These are exactly the start/end instants of the two contained phases, so we can
+# express this alignment using beginsWith / endsWith.
+
+# The process begins with the ProblemIdentificationPhase
+ex:MarketAnalysisProcess ocp:beginsWith ex:ProblemIdentificationPhase .
+
+# The process ends with the ProductDesignPhase
+ex:MarketAnalysisProcess ocp:endsWith ex:ProductDesignPhase .
+
+
+# ------------------------------------------------------------------------------
+# 3) Ordering between AcquisitionPhase and MarketAnalysisProcess
+# ------------------------------------------------------------------------------
+
+# AcquisitionPhase (actual):
+#   start: 2025-02-10T09:30Z  (ex:AcquisitionStart)
+#   end:   2025-03-15T17:15Z  (ex:AcquisitionEnd)
+#
+# MarketAnalysisProcess (actual):
+#   start: 2025-02-11T09:00Z  (ex:ProblemIdentificationStart)
+#   end:   2025-03-05T16:30Z  (ex:ProductDesignEnd)
+#
+# Thus, the AcquisitionPhase strictly starts before and ends after the nested process.
+
+ex:AcquisitionPhase    ocp:beginsBefore ex:MarketAnalysisProcess .
+ex:MarketAnalysisProcess ocp:beginsAfter  ex:AcquisitionPhase .
+
+ex:AcquisitionPhase    ocp:endsAfter   ex:MarketAnalysisProcess .
+ex:MarketAnalysisProcess ocp:endsBefore  ex:AcquisitionPhase .

@@ -1,0 +1,5 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:MyPhase a ocp:Phase .
+ex:MyInstant ocp:startsPhase ex:MyPhase .

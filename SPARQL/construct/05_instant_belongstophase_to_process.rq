@@ -1,0 +1,13 @@
+# OCP CONSTRUCT: belongsToPhase -> belongsToProcess (for Instant).
+# Closes gaps using documented derivation rules.
+# Reads ocp:belongsToProcess or its subproperty ocp:isInProcess on the phase. SPARQL does not follow that subproperty by itself.
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+CONSTRUCT {
+  ?instant ocp:belongsToProcess ?process .
+}
+WHERE {
+  ?instant ocp:belongsToPhase ?phase .
+  ?phase ocp:belongsToProcess|ocp:isInProcess ?process .
+  FILTER NOT EXISTS { ?instant ocp:belongsToProcess ?any }
+}

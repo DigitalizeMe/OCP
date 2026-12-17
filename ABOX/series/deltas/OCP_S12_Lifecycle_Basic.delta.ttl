@@ -1,0 +1,97 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S12_Lifecycle_As_Process
+# Goal:
+#   - Model a product lifecycle as a full ocp:Process (via ocp:Lifecycle).
+#   - Demonstrates:
+#       * ocp:Lifecycle as a specialized process
+#       * ocp:hasProcessID on the lifecycle
+#       * ocp:containsPhase / ocp:belongsToProcess for lifecycle-specific phases
+#       * ocp:hasActualBeginning / ocp:hasActualEnd on the lifecycle
+#       * ocp:hasLifecycle / ocp:lifecycleOf between a product individual and its lifecycle
+#   - The lifecycle interval:
+#       * starts before the project kickoff
+#       * ends long after the market introduction phase
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Instants defining the lifecycle bounds of ProductX
+# ------------------------------------------------------------------------------
+
+# Lifecycle begins before the formal project kickoff:
+#   - this can be interpreted as the first internal idea or concept stage
+ex:ProductX_LifecycleStart a time:Instant ;
+    ocp:hasActualTime "2024-12-15T00:00:00Z"^^xsd:dateTime .
+
+# Lifecycle ends well after the initial market introduction:
+#   - e.g. end of planned regular support period
+ex:ProductX_LifecycleEnd a time:Instant ;
+    ocp:hasActualTime "2028-12-31T23:59:59Z"^^xsd:dateTime .
+
+
+# ------------------------------------------------------------------------------
+# 2) Product individual and its lifecycle
+# ------------------------------------------------------------------------------
+
+# A concrete product that is developed within the ProductDevelopmentProcess.
+# (owl:Thing prefix should already be defined in the ontology context.)
+ex:ProductX a owl:Thing ;
+    ocp:hasLifecycle ex:ProductX_Lifecycle .
+
+# The lifecycle itself is modeled as a specialized process (ocp:Lifecycle ⊑ ocp:Process),
+# with its own process ID and lifecycle-specific phases.
+ex:ProductX_Lifecycle a ocp:Lifecycle , ocp:Process ;
+    ocp:lifecycleOf        ex:ProductX ;
+    ocp:hasProcessID       "LC-ProductX-01" ;
+    ocp:hasActualBeginning ex:ProductX_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProductX_LifecycleEnd .
+
+
+# ------------------------------------------------------------------------------
+# 3) Lifecycle-specific phases (high-level abstraction of the product's life)
+# ------------------------------------------------------------------------------
+
+# Concept / Pre-project phase:
+#   - from the first idea (lifecycle start) up to the formal project kickoff.
+ex:ProductX_ConceptPhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProductX_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProjectKickoff_Act ;
+    ocp:belongsToProcess   ex:ProductX_Lifecycle .
+
+# Active use / market presence phase:
+#   - from GoLive up to the end of the regular support period (lifecycle end).
+ex:ProductX_ActiveUsePhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:GoLive_Act ;
+    ocp:hasActualEnd       ex:ProductX_LifecycleEnd ;
+    ocp:belongsToProcess   ex:ProductX_Lifecycle .
+
+
+# The lifecycle process contains its own high-level phases:
+ex:ProductX_Lifecycle
+    ocp:containsPhase ex:ProductX_ConceptPhase ,
+                      ex:ProductX_ActiveUsePhase .
+
+
+# ------------------------------------------------------------------------------
+# 4) Optional: link lifecycle instants to their phases for completeness
+# ------------------------------------------------------------------------------
+
+ex:ProductX_ConceptPhase
+    ocp:containsInstant ex:ProductX_LifecycleStart ,
+                        ex:ProjectKickoff_Act .
+
+ex:ProductX_LifecycleStart ocp:belongsToPhase ex:ProductX_ConceptPhase .
+ex:ProjectKickoff_Act          ocp:belongsToPhase ex:ProductX_ConceptPhase .
+
+
+ex:ProductX_ActiveUsePhase
+    ocp:containsInstant ex:GoLive_Act ,
+                        ex:ProductX_LifecycleEnd .
+
+ex:GoLive_Act                ocp:belongsToPhase ex:ProductX_ActiveUsePhase .
+ex:ProductX_LifecycleEnd ocp:belongsToPhase ex:ProductX_ActiveUsePhase .

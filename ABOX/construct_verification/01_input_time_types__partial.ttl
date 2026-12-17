@@ -1,0 +1,7 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:OnlyInterval a ocp:Phase , time:Interval .
+ex:OnlyTemporal a ocp:Process , time:TemporalEntity .
+ex:LifecycleOnly a ocp:Lifecycle .

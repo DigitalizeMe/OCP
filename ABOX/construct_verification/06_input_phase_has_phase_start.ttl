@@ -1,0 +1,7 @@
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <http://example.org/ocp_nachweis#> .
+
+ex:MyPhase a ocp:Phase .
+ex:MyInstant ocp:startsPhase ex:MyPhase ;
+    ocp:hasActualTime "2025-01-01T08:00:00Z"^^xsd:dateTime .

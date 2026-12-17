@@ -1,0 +1,58 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Fail_CycleConsecutiveTimeOrder
+# Goal: Demonstrate SHACL violation for Consecutive Cycles Time Order constraint.
+# Rule: For two consecutive cycles (same process, CycleNumber(n+1) = CycleNumber(n) + 1),
+#       Start(n+1) must be strictly after end(n).
+# Intentional violation: Cycle2 starts at 2025-09-05, Cycle1 ends at 2025-09-07.
+# Expected: conforms = false (osh:CycleShape SPARQL constraint)
+# ====================================================================================
+
+# Process and Phase (minimal structure for ProcessShape)
+ex:FailProcess a ocp:Process ;
+    ocp:hasProcessID "FAIL-CYCLE-001" ;
+    ocp:containsPhase ex:FailPhase .
+
+ex:FailPhase a ocp:Phase ;
+    ocp:belongsToProcess ex:FailProcess ;
+    ocp:hasActualBeginning ex:FailStart1 ;
+    ocp:hasActualEnd ex:FailEnd2 ;
+    ocp:containsInstant ex:FailStart1 ,
+                        ex:FailEnd1 ,
+                        ex:FailStart2 ,
+                        ex:FailEnd2 .
+
+# Instants
+ex:FailStart1 a time:Instant ;
+    ocp:hasActualTime "2025-09-01T09:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToPhase ex:FailPhase .
+
+ex:FailEnd1 a time:Instant ;
+    ocp:hasActualTime "2025-09-07T16:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToPhase ex:FailPhase .
+
+ex:FailStart2 a time:Instant ;
+    ocp:hasActualTime "2025-09-05T09:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToPhase ex:FailPhase .
+# INTENTIONAL: FailStart2 (2025-09-05) is BEFORE FailEnd1 (2025-09-07)
+
+ex:FailEnd2 a time:Instant ;
+    ocp:hasActualTime "2025-09-10T16:00:00Z"^^xsd:dateTime ;
+    ocp:belongsToPhase ex:FailPhase .
+
+# Cycles (both belong to same process; Cycle2 starts before Cycle1 ends)
+ex:FailCycle1 a ocp:Cycle ;
+    ocp:hasCycleNumber 1 ;
+    ocp:belongsToProcess ex:FailProcess ;
+    ocp:hasActualBeginning ex:FailStart1 ;
+    ocp:hasActualEnd ex:FailEnd1 .
+
+ex:FailCycle2 a ocp:Cycle ;
+    ocp:hasCycleNumber 2 ;
+    ocp:belongsToProcess ex:FailProcess ;
+    ocp:hasActualBeginning ex:FailStart2 ;
+    ocp:hasActualEnd ex:FailEnd2 .

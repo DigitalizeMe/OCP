@@ -1,0 +1,31 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_Fail_ClosedChain2
+# Goal: A two-step closed chain Phase-Process-Phase.
+# Formerly dead for osh:ProcessSelfContainment, because ocp:containsProcess does not start at a process.
+# The alternating closed chain is reported by osh:ProcessSelfContainment and osh:ContainsProcessShape.
+# osh:MixedCycle_ProcessPhase is removed. osh:IsInProcessShape does not repeat the query.
+# Expected: Violation on the process and on the phase.
+# ====================================================================================
+
+ex:C2Start a time:Instant ;
+    ocp:hasActualTime "2025-01-01T00:00:00Z"^^xsd:dateTime .
+
+ex:C2End a time:Instant ;
+    ocp:hasActualTime "2025-06-01T00:00:00Z"^^xsd:dateTime .
+
+ex:Chain2Proc a ocp:Process ;
+    ocp:hasProcessID "chain2" ;
+    ocp:hasActualBeginning ex:C2Start ;
+    ocp:hasActualEnd ex:C2End ;
+    ocp:containsPhase ex:Chain2Phase .
+
+ex:Chain2Phase a ocp:Phase ;
+    ocp:belongsToProcess ex:Chain2Proc ;
+    ocp:containsProcess ex:Chain2Proc ;
+    ocp:hasActualBeginning ex:C2Start ;
+    ocp:hasActualEnd ex:C2End .

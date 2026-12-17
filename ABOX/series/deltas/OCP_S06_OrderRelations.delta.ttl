@@ -1,0 +1,72 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S06_OrderRelations
+# Goal:
+#   - Introduce explicit ordering relations between phases and process.
+#   - Demonstrates:
+#       * ocp:beginsBefore / ocp:beginsAfter / ocp:beginsWith
+#       * ocp:endsBefore   / ocp:endsAfter   / ocp:endsWith
+#   - All relations are consistent with the timestamps defined in S01–S05.
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# 1) Begin relations between phases
+# ------------------------------------------------------------------------------
+
+# PlanningPhase starts before AcquisitionPhase
+#   ProjectKickoff  (actual: 2025-01-12T09:30Z)
+#   AcquisitionStart(actual: 2025-02-10T09:30Z)
+ex:PlanningPhase ocp:beginsBefore ex:AcquisitionPhase .
+ex:AcquisitionPhase ocp:beginsAfter ex:PlanningPhase .
+
+# AcquisitionPhase starts before ProductionPhase
+#   AcquisitionStart       (2025-02-10T09:30Z)
+#   ProductionStartActual  (2025-06-03T08:30Z)
+ex:AcquisitionPhase ocp:beginsBefore ex:ProductionPhase .
+ex:ProductionPhase  ocp:beginsAfter  ex:AcquisitionPhase .
+
+# ProductionPhase starts before MarketIntroductionPhase
+#   ProductionStartActual     (2025-06-03T08:30Z)
+#   GoLive (start of MarketIntroductionPhase, actual: 2025-12-10T08:00Z)
+ex:ProductionPhase         ocp:beginsBefore ex:MarketIntroductionPhase .
+ex:MarketIntroductionPhase ocp:beginsAfter  ex:ProductionPhase .
+
+
+# ------------------------------------------------------------------------------
+# 2) End relations between phases
+# ------------------------------------------------------------------------------
+
+# PlanningPhase ends before AcquisitionPhase
+#   PlanningApproval (actual: 2025-02-03T15:00Z)
+#   AcquisitionEnd   (actual: 2025-03-15T17:15Z)
+ex:PlanningPhase   ocp:endsBefore ex:AcquisitionPhase .
+ex:AcquisitionPhase ocp:endsAfter ex:PlanningPhase .
+
+# AcquisitionPhase ends before ProductionPhase
+#   AcquisitionEnd (actual: 2025-03-15T17:15Z)
+#   ProductionEnd  (actual: 2025-08-30T16:30Z)
+ex:AcquisitionPhase ocp:endsBefore ex:ProductionPhase .
+ex:ProductionPhase  ocp:endsAfter  ex:AcquisitionPhase .
+
+# ProductionPhase ends before MarketIntroductionPhase
+#   ProductionEnd          (actual: 2025-08-30T16:30Z)
+#   MarketIntroductionEnd  (actual: 2026-03-05T12:00Z)
+ex:ProductionPhase         ocp:endsBefore ex:MarketIntroductionPhase .
+ex:MarketIntroductionPhase ocp:endsAfter  ex:ProductionPhase .
+
+
+# ------------------------------------------------------------------------------
+# 3) Alignment between process and phases (beginsWith / endsWith)
+# ------------------------------------------------------------------------------
+
+# The ProductDevelopmentProcess begins with the PlanningPhase:
+#   both start at ProjectKickoff (actual: 2025-01-12T09:30Z)
+ex:ProductDevelopmentProcess ocp:beginsWith ex:PlanningPhase .
+
+# The ProductDevelopmentProcess ends with the MarketIntroductionPhase:
+#   both end at MarketIntroductionEnd (actual: 2026-03-05T12:00Z)
+ex:ProductDevelopmentProcess ocp:endsWith ex:MarketIntroductionPhase .

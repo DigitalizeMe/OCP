@@ -1,0 +1,17 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ====================================================================================
+# OCP_S05_ProcessInterval
+# Goal:
+#   - Compare the planned and the actual process interval.
+#   - No new data. The bounds are already asserted in S02 and S03.
+#   - Planned beginning ex:ProjectKickoff is 2025-01-10T09:00:00Z.
+#     Actual beginning ex:ProjectKickoff_Act is 2025-01-12T09:30:00Z.
+#   - Planned end ex:MarketIntroductionEnd is 2026-03-01T00:00:00Z.
+#     Actual end ex:MarketIntroductionEnd_Act is 2026-03-05T12:00:00Z.
+# ====================================================================================
+
+# This step adds no new triples.

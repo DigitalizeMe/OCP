@@ -1,0 +1,10 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+
+SELECT ?process ?processID ?phase WHERE {
+  ?process a ocp:Process ;
+           ocp:hasProcessID ?processID ;
+           ocp:containsPhase ?phase .
+  ?phase a ocp:Phase ;
+         ocp:belongsToProcess ?process .
+}
+ORDER BY ?process ?phase

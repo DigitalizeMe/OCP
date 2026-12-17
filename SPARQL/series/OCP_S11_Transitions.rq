@@ -1,0 +1,12 @@
+PREFIX ocp: <https://w3id.org/cmod/ocp#>
+PREFIX time: <http://www.w3.org/2006/time#>
+
+SELECT ?transition ?process ?after ?tTime WHERE {
+  ?transition a ocp:Transition ;
+              ocp:belongsToProcess ?process ;
+              ocp:hasActualTime ?tTime ;
+              time:after ?after .
+}
+ORDER BY ?process ?tTime
+
+

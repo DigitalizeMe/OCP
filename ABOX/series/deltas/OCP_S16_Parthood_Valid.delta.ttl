@@ -1,0 +1,96 @@
+@prefix ex:   <http://example.org/> .
+@prefix ocp: <https://w3id.org/cmod/ocp#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# OCP_S16_Parthood_Valid
+# Goal:
+#   - Demonstrate time-indexed parthood as a sequence of ocp:ParthoodAssertion.
+#   - Several assertions for the same member form a sequence. Their intervals
+#     do not overlap (CH05).
+#   - ComponentY is first a part of ProductX, then after removal a part of ProductZ.
+#   - Bounds use only ocp:hasActualTime. Each validDuring interval lies inside the
+#     lifecycles of the member and of the respective whole
+#     (osh:Parthood_ActualOnly_TimeConsistency, osh:ParthoodWithinLifecyclesWarning).
+# ====================================================================================
+
+# ------------------------------------------------------------------------------
+# ProductZ and its lifecycle (new whole after removal from ProductX)
+# ------------------------------------------------------------------------------
+# ProductZ exists from 2026-09-01T00:00:00Z to 2028-06-30T23:59:59Z.
+# That interval covers the later parthood of ComponentY
+# (2026-10-01T00:00:00Z to 2027-11-30T23:59:00Z) and ends after ComponentY.
+
+ex:ProductZ_LifecycleStart a time:Instant ;
+    ocp:hasActualTime "2026-09-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ProductZ_LifecycleEnd a time:Instant ;
+    ocp:hasActualTime "2028-06-30T23:59:59Z"^^xsd:dateTime .
+
+ex:ProductZ a owl:Thing ;
+    ocp:hasLifecycle ex:ProductZ_Lifecycle .
+
+ex:ProductZ_Lifecycle a ocp:Lifecycle , ocp:Process ;
+    ocp:lifecycleOf        ex:ProductZ ;
+    ocp:hasProcessID       "LC-ProductZ-01" ;
+    ocp:hasActualBeginning ex:ProductZ_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProductZ_LifecycleEnd .
+
+ex:ProductZ_UsePhase a ocp:Phase ;
+    ocp:hasActualBeginning ex:ProductZ_LifecycleStart ;
+    ocp:hasActualEnd       ex:ProductZ_LifecycleEnd ;
+    ocp:belongsToProcess   ex:ProductZ_Lifecycle .
+
+ex:ProductZ_Lifecycle
+    ocp:containsPhase ex:ProductZ_UsePhase .
+
+ex:ProductZ_UsePhase
+    ocp:containsInstant ex:ProductZ_LifecycleStart ,
+                        ex:ProductZ_LifecycleEnd .
+
+ex:ProductZ_LifecycleStart ocp:belongsToPhase ex:ProductZ_UsePhase .
+ex:ProductZ_LifecycleEnd   ocp:belongsToPhase ex:ProductZ_UsePhase .
+
+
+# ------------------------------------------------------------------------------
+# 1) ComponentY is part of ProductX, then removed
+# ------------------------------------------------------------------------------
+# Interval: 2026-02-01T00:00:00Z to 2026-08-31T23:59:00Z.
+# Inside ComponentY_Lifecycle (2026-02-01T00:00:00Z to 2027-11-30T23:59:00Z)
+# and ProductX_Lifecycle (2024-12-15T00:00:00Z to 2028-12-31T23:59:59Z).
+# Beginning reuses ex:ComponentY_LifecycleStart from S13.
+
+ex:ComponentY_RemovedFromProductX a time:Instant ;
+    ocp:hasActualTime "2026-08-31T23:59:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InProductX a time:Interval ;
+    ocp:hasActualBeginning ex:ComponentY_LifecycleStart ;
+    ocp:hasActualEnd       ex:ComponentY_RemovedFromProductX .
+
+ex:Parthood_ProductX_ComponentY a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductX ;
+    ocp:member      ex:ComponentY ;
+    ocp:validDuring ex:ComponentY_InProductX .
+
+
+# ------------------------------------------------------------------------------
+# 2) After a transfer gap, ComponentY is part of ProductZ
+# ------------------------------------------------------------------------------
+# Interval: 2026-10-01T00:00:00Z to 2027-11-30T23:59:00Z.
+# Does not overlap the ProductX interval (gap 2026-09-01 to 2026-09-30).
+# Inside ComponentY_Lifecycle and ProductZ_Lifecycle.
+# End reuses ex:ComponentY_LifecycleEnd from S13.
+
+ex:ComponentY_InstalledInProductZ a time:Instant ;
+    ocp:hasActualTime "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+ex:ComponentY_InProductZ a time:Interval ;
+    ocp:hasActualBeginning ex:ComponentY_InstalledInProductZ ;
+    ocp:hasActualEnd       ex:ComponentY_LifecycleEnd .
+
+ex:Parthood_ProductZ_ComponentY a ocp:ParthoodAssertion ;
+    ocp:whole       ex:ProductZ ;
+    ocp:member      ex:ComponentY ;
+    ocp:validDuring ex:ComponentY_InProductZ .
